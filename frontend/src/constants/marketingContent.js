@@ -509,3 +509,293 @@ export const MARKETING_FAQ = [
     a: 'Most teams create a workspace, import leads or reps, and start using Follow-up Radar the same day. Connect IVR when you are ready on Professional.',
   },
 ];
+
+/** —— Dedicated CRM landing page (crm.pexbit.in home) —— */
+
+export const LANDING_PROBLEMS = [
+  {
+    title: 'Leads trapped in Excel or WhatsApp',
+    text: 'Every rep keeps a different sheet or chat thread. Nobody knows the latest status when a manager asks.',
+  },
+  {
+    title: 'Missed follow-ups kill warm deals',
+    text: 'Callbacks sit in notebooks and memories. When someone is off, the lead goes cold.',
+  },
+  {
+    title: 'Calls never link back to the lead',
+    text: 'Dialer logs live in another tool. Coaching and history never reach the customer record.',
+  },
+  {
+    title: 'Managers fly blind on the floor',
+    text: 'Without one pipeline and one report, you cannot see who is working which leads today.',
+  },
+];
+
+export const LANDING_FEATURES = [
+  {
+    title: 'Lead pipeline',
+    text: 'Capture, import, assign, and move leads through clear stages with owner and history.',
+  },
+  {
+    title: 'Follow-up Radar',
+    text: 'See today, pending, and overdue callbacks so reps dial before the deal cools.',
+  },
+  {
+    title: 'IVR click-to-call',
+    text: 'Call from the lead profile. Duration, status, and recording stay on the same timeline.',
+  },
+  {
+    title: 'Notes & activity',
+    text: 'Every touchpoint lands on the lead so handoffs do not start from zero.',
+  },
+  {
+    title: 'Team roles & seats',
+    text: 'Map managers and sales reps, control access, and keep the floor organised.',
+  },
+  {
+    title: 'Reports & exports',
+    text: 'Intake, conversion, and call volume in one place — export when you need a board pack.',
+  },
+];
+
+/** Spotlight carousel (PrimeSec-style feature stage) — CRM copy, not copied content */
+export const LANDING_SPOTLIGHT = [
+  {
+    title: 'Lead Vault',
+    kicker: 'Before the call',
+    text: 'Every enquiry lands in one pipeline with owner, stage, and history. No more hunting across sheets and chats.',
+    image: '/marketing/spotlight-hold-scroll.jpg?v=brand9',
+    badge: 'Lead Vault',
+    imageLeft: false,
+  },
+  {
+    title: 'Follow-up Radar',
+    kicker: 'On the floor',
+    text: 'Today, pending, and overdue callbacks in one list so warm leads get dialled before they go cold.',
+    image: '/marketing/spotlight-radar.jpg?v=brand9',
+    badge: 'Radar',
+    imageLeft: true,
+  },
+  {
+    title: 'IVR Calling',
+    kicker: 'In the conversation',
+    text: 'Click-to-call from the lead profile. Duration, status, and recording stay on the same customer timeline.',
+    image: '/marketing/spotlight-ivr.jpg?v=brand9',
+    badge: 'IVR',
+    imageLeft: false,
+  },
+  {
+    title: 'Command Center',
+    kicker: 'For managers',
+    text: 'See intake, call volume, and conversion without waiting for a Friday Excel dump.',
+    image: '/marketing/spotlight-command.jpg?v=brand9',
+    badge: 'Live desk',
+    imageLeft: true,
+  },
+  {
+    title: 'Pex AI',
+    kicker: 'Next move',
+    text: 'Draft the next SMS or talk track from lead context so reps never stare at a blank reply box.',
+    image: '/marketing/spotlight-pex-ai.jpg?v=brand9',
+    badge: 'Pex AI',
+    imageLeft: false,
+  },
+];
+
+export const LANDING_QUOTES = [
+  {
+    quote:
+      'We stopped losing site-visit leads in WhatsApp groups. Radar tells every counsellor what is due before lunch.',
+    name: 'Ops lead',
+    role: 'Real estate desk',
+    stat: '3×',
+    statLabel: 'faster follow-ups',
+  },
+  {
+    quote:
+      'IVR on the lead profile means coaching is real. Managers hear the call instead of guessing from chat screenshots.',
+    name: 'Sales manager',
+    role: 'Ed-tech admissions',
+    stat: '1 desk',
+    statLabel: 'calls + pipeline',
+  },
+  {
+    quote:
+      'Excel copies kept drifting between reps. One Lead Vault finally gave us a single source of truth.',
+    name: 'Founder',
+    role: 'Local services',
+    stat: '10 days',
+    statLabel: 'to go live',
+  },
+];
+
+export const LANDING_HERO_STATS = [
+  { value: 1, suffix: '', label: 'desk for leads, calls & follow-ups' },
+  { value: 100, suffix: '%', label: 'call history on the lead timeline' },
+  { value: 10, suffix: '-day', label: 'full workspace trial · no card' },
+];
+
+export const LANDING_CALLING_POINTS = [
+  {
+    title: 'One click from the lead',
+    text: 'Start the call without copying numbers into a separate dialer.',
+  },
+  {
+    title: 'History on the customer',
+    text: 'Past calls sit next to notes and follow-ups so the next rep has context.',
+  },
+  {
+    title: 'Recordings for coaching',
+    text: 'Managers review real conversations instead of guessing from chat screenshots.',
+  },
+];
+
+export const LANDING_MANAGEMENT_POINTS = [
+  {
+    title: 'Who owns each lead',
+    text: 'Assignment and status are visible — no more “I thought you had it.”',
+  },
+  {
+    title: 'What is due today',
+    text: 'Follow-up Radar shows the floor’s callback load before lunch.',
+  },
+  {
+    title: 'How the team is performing',
+    text: 'Reports surface intake, call volume, and conversion by person and team.',
+  },
+];
+
+export const LANDING_INDUSTRIES = [
+  {
+    name: 'Real Estate',
+    text: 'Site visits, broker callbacks, and project enquiries in one pipeline.',
+  },
+  {
+    name: 'Education',
+    text: 'Admission enquiries, counsellor follow-ups, and batch intake tracking.',
+  },
+  {
+    name: 'Insurance',
+    text: 'Policy leads, renewal reminders, and advisor call history together.',
+  },
+  {
+    name: 'Healthcare',
+    text: 'Appointment enquiries and patient follow-ups with clear ownership.',
+  },
+  {
+    name: 'Local Services',
+    text: 'Service requests, quotes, and same-day callbacks for field teams.',
+  },
+  {
+    name: 'B2B Sales',
+    text: 'Account follow-ups, demo scheduling, and team reporting for inside sales.',
+  },
+];
+
+export const LANDING_EXCEL_COMPARE = [
+  { label: 'Shared live pipeline', excel: 'File copies drift', crm: 'One desk for the team' },
+  { label: 'Follow-up reminders', excel: 'Manual / memory', crm: 'Radar + due lists' },
+  { label: 'Call linked to lead', excel: 'No', crm: 'IVR on the lead profile' },
+  { label: 'Owner & status history', excel: 'Fragile columns', crm: 'Built-in timeline' },
+  { label: 'Team performance view', excel: 'DIY pivots', crm: 'Reports ready to open' },
+  { label: 'Mobile on the floor', excel: 'Awkward sheets', crm: 'Responsive web desk' },
+];
+
+export const LANDING_TRUST = {
+  implementation: {
+    title: 'Implementation process',
+    steps: [
+      'Book a demo and map how your team sells today.',
+      'We configure stages, roles, and intake to match your floor.',
+      'Your team trains on leads, calls, and follow-ups in a live workspace.',
+      'Go live when managers are confident — not on a fixed calendar pressure.',
+    ],
+  },
+  migration: {
+    title: 'Data migration',
+    text: 'Bring leads from Excel or CSV. We help map columns (name, phone, status, owner) so your existing pipeline lands cleanly. WhatsApp chats stay as reference; structured lead data moves into Lead Vault.',
+  },
+  security: {
+    title: 'Data security',
+    points: [
+      'Each company works in its own isolated workspace.',
+      'Access is role-based — reps and managers see what their role allows.',
+      'Sign-in uses email verification codes; sessions are protected.',
+      'Support never asks for your password. Production data stays in your workspace.',
+    ],
+  },
+  support: {
+    title: 'Customer support',
+    text: `Email ${brand.supportEmail} for setup help, billing questions, and product guidance. Demo customers get a walkthrough of leads, calling, and follow-ups tailored to their industry.`,
+  },
+};
+
+export const LANDING_PRICING_PLANS = [
+  {
+    id: 'STARTER',
+    name: 'Starter',
+    price: 'TODO: confirm price',
+    tag: 'Leads & follow-ups',
+    blurb: 'Pipeline discipline for smaller sales teams.',
+    items: ['Lead Vault & statuses', 'Follow-up Radar', 'Team seats', 'Basic reports'],
+  },
+  {
+    id: 'PROFESSIONAL',
+    name: 'Professional',
+    price: 'TODO: confirm price',
+    tag: 'Most teams',
+    popular: true,
+    blurb: 'Full CRM desk with IVR calling on the lead.',
+    items: ['Everything in Starter', 'IVR click-to-call & recordings', 'Insight Studio reports', 'Automation alerts'],
+  },
+  {
+    id: 'ENTERPRISE',
+    name: 'Enterprise',
+    price: 'Contact for pricing',
+    tag: 'Scale',
+    blurb: 'Larger floors, priority support, and advanced needs.',
+    items: ['Unlimited seats (confirm)', 'Priority support', 'Custom fields (confirm)', 'Everything in Professional'],
+  },
+];
+
+export const LANDING_FAQS = [
+  {
+    q: 'Is my sales data secure?',
+    a: 'Yes. Each company has an isolated workspace with role-based access. Sign-in uses email verification. We do not mix customer data across organisations.',
+  },
+  {
+    q: 'Can you migrate our Excel or old CRM leads?',
+    a: 'Yes. Import via CSV/Excel with column mapping for name, phone, status, and owner. During onboarding we help clean duplicates and assign owners so the floor starts clean.',
+  },
+  {
+    q: 'How long does implementation take?',
+    a: 'Most teams are productive after a short demo and setup of stages, roles, and import. IVR connection is scheduled when you are ready on a calling-capable plan.',
+  },
+  {
+    q: 'What support do we get after go-live?',
+    a: `Email support at ${brand.supportEmail} for product, billing, and setup questions. Demo customers get a personalised walkthrough for their industry and team size.`,
+  },
+  {
+    q: 'Do we need special hardware for calling?',
+    a: 'Calling uses your configured IVR integration from the lead profile in the browser. Exact carrier/IVR requirements are covered in the demo for your plan.',
+  },
+  {
+    q: 'Can managers see what each rep is working on?',
+    a: 'Yes. Ownership, follow-ups due, call history, and reports show floor activity without chasing WhatsApp updates.',
+  },
+];
+
+export const DEMO_INDUSTRIES = [
+  'Real Estate',
+  'Education',
+  'Insurance',
+  'Healthcare',
+  'Local Services',
+  'B2B Sales',
+  'Finance / Lending',
+  'Other',
+];
+
+export const DEMO_TEAM_SIZES = ['1-5', '6-15', '16-50', '50+'];
+export const DEMO_MONTHLY_LEADS = ['Under 100', '100-500', '500-2000', '2000+'];
+export const DEMO_CURRENT_METHODS = ['Excel', 'WhatsApp', 'Another CRM', 'Nothing'];

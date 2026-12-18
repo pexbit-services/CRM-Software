@@ -12,11 +12,11 @@ export const SITE_TAGLINE = brand.tagline;
 export const PAGE_SEO = {
   home: {
     path: '/',
-    title: `${brand.name} | Sales CRM with Lead Pipeline and IVR Calling`,
+    title: `${brand.name} | Stop Losing Leads to Missed Follow-Ups`,
     description:
-      'Run leads, IVR click-to-call, follow-ups, and team reports in one workspace. Built for Indian sales floors. 10-day free trial, pay per person.',
+      'Manage leads, track calls, schedule follow-ups and monitor your sales team in one CRM. Book a demo for Indian sales floors.',
     keywords:
-      'pexbit crm, sales crm india, lead management software, ivr crm, follow up crm, call recording crm',
+      'pexbit crm, sales crm india, lead management software, ivr crm, follow up crm, call recording crm, crm demo',
   },
   features: {
     path: '/features',

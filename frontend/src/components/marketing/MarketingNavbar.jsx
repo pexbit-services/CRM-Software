@@ -3,7 +3,6 @@ import { useEffect, useId, useState } from 'react';
 import { createPortal } from 'react-dom';
 import BrandLogo from '../BrandLogo';
 import brand from '../../config/brand';
-import MarketingThemeToggle from './MarketingThemeToggle';
 
 const NAV = [
   { to: '/', label: 'Home', end: true },
@@ -115,17 +114,16 @@ export default function MarketingNavbar() {
                 ))}
               </div>
               <div className="mkt-nav__mobile-cta">
-                <MarketingThemeToggle className="mkt-theme-toggle--drawer" />
                 <Link to="/login" className="mkt-btn mkt-btn--ghost" onClick={closeMenu}>
                   Login
                 </Link>
-                <Link
-                  to="/login?mode=register"
-                  className="mkt-btn mkt-btn--gold"
+                <a
+                  href="/#demo"
+                  className="mkt-btn mkt-btn--gold mkt-btn--pill"
                   onClick={closeMenu}
                 >
-                  Start free trial
-                </Link>
+                  Book a demo
+                </a>
               </div>
             </nav>
           </div>,
@@ -157,25 +155,22 @@ export default function MarketingNavbar() {
           </nav>
 
           <div className="mkt-nav__actions">
-            <MarketingThemeToggle className="mkt-theme-toggle--bar" />
             <Link to="/login" className="mkt-btn mkt-btn--ghost mkt-btn--sm">
               Login
             </Link>
-            <Link
-              to="/login?mode=register"
-              className="mkt-btn mkt-btn--gold mkt-btn--sm mkt-nav__cta-full"
+            <a
+              href="/#demo"
+              className="mkt-btn mkt-btn--gold mkt-btn--pill mkt-btn--sm mkt-nav__cta-full"
             >
-              Start free trial
-            </Link>
-            <Link
-              to="/login?mode=register"
-              className="mkt-btn mkt-btn--gold mkt-btn--sm mkt-nav__cta-short"
+              Book a demo
+            </a>
+            <a
+              href="/#demo"
+              className="mkt-btn mkt-btn--gold mkt-btn--pill mkt-btn--sm mkt-nav__cta-short"
             >
-              Trial
-            </Link>
+              Demo
+            </a>
           </div>
-
-          <MarketingThemeToggle className="mkt-theme-toggle--compact" />
 
           <button
             type="button"

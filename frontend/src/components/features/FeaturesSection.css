@@ -1,0 +1,410 @@
+.pfx-features {
+  width: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--mkt-font, Outfit, 'Segoe UI', sans-serif);
+}
+
+.pfx-features__intro {
+  width: min(720px, calc(100% - 2.5rem));
+  margin: 0 auto 1.5rem;
+  text-align: center;
+  padding-top: 0.5rem;
+}
+
+.pfx-features__heading {
+  margin: 0 0 0.65rem;
+  font-family: var(--mkt-display, Syne, Fraunces, Georgia, serif);
+  font-size: clamp(1.75rem, 3.5vw, 2.4rem);
+  font-weight: 750;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+
+.pfx-features__lede {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.pfx-art {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  position: relative;
+  display: grid;
+}
+
+.pfx-art__window {
+  border-radius: 16px;
+  overflow: hidden;
+  border: none;
+  background: var(--bg);
+  box-shadow: 0 16px 36px -24px rgba(17, 17, 17, 0.3);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: 100%;
+  height: 100%;
+}
+
+.pfx-art__bar {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--panel);
+  border-bottom: 1px solid var(--panel-border);
+}
+
+.pfx-art__bar span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--panel-border);
+}
+
+.pfx-art__bar strong {
+  margin-left: 0.4rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.pfx-art__body {
+  padding: 0.55rem 0.65rem 0.6rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-height: 0;
+  height: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+/* —— Face avatars —— */
+.pfx-face {
+  width: 2.15rem;
+  height: 2.15rem;
+  border-radius: 999px;
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  overflow: hidden;
+  border: 1.5px solid rgba(161, 0, 255, 0.22);
+  box-shadow: 0 8px 16px -12px rgba(88, 28, 135, 0.55);
+  background: #fff;
+}
+
+.pfx-face svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.pfx-art__block .pfx-face {
+  width: 2.45rem;
+  height: 2.45rem;
+}
+
+.pfx-art__people .pfx-face {
+  width: 2.35rem;
+  height: 2.35rem;
+}
+
+.pfx-art__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.pfx-art__headline {
+  margin: 0;
+  font-family: var(--mkt-font, Outfit, 'Segoe UI', sans-serif);
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.pfx-art__score {
+  position: relative;
+  width: 2.65rem;
+  height: 2.65rem;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+}
+
+.pfx-art__ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.pfx-art__ring-bg {
+  fill: none;
+  stroke: var(--panel-border);
+  stroke-width: 3.2;
+}
+
+.pfx-art__ring-fg {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3.2;
+  stroke-linecap: round;
+}
+
+.pfx-art__score strong {
+  position: relative;
+  z-index: 1;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--ink);
+  letter-spacing: -0.03em;
+}
+
+/* —— Avatars —— */
+.pfx-ava {
+  width: 2.05rem;
+  height: 2.05rem;
+  border-radius: 999px;
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  font-style: normal;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #5b21b6;
+  background: #f3e8ff;
+  border: 1px solid rgba(161, 0, 255, 0.18);
+  box-shadow: 0 6px 14px -10px rgba(88, 28, 135, 0.45);
+}
+
+.pfx-ava em {
+  font-style: normal;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.pfx-ava svg {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+.pfx-ava--purple {
+  color: #6b21a8;
+  background: linear-gradient(145deg, #f5e8ff, #ead5ff);
+  border-color: rgba(161, 0, 255, 0.28);
+}
+.pfx-ava--violet {
+  color: #5b21b6;
+  background: linear-gradient(145deg, #ede9fe, #ddd6fe);
+  border-color: rgba(124, 58, 237, 0.28);
+}
+.pfx-ava--lilac {
+  color: #7c3aed;
+  background: linear-gradient(145deg, #faf5ff, #f3e8ff);
+  border-color: rgba(168, 85, 247, 0.25);
+}
+.pfx-ava--hot {
+  color: #9f1239;
+  background: linear-gradient(145deg, #ffe4e6, #fecdd3);
+  border-color: rgba(244, 63, 94, 0.28);
+}
+.pfx-ava--warm {
+  color: #9a3412;
+  background: linear-gradient(145deg, #ffedd5, #fed7aa);
+  border-color: rgba(249, 115, 22, 0.28);
+}
+.pfx-ava--cold {
+  color: #1e40af;
+  background: linear-gradient(145deg, #dbeafe, #bfdbfe);
+  border-color: rgba(59, 130, 246, 0.28);
+}
+
+.pfx-art__blocks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.pfx-art__block {
+  min-height: 0;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid var(--panel-border);
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.15rem;
+  padding: 0.35rem 0.25rem 0.4rem;
+  box-sizing: border-box;
+  text-align: center;
+}
+
+.pfx-art__block--accent {
+  background: var(--accent-soft);
+  border-color: rgba(161, 0, 255, 0.28);
+  box-shadow: 0 10px 22px -18px rgba(161, 0, 255, 0.55);
+}
+
+.pfx-art__block .pfx-ava {
+  width: 2rem;
+  height: 2rem;
+}
+
+.pfx-art__block .pfx-ava svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.pfx-art__block .pfx-face {
+  width: 2.1rem;
+  height: 2.1rem;
+}
+
+.pfx-art__block strong {
+  font-size: 0.78rem;
+  font-weight: 750;
+  color: var(--ink);
+  line-height: 1.1;
+}
+
+.pfx-art__block small {
+  font-size: 0.62rem;
+  line-height: 1.15;
+  color: var(--muted);
+}
+
+.pfx-art__people {
+  list-style: none;
+  margin: 0;
+  padding: 0.3rem 0.35rem;
+  display: grid;
+  gap: 0.2rem;
+  border-radius: 12px;
+  border: 1px solid var(--panel-border);
+  background: #ffffff;
+  flex: 1 1 auto;
+  min-height: 0;
+  align-content: stretch;
+  grid-auto-rows: 1fr;
+  overflow: hidden;
+}
+
+.pfx-art__people li {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.32rem 0.25rem;
+  border-radius: 10px;
+}
+
+.pfx-art__people li:nth-child(odd) {
+  background: rgba(161, 0, 255, 0.04);
+}
+
+.pfx-art__people strong {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.2;
+}
+
+.pfx-art__people span {
+  display: block;
+  font-size: 0.7rem;
+  color: var(--muted);
+  line-height: 1.25;
+}
+
+.pfx-art__pill {
+  font-style: normal;
+  font-size: 0.62rem;
+  font-weight: 750;
+  letter-spacing: 0.02em;
+  padding: 0.22rem 0.45rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.pfx-art__pill--purple,
+.pfx-art__pill--violet,
+.pfx-art__pill--lilac {
+  color: #6b21a8;
+  background: #f3e8ff;
+  border-color: rgba(161, 0, 255, 0.2);
+}
+.pfx-art__pill--hot {
+  color: #9f1239;
+  background: #ffe4e6;
+  border-color: rgba(244, 63, 94, 0.22);
+}
+.pfx-art__pill--warm {
+  color: #9a3412;
+  background: #ffedd5;
+  border-color: rgba(249, 115, 22, 0.22);
+}
+.pfx-art__pill--cold {
+  color: #1e40af;
+  background: #dbeafe;
+  border-color: rgba(59, 130, 246, 0.22);
+}
+
+.pfx-art__chips {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.35rem;
+  flex: 0 0 auto;
+}
+
+.pfx-art__chips li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+  padding: 0.4rem 0.45rem;
+  border-radius: 10px;
+  border: 1px solid var(--panel-border);
+  background: #ffffff;
+  font-size: 0.72rem;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.pfx-art__chips .pfx-ava {
+  width: 1.55rem;
+  height: 1.55rem;
+}
+
+.pfx-art__chips .pfx-ava svg {
+  width: 0.82rem;
+  height: 0.82rem;
+}
+
+.pfx-art__chips li span {
+  color: var(--ink);
+  min-width: 0;
+}
+
+@media (max-width: 420px) {
+  .pfx-art__block small {
+    display: none;
+  }
+  .pfx-art__people span {
+    font-size: 0.65rem;
+  }
+}

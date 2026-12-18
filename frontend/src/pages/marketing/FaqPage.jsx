@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { PAGE_SEO } from '../../constants/marketingSeo';
 import { MARKETING_FAQ } from '../../constants/marketingContent';
-import MarketingLayout, {
-  MarketingPageHero,
-  MarketingCtaBand,
-} from '../../components/marketing/MarketingLayout';
+import MarketingLayout, { MarketingPageHero } from '../../components/marketing/MarketingLayout';
 import MarketingReveal from '../../components/marketing/MarketingReveal';
 import MarketingRelatedLinks from '../../components/marketing/MarketingRelatedLinks';
+import {
+  Disclosure,
+  DisclosureTrigger,
+  DisclosureContent,
+} from '../../components/motion/Disclosure';
 
 const faqJsonLd = {
   '@context': 'https://schema.org',
@@ -37,46 +39,30 @@ export default function FaqPage() {
           {MARKETING_FAQ.map((item, i) => {
             const isOpen = open === i;
             return (
-              <article
+              <Disclosure
                 key={item.q}
+                open={isOpen}
+                onOpenChange={(next) => setOpen(next ? i : -1)}
                 className={`mkt-faq-item ${isOpen ? 'is-open' : ''}`}
-                itemScope
-                itemProp="mainEntity"
-                itemType="https://schema.org/Question"
               >
-                <button
-                  type="button"
-                  aria-expanded={isOpen}
-                  onClick={() => setOpen(isOpen ? -1 : i)}
-                  itemProp="name"
-                >
-                  <span>{item.q}</span>
-                  <span className="mkt-faq-item__icon" aria-hidden="true">
-                    {isOpen ? '−' : '+'}
-                  </span>
-                </button>
-                <div
-                  className="mkt-faq-item__panel"
-                  hidden={!isOpen}
-                  itemScope
-                  itemProp="acceptedAnswer"
-                  itemType="https://schema.org/Answer"
-                >
-                  <p itemProp="text">{item.a}</p>
-                </div>
-              </article>
+                <DisclosureTrigger>
+                  <button type="button" aria-expanded={isOpen}>
+                    <span>{item.q}</span>
+                    <span className="mkt-faq-item__icon" aria-hidden="true">
+                      {isOpen ? '−' : '+'}
+                    </span>
+                  </button>
+                </DisclosureTrigger>
+                <DisclosureContent className="mkt-faq-item__panel">
+                  <p>{item.a}</p>
+                </DisclosureContent>
+              </Disclosure>
             );
           })}
         </div>
       </MarketingReveal>
 
       <MarketingRelatedLinks page="faq" title="Related pages" />
-
-      <MarketingCtaBand
-        title="Still deciding? Try it with real leads"
-        text="Create a workspace, import a small lead list, and invite two reps before you move the whole floor."
-        primaryLabel="Start free trial"
-      />
     </MarketingLayout>
   );
 }

@@ -10,6 +10,13 @@ export function ThemeProvider({ children }) {
 
   useEffect(() => {
     const root = document.documentElement;
+    // Marketing pages lock light chrome — don't flip html to dark while locked
+    if (root.dataset.mktLightLock === '1') {
+      root.classList.remove('dark');
+      root.classList.add('light');
+      localStorage.setItem('crm-theme', theme);
+      return;
+    }
     root.classList.remove('light', 'dark');
     root.classList.add(theme);
     localStorage.setItem('crm-theme', theme);

@@ -1,8 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
+import { InView } from '../motion/InView';
+
+const SLOW_VARIANTS = {
+  hidden: { opacity: 0, y: 40, filter: 'blur(12px)', scale: 0.985 },
+  visible: { opacity: 1, y: 0, filter: 'blur(0px)', scale: 1 },
+};
 
 /**
- * Scroll / mount reveal for marketing pages.
- * Adds entrance animation when element enters viewport.
+ * Slow scroll-open reveal for marketing sections.
  */
 export default function MarketingReveal({
   as = 'div',
@@ -12,38 +16,19 @@ export default function MarketingReveal({
   children,
   ...rest
 }) {
-  const Component = as;
-  const ref = useRef(null);
-  const [shown, setShown] = useState(false);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return undefined;
-    if (typeof IntersectionObserver === 'undefined') {
-      setShown(true);
-      return undefined;
-    }
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setShown(true);
-          io.disconnect();
-        }
-      },
-      { rootMargin: '0px 0px -8% 0px', threshold: 0.08 }
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-
   return (
-    <Component
-      ref={ref}
-      className={`mkt-reveal ${shown ? 'mkt-reveal--in' : ''} ${className}`.trim()}
-      style={{ '--mkt-delay': `${delay}ms`, ...style }}
+    <InView
+      as={as}
+      className={`mkt-reveal mkt-reveal--in ${className}`.trim()}
+      delay={delay}
+      style={style}
+      once
+      variants={SLOW_VARIANTS}
+      transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+      viewOptions={{ once: true, margin: '0px 0px -12% 0px', amount: 0.18 }}
       {...rest}
     >
       {children}
-    </Component>
+    </InView>
   );
 }

@@ -17,6 +17,7 @@ import aiRoutes from './aiRoutes.js';
 import binRoutes from './binRoutes.js';
 import teamRoutes from './teamRoutes.js';
 import calendarRoutes from './calendarRoutes.js';
+import marketingRoutes from './marketingRoutes.js';
 import { connectChatToken } from '../controllers/connectChatTokenController.js';
 import { brand } from '../config/brand.js';
 
@@ -24,6 +25,9 @@ const router = Router();
 
 /** Public: widget authenticate callback. Must stay before /connect webhook routes. */
 router.get('/connect/chat-token', connectChatToken);
+
+/** Public: CRM landing demo form — no auth, does not touch workspace routes. */
+router.use('/marketing', marketingRoutes);
 
 router.use('/auth', authRoutes);
 router.use('/billing', billingRoutes);

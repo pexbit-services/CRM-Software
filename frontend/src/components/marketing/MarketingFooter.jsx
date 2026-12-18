@@ -4,7 +4,7 @@ import brand from '../../config/brand';
 
 export default function MarketingFooter() {
   return (
-    <footer className="mkt-footer">
+    <footer className="mkt-footer mkt-footer--prime">
       <div className="mkt-shell">
         <div className="mkt-footer__top">
           <div className="mkt-footer__brand">
@@ -25,20 +25,19 @@ export default function MarketingFooter() {
               <Link to="/">Home</Link>
               <Link to="/features">Features</Link>
               <Link to="/features#ivr-calls">IVR calling</Link>
-              <Link to="/features#follow-up-radar">Follow-up Radar</Link>
               <Link to="/modules">Modules</Link>
-              <Link to="/modules#leads">Lead Vault</Link>
+              <Link to="/pricing">Pricing</Link>
             </div>
             <div>
-              <h4>Get started</h4>
-              <Link to="/pricing">Pricing</Link>
+              <h4>Company</h4>
+              <a href="/#demo">Book a demo</a>
               <Link to="/faq">FAQ</Link>
-              <Link to="/login">Login</Link>
+              <Link to="/login">Log in</Link>
               <Link to="/login?mode=register">Start free trial</Link>
             </div>
             <div>
-              <h4>Contact</h4>
-              <a href={`mailto:${brand.supportEmail}`}>{brand.supportEmail}</a>
+              <h4>Legal</h4>
+              <a href={`mailto:${brand.supportEmail}`}>Contact</a>
               <a href="/llms.txt">llms.txt</a>
               <a href="/sitemap.xml">Sitemap</a>
               <p className="mkt-footer__chips">
@@ -57,6 +56,15 @@ export default function MarketingFooter() {
           </p>
           <p>
             Support: <a href={`mailto:${brand.supportEmail}`}>{brand.supportEmail}</a>
+            {' · '}
+            <a
+              href="https://pexbit.in"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mkt-footer__agency"
+            >
+              Website &amp; software services
+            </a>
           </p>
         </div>
       </div>

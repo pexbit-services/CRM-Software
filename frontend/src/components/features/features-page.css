@@ -1,0 +1,214 @@
+/* Features page — white SaaS shell + theme tokens */
+
+.pfx-page {
+  --accent: #a100ff;
+  --accent-soft: #f3e8ff;
+  --on-accent: #ffffff;
+  --bg: #ffffff;
+  --ink: #111111;
+  --muted: #5c5c5c;
+  --panel: #f7f7f5;
+  --panel-border: #e8e8e4;
+
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100svh;
+  /* sticky pin must work — no overflow hidden/auto/scroll on ancestors */
+  overflow: visible;
+  font-family: var(--mkt-font, Outfit, 'Segoe UI', sans-serif);
+}
+
+.pfx-page h1,
+.pfx-page h2,
+.pfx-page h3,
+.pfx-hero__title,
+.pfx-features__heading,
+.pfx-cta h2 {
+  font-family: var(--mkt-display, Syne, Fraunces, Georgia, serif);
+}
+
+.pfx-page .mkt-main,
+.pfx-main {
+  overflow: visible;
+  position: relative;
+  z-index: 1;
+}
+
+.pfx-page .mkt-nav {
+  position: sticky;
+  top: 0;
+  z-index: 80;
+  padding: 0;
+  background: color-mix(in srgb, var(--bg) 85%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--panel-border);
+  box-shadow: none;
+}
+
+.pfx-page .mkt-nav--scrolled {
+  background: color-mix(in srgb, var(--bg) 90%, transparent);
+  border-bottom: 1px solid var(--panel-border);
+}
+
+.pfx-page .mkt-nav__bar {
+  max-width: 1120px;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.pfx-page .mkt-nav__inner {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  min-height: 64px;
+  padding: 0.55rem 1.25rem;
+}
+
+.pfx-page .mkt-nav__link {
+  color: var(--ink) !important;
+}
+
+.pfx-page .mkt-nav__link.is-active {
+  color: var(--ink) !important;
+  background: var(--accent-soft);
+}
+
+.pfx-page .mkt-btn--gold,
+.pfx-page .mkt-nav__actions .mkt-btn--gold {
+  background: var(--accent) !important;
+  color: var(--on-accent) !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+.pfx-page .mkt-btn--ghost {
+  color: var(--ink) !important;
+  border-color: var(--panel-border) !important;
+}
+
+.pfx-page .mkt-footer,
+.pfx-page .mkt-footer a,
+.pfx-page .mkt-footer p,
+.pfx-page .mkt-footer h4 {
+  color: var(--ink) !important;
+  background: var(--bg);
+  border-color: var(--panel-border);
+}
+
+.pfx-hero {
+  padding: clamp(3.5rem, 8vw, 5.5rem) 1.25rem 2.25rem;
+  text-align: center;
+}
+
+.pfx-hero__inner {
+  width: min(640px, 100%);
+  margin-inline: auto;
+  display: grid;
+  gap: 1rem;
+  justify-items: center;
+}
+
+.pfx-hero__title {
+  margin: 0;
+  font-size: clamp(2rem, 4.5vw, 3rem);
+  font-weight: 750;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  color: var(--ink);
+}
+
+.pfx-hero__sub {
+  margin: 0;
+  max-width: 42ch;
+  font-size: 1.05rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.pfx-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem 1.35rem;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  text-decoration: none;
+  border: 1px solid transparent;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.pfx-btn:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 5px var(--accent);
+}
+
+.pfx-btn--primary {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.pfx-btn--on-accent {
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.pfx-btn:hover {
+  transform: translateY(-1px);
+}
+
+.pfx-cta {
+  margin: 3rem 0 0;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.pfx-cta__inner {
+  width: min(720px, calc(100% - 2.5rem));
+  margin: 0 auto;
+  padding: clamp(2.5rem, 6vw, 3.75rem) 0;
+  display: grid;
+  gap: 0.75rem;
+  justify-items: center;
+  text-align: center;
+}
+
+.pfx-cta h2 {
+  margin: 0;
+  font-size: clamp(1.55rem, 3vw, 2.1rem);
+  font-weight: 750;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  color: var(--on-accent);
+}
+
+.pfx-cta p {
+  margin: 0 0 0.5rem;
+  max-width: 40ch;
+  color: var(--on-accent);
+  opacity: 0.85;
+  line-height: 1.5;
+}
+
+/* Top progress bar on this page — accent fill, transform only */
+.pfx-scroll-progress,
+.pfx-page .pfx-scroll-progress {
+  height: 3px !important;
+  background: var(--accent) !important;
+  box-shadow: none !important;
+  z-index: 200 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pfx-btn {
+    transition: none;
+  }
+  .pfx-btn:hover {
+    transform: none;
+  }
+}

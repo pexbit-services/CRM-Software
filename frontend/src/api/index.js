@@ -149,6 +149,11 @@ export const binApi = {
   empty: () => client.post('/bin/empty'),
 };
 
+/** Public marketing site — no auth token required. */
+export const marketingApi = {
+  submitDemoRequest: (data) => client.post('/marketing/demo-request', data),
+};
+
 /** Poll an AI job until DONE/FAILED or timeout (ms). */
 export async function pollAiJob(jobId, { intervalMs = 1500, timeoutMs = 90000 } = {}) {
   const started = Date.now();

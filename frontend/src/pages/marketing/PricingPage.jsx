@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PAGE_SEO } from '../../constants/marketingSeo';
-import MarketingLayout, {
-  MarketingPageHero,
-  MarketingCtaBand,
-} from '../../components/marketing/MarketingLayout';
+import MarketingLayout, { MarketingPageHero } from '../../components/marketing/MarketingLayout';
 import MarketingReveal from '../../components/marketing/MarketingReveal';
 import MarketingRelatedLinks from '../../components/marketing/MarketingRelatedLinks';
+import { AnimatedGroup } from '../../components/motion/AnimatedGroup';
+import { HoverCard } from '../../components/motion/HoverCard';
+import MarketingBtn from '../../components/marketing/MarketingBtn';
 import {
   PER_USER_MONTH_PRICES,
   PACKAGE_META,
@@ -21,10 +21,13 @@ import {
 const TABS = ['LEADS', 'IVR', 'COMBO'];
 const CYCLES = [3, 6, 12];
 
+const DEFAULT_TIER = 'PROFESSIONAL';
+const DEFAULT_SEATS = 5;
+
 export default function PricingPage() {
   const [pkg, setPkg] = useState('COMBO');
-  const [tier, setTier] = useState('PROFESSIONAL');
-  const [desiredSeats, setDesiredSeats] = useState(5);
+  const tier = DEFAULT_TIER;
+  const desiredSeats = DEFAULT_SEATS;
 
   const cards = useMemo(
     () =>
@@ -45,13 +48,6 @@ export default function PricingPage() {
   );
 
   const meta = PACKAGE_META[pkg];
-  const highlight = cards.find((c) => c.popular) || cards.find((c) => c.months === 6) || cards[0];
-
-  const onSeatsChange = (raw) => {
-    const n = Math.max(1, parseInt(raw, 10) || 1);
-    const cap = SEAT_CAPS[tier];
-    setDesiredSeats(cap != null ? Math.min(n, cap) : n);
-  };
 
   return (
     <MarketingLayout seo={PAGE_SEO.pricing}>
@@ -131,82 +127,17 @@ export default function PricingPage() {
         <div className="mkt-pricing-builder__step mkt-pricing-builder__step--spaced">
           <span className="mkt-pricing-builder__n">2</span>
           <div>
-            <h2>How many people will use it?</h2>
-            <p>Include your Super Admin. This is your billable team size.</p>
-          </div>
-        </div>
-
-        <div className="mkt-seat-estimator mkt-seat-estimator--clean">
-          <div className="mkt-seat-estimator__row">
-            <label htmlFor="team-size">Team size</label>
-            <input
-              id="team-size"
-              type="number"
-              min={1}
-              max={SEAT_CAPS[tier] || 500}
-              value={desiredSeats}
-              onChange={(e) => onSeatsChange(e.target.value)}
-            />
-          </div>
-          <div className="mkt-seat-estimator__result" key={`${pkg}-${desiredSeats}-${tier}`}>
-            <p>
-              About <strong>{formatInr(highlight.monthlyTeam)}</strong>
-              <span>
-                {' '}
-                / month for {desiredSeats} {desiredSeats === 1 ? 'person' : 'people'}
-              </span>
-            </p>
-            <small>
-              Based on the {highlight.months}-month plan ·{' '}
-              {formatInr(highlight.pricePerUserPerMonth)} each
-            </small>
-          </div>
-        </div>
-
-        <div className="mkt-pricing-builder__step mkt-pricing-builder__step--spaced">
-          <span className="mkt-pricing-builder__n">3</span>
-          <div>
-            <h2>Feature depth (optional)</h2>
-            <p>Same module price, tier only changes limits and advanced tools.</p>
-          </div>
-        </div>
-        <div
-          className="mkt-mod-tier-row mkt-mod-tier-row--compact"
-          role="tablist"
-          aria-label="Feature tier"
-        >
-          {Object.keys(TIER_LABELS).map((id) => (
-            <button
-              key={id}
-              type="button"
-              className={`mkt-mod-tier ${tier === id ? 'mkt-mod-tier--on' : ''}`}
-              onClick={() => {
-                setTier(id);
-                const cap = SEAT_CAPS[id];
-                if (cap != null && desiredSeats > cap) setDesiredSeats(cap);
-              }}
-            >
-              {TIER_LABELS[id]}
-              <span>
-                {SEAT_CAPS[id] == null ? 'No max team size' : `Up to ${SEAT_CAPS[id]} users`}
-              </span>
-            </button>
-          ))}
-        </div>
-
-        <div className="mkt-pricing-builder__step mkt-pricing-builder__step--spaced">
-          <span className="mkt-pricing-builder__n">4</span>
-          <div>
             <h2>Choose your prepaid period</h2>
             <p>You pay this amount once for the full period after the trial.</p>
           </div>
         </div>
 
-        <div className="mkt-pricing-grid mkt-pricing-grid--cycles">
+        <AnimatedGroup className="mkt-pricing-grid mkt-pricing-grid--cycles" preset="blur-slide" asChild="div">
           {cards.map((card, i) => (
-            <article
+            <HoverCard
               key={card.months}
-              className={`mkt-price-card mkt-price-card--v2 ${card.popular ? 'mkt-price-card--popular' : ''}`}
+              as="article"
+              className={`mkt-price-card mkt-price-card--v2 mkt-hover-card ${card.popular ? 'mkt-price-card--popular' : ''}`}
               style={{ '--stagger': `${i * 50}ms` }}
             >
               {card.popular && (
@@ -252,7 +183,7 @@ export default function PricingPage() {
                     : `Fits teams up to ${SEAT_CAPS[tier]}`}
                 </li>
               </ul>
-              <Link
+              <MarketingBtn
                 to={signupQuery({
                   packageKey: pkg,
                   tier,
@@ -260,14 +191,17 @@ export default function PricingPage() {
                   desiredSeats: card.seatCount,
                 })}
                 className={
-                  card.popular ? 'mkt-btn mkt-btn--gold w-full' : 'mkt-btn mkt-btn--ghost w-full'
+                  card.popular
+                    ? 'mkt-btn mkt-btn--gold w-full'
+                    : 'mkt-btn mkt-btn--ghost w-full'
                 }
+                trail={Boolean(card.popular)}
               >
                 Start 10-Day Free Trial
-              </Link>
-            </article>
+              </MarketingBtn>
+            </HoverCard>
           ))}
-        </div>
+        </AnimatedGroup>
       </MarketingReveal>
 
       <MarketingReveal as="section" className="mkt-section mkt-section--inset" delay={100}>
@@ -278,18 +212,6 @@ export default function PricingPage() {
       </MarketingReveal>
 
       <MarketingRelatedLinks page="pricing" title="Related pages" />
-
-      <MarketingCtaBand
-        title="Try it free for 10 days"
-        text="Create a workspace, invite your team, and pay only when the trial ends."
-        primaryLabel="Start 10-Day Free Trial"
-        primaryTo={signupQuery({
-          packageKey: 'COMBO',
-          tier: 'PROFESSIONAL',
-          billingCycleMonths: 6,
-          desiredSeats: 5,
-        })}
-      />
     </MarketingLayout>
   );
 }

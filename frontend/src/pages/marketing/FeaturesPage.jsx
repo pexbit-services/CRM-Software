@@ -1,61 +1,64 @@
+import { useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { PAGE_SEO } from '../../constants/marketingSeo';
-import { MARKETING_FEATURES, FEATURE_CATEGORIES } from '../../constants/marketingContent';
-import MarketingLayout, {
-  MarketingPageHero,
-  MarketingCtaBand,
-} from '../../components/marketing/MarketingLayout';
-import MarketingReveal from '../../components/marketing/MarketingReveal';
-import MarketingRelatedLinks from '../../components/marketing/MarketingRelatedLinks';
+import MarketingSEO from '../../components/marketing/MarketingSEO';
+import MarketingNavbar from '../../components/marketing/MarketingNavbar';
+import MarketingFooter from '../../components/marketing/MarketingFooter';
+import { MarketingCtaBand } from '../../components/marketing/MarketingLayout';
+import FeaturesSmoothScroll from '../../components/features/FeaturesSmoothScroll';
+import { ScrollProgress } from '../../components/motion/ScrollProgress';
+import FeaturesSection from '../../components/features/FeaturesSection';
+import { applyThemeVars } from '../../components/features/theme';
+import '../../components/features/features-page.css';
 
+/**
+ * /features — white SaaS layout + pinned scroll story.
+ */
 export default function FeaturesPage() {
+  useEffect(() => {
+    applyThemeVars();
+    const root = document.documentElement;
+    root.classList.add('light');
+    root.classList.remove('dark');
+    root.dataset.mktLightLock = '1';
+    return () => {
+      delete root.dataset.mktLightLock;
+    };
+  }, []);
+
   return (
-    <MarketingLayout seo={PAGE_SEO.features}>
-      <MarketingPageHero
-        kicker="Product depth"
-        title="CRM features for leads, IVR calls, and follow-ups"
-        subtitle="Pipeline, calling, tasks, reports, and team controls in one desk for the sales floor."
-      />
+    <div className="pfx-page mkt-page mkt-page--light-only">
+      <MarketingSEO {...PAGE_SEO.features} />
+      <FeaturesSmoothScroll />
+      <ScrollProgress className="pfx-scroll-progress" />
+      <MarketingNavbar />
 
-      <div className="mkt-shell mkt-features-stack">
-        {FEATURE_CATEGORIES.map((cat, catIdx) => {
-          const items = MARKETING_FEATURES.filter((f) => f.category === cat);
-          if (!items.length) return null;
-          return (
-            <MarketingReveal
-              key={cat}
-              as="section"
-              className="mkt-features-block"
-              delay={catIdx * 60}
-            >
-              <header className="mkt-features-block__head">
-                <h2>{cat}</h2>
-              </header>
-              <div className="mkt-feature-detail-grid">
-                {items.map((f, i) => (
-                  <article
-                    key={f.slug}
-                    id={f.slug}
-                    className="mkt-feature-detail"
-                    style={{ '--stagger': `${i * 40}ms` }}
-                  >
-                    <h3>{f.title}</h3>
-                    <p className="mkt-feature-detail__lead">{f.desc}</p>
-                    <p className="mkt-feature-detail__body">{f.detail}</p>
-                  </article>
-                ))}
-              </div>
-            </MarketingReveal>
-          );
-        })}
-      </div>
+      <main className="pfx-main">
+        <header className="pfx-hero">
+          <div className="pfx-hero__inner">
+            <h1 className="pfx-hero__title">CRM features that keep the floor moving</h1>
+            <p className="pfx-hero__sub">
+              Lead Vault, Pulse, round-robin, Follow-up Radar, and IVR calling — one desk for Indian
+              sales teams.
+            </p>
+            <Link to="/login?mode=register" className="pfx-btn pfx-btn--primary">
+              Start free trial
+            </Link>
+          </div>
+        </header>
 
-      <MarketingRelatedLinks page="features" title="Related pages" />
+        <FeaturesSection />
+      </main>
 
       <MarketingCtaBand
-        title="Try the desk on your next campaign week"
-        text="Create a workspace, invite two reps, and run one campaign week on the live product."
-        primaryLabel="Start free trial"
+        title="Try it free for 10 days"
+        text="Create a workspace, invite your team, and pay only when the trial ends."
+        primaryLabel="Start 10-Day Free Trial"
+        primaryTo="/login?mode=register"
+        secondaryLabel="Read FAQ"
+        secondaryTo="/faq"
       />
-    </MarketingLayout>
+      <MarketingFooter />
+    </div>
   );
 }
