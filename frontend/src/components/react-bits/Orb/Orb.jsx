@@ -171,7 +171,7 @@ const compile = (gl, type, source) => {
   return null;
 };
 
-const link = gl => {
+const link = (gl) => {
   const vertex = compile(gl, gl.VERTEX_SHADER, VERTEX);
   const fragment = compile(gl, gl.FRAGMENT_SHADER, FRAGMENT);
   const program = gl.createProgram();
@@ -218,14 +218,18 @@ const Orb = ({
   paused = false,
   dpr,
   className = '',
-  style
+  style,
 }) => {
   const containerRef = useRef(null);
   const canvasRef = useRef(null);
   const wakeRef = useRef(null);
   const palette = Array.isArray(colors) ? colors : [];
   const settings = {
-    colors: [palette[0] ?? '#9c43fe', palette[1] ?? palette[0] ?? '#4cc2e9', palette[2] ?? '#101499'].map(String),
+    colors: [
+      palette[0] ?? '#9c43fe',
+      palette[1] ?? palette[0] ?? '#4cc2e9',
+      palette[2] ?? '#101499',
+    ].map(String),
     hue,
     backgroundColor: String(backgroundColor),
     size: clamp(size, 0.1, 3),
@@ -245,7 +249,7 @@ const Orb = ({
     intro,
     opacity: clamp(opacity, 0, 1),
     paused,
-    dpr
+    dpr,
   };
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
@@ -258,7 +262,7 @@ const Orb = ({
       premultipliedAlpha: true,
       antialias: false,
       depth: false,
-      stencil: false
+      stencil: false,
     });
     if (!container || !canvas || !gl) return undefined;
 
@@ -277,7 +281,7 @@ const Orb = ({
     const probe = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
     const cache = new Map();
-    const parse = value => {
+    const parse = (value) => {
       if (cache.has(value)) return cache.get(value);
       let rgb = [0, 0, 0];
       if (probe) {
@@ -302,7 +306,11 @@ const Orb = ({
       const q = 0.211 * r - 0.523 * g + 0.312 * b;
       const ni = i * cos - q * sin;
       const nq = i * sin + q * cos;
-      return [y + 0.956 * ni + 0.621 * nq, y - 0.272 * ni - 0.647 * nq, y - 1.106 * ni + 1.703 * nq];
+      return [
+        y + 0.956 * ni + 0.621 * nq,
+        y - 0.272 * ni - 0.647 * nq,
+        y - 1.106 * ni + 1.703 * nq,
+      ];
     };
 
     const view = { width: 1, height: 1 };
@@ -322,7 +330,7 @@ const Orb = ({
       pulse: 0,
       pulseSpeed: 0,
       kick: settingsRef.current.intro && !reduce ? 2.5 : 0,
-      reveal: settingsRef.current.intro && !reduce ? 0 : 1
+      reveal: settingsRef.current.intro && !reduce ? 0 : 1,
     };
     let raf = 0;
     let last = 0;
@@ -354,7 +362,7 @@ const Orb = ({
 
     const render = () => {
       const s = settingsRef.current;
-      const [c1, c2, c3] = s.colors.map(value => shiftHue(parse(value), s.hue));
+      const [c1, c2, c3] = s.colors.map((value) => shiftHue(parse(value), s.hue));
       const reveal = state.reveal;
       const back = reveal - 1;
       const grow = 1 + 2.2 * back * back * back + 1.2 * back * back;
@@ -376,12 +384,18 @@ const Orb = ({
       gl.uniform1f(u.uGlow, s.glow);
       gl.uniform1f(u.uBleed, s.bleed);
       gl.uniform1f(u.uHighlight, s.highlight);
-      gl.uniform2f(u.uEcho, state.echo * 0.55, state.echo < 1 ? (1 - state.echo) * (1 - state.echo) : 0);
+      gl.uniform2f(
+        u.uEcho,
+        state.echo * 0.55,
+        state.echo < 1 ? (1 - state.echo) * (1 - state.echo) : 0
+      );
       gl.uniform1f(u.uSwirl, state.swirl);
       gl.uniform1f(u.uOrbit, state.orbit);
       gl.uniform1f(
         u.uReveal,
-        Math.min(1, reveal / 0.55) * Math.min(1, reveal / 0.55) * (3 - 2 * Math.min(1, reveal / 0.55))
+        Math.min(1, reveal / 0.55) *
+          Math.min(1, reveal / 0.55) *
+          (3 - 2 * Math.min(1, reveal / 0.55))
       );
       gl.uniform1f(u.uOpacity, s.opacity);
       gl.uniform1f(u.uTrail, s.trail);
@@ -389,7 +403,7 @@ const Orb = ({
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
 
-    const frame = now => {
+    const frame = (now) => {
       raf = 0;
       if (!visible || document.hidden) return;
       const s = settingsRef.current;
@@ -462,19 +476,20 @@ const Orb = ({
       wake();
     };
 
-    const locate = event => {
+    const locate = (event) => {
       const rect = container.getBoundingClientRect();
       pointer.x = event.clientX - rect.left;
       pointer.y = event.clientY - rect.top;
-      pointer.inside = pointer.x >= 0 && pointer.y >= 0 && pointer.x <= rect.width && pointer.y <= rect.height;
+      pointer.inside =
+        pointer.x >= 0 && pointer.y >= 0 && pointer.x <= rect.width && pointer.y <= rect.height;
     };
 
-    const onPointerMove = event => {
+    const onPointerMove = (event) => {
       locate(event);
       if (!settingsRef.current.paused) wake();
     };
 
-    const onPointerDown = event => {
+    const onPointerDown = (event) => {
       const s = settingsRef.current;
       locate(event);
       if (!pointer.inside || !s.clickPulse || s.paused || reduce) return;
@@ -486,7 +501,7 @@ const Orb = ({
       wake();
     };
 
-    const onPointerUp = event => {
+    const onPointerUp = (event) => {
       if (event.pointerType !== 'mouse') pointer.inside = false;
     };
 
@@ -501,8 +516,8 @@ const Orb = ({
 
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(container);
-    const intersection = new IntersectionObserver(entries => {
-      visible = entries.some(entry => entry.isIntersecting);
+    const intersection = new IntersectionObserver((entries) => {
+      visible = entries.some((entry) => entry.isIntersecting);
       if (visible) {
         last = 0;
         wake();
@@ -552,7 +567,11 @@ const Orb = ({
   });
 
   return (
-    <div ref={containerRef} className={`orb-container${className ? ` ${className}` : ''}`} style={style}>
+    <div
+      ref={containerRef}
+      className={`orb-container${className ? ` ${className}` : ''}`}
+      style={style}
+    >
       <canvas ref={canvasRef} className="orb-canvas" aria-hidden="true" />
     </div>
   );

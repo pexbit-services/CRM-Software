@@ -6,7 +6,7 @@ import { motion } from 'motion/react';
 const styles = {
   wrapper: {
     display: 'inline-block',
-    whiteSpace: 'pre-wrap'
+    whiteSpace: 'pre-wrap',
   },
   srOnly: {
     position: 'absolute',
@@ -17,46 +17,48 @@ const styles = {
     overflow: 'hidden',
     clip: 'rect(0,0,0,0)',
     whiteSpace: 'nowrap',
-    border: 0
+    border: 0,
   },
   word: {
-    whiteSpace: 'nowrap'
+    whiteSpace: 'nowrap',
   },
   cell: {
     position: 'relative',
-    display: 'inline-block'
+    display: 'inline-block',
   },
   ghost: {
-    visibility: 'hidden'
+    visibility: 'hidden',
   },
   glyph: {
     position: 'absolute',
     top: 0,
     left: '50%',
-    transform: 'translateX(-50%)'
-  }
+    transform: 'translateX(-50%)',
+  },
 };
 
 const FADE_FLOOR = 0.16;
 const FADE_PEAK = 0.62;
 const FADE_LEAD = 6;
-const SETTLE = 'color 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1)';
+const SETTLE =
+  'color 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1)';
 
 const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
-const isSpace = char => /\s/.test(char);
+const isSpace = (char) => /\s/.test(char);
 
 const prefersReducedMotion = () =>
-  typeof window !== 'undefined' && (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
+  typeof window !== 'undefined' &&
+  (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
 
 const glyphWidths = new Map();
 let measureContext = null;
 
-const readFont = node => {
+const readFont = (node) => {
   const style = window.getComputedStyle(node);
   return {
     font: `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`,
-    spacing: parseFloat(style.letterSpacing) || 0
+    spacing: parseFloat(style.letterSpacing) || 0,
   };
 };
 
@@ -78,8 +80,14 @@ const advance = (font, glyph) => {
 };
 
 const flipFrames = (angle, opacity) => [
-  { transform: `perspective(4em) translateZ(-0.42em) rotateX(${angle}deg) translateZ(0.42em)`, opacity },
-  { transform: 'perspective(4em) translateZ(-0.42em) rotateX(0deg) translateZ(0.42em)', opacity: 1 }
+  {
+    transform: `perspective(4em) translateZ(-0.42em) rotateX(${angle}deg) translateZ(0.42em)`,
+    opacity,
+  },
+  {
+    transform: 'perspective(4em) translateZ(-0.42em) rotateX(0deg) translateZ(0.42em)',
+    opacity: 1,
+  },
 ];
 
 export default function DecryptedText({
@@ -105,7 +113,7 @@ export default function DecryptedText({
   const chars = useMemo(() => Array.from(String(text ?? '')), [text]);
 
   const pool = useMemo(() => {
-    const letters = chars.filter(char => !isSpace(char));
+    const letters = chars.filter((char) => !isSpace(char));
     const source = useOriginalCharsOnly ? Array.from(new Set(letters)) : Array.from(characters);
     return source.length ? source : letters;
   }, [useOriginalCharsOnly, chars, characters]);
@@ -116,15 +124,15 @@ export default function DecryptedText({
   const step = Math.max(16, speed);
 
   const [frame, setFrame] = useState(() => {
-    const revealed = chars.map(char => !startsHidden || isSpace(char));
+    const revealed = chars.map((char) => !startsHidden || isSpace(char));
     return {
       shown: chars.map((char, index) =>
         revealed[index] ? char : pool[(char.codePointAt(0) + index * 7) % pool.length]
       ),
       revealed,
-      tint: revealed.map(shown => (shown ? 0 : 1)),
-      dim: revealed.map(shown => (shown ? 1 : FADE_FLOOR)),
-      squeeze: revealed.map(() => 1)
+      tint: revealed.map((shown) => (shown ? 0 : 1)),
+      dim: revealed.map((shown) => (shown ? 1 : FADE_FLOOR)),
+      squeeze: revealed.map(() => 1),
     };
   });
 
@@ -179,8 +187,10 @@ export default function DecryptedText({
     const mask = maskRef.current;
     const heat = heatRef.current;
     const run = runRef.current;
-    const ranks = run?.forward && sequential ? new Map(run.queue.map((index, rank) => [index, rank])) : null;
-    const ramp = run?.forward && !sequential ? Math.min(1, run.iteration / Math.max(1, maxIterations)) : 0;
+    const ranks =
+      run?.forward && sequential ? new Map(run.queue.map((index, rank) => [index, rank])) : null;
+    const ramp =
+      run?.forward && !sequential ? Math.min(1, run.iteration / Math.max(1, maxIterations)) : 0;
     const next = { shown: [], revealed: [], tint: [], dim: [], squeeze: [] };
 
     chars.forEach((char, index) => {
@@ -213,9 +223,11 @@ export default function DecryptedText({
   };
 
   const refit = () => {
-    setFrame(previous => ({
+    setFrame((previous) => ({
       ...previous,
-      squeeze: previous.shown.map((glyph, index) => (previous.revealed[index] ? 1 : fit(index, glyph)))
+      squeeze: previous.shown.map((glyph, index) =>
+        previous.revealed[index] ? 1 : fit(index, glyph)
+      ),
     }));
   };
 
@@ -251,26 +263,26 @@ export default function DecryptedText({
     if (from) maskRef.current = from;
 
     if (prefersReducedMotion()) {
-      maskRef.current = chars.map(char => forward || isSpace(char));
+      maskRef.current = chars.map((char) => forward || isSpace(char));
       paint();
       return;
     }
 
     const mask = maskRef.current;
     const order = forward ? revealOrder() : revealOrder().reverse();
-    const queue = sequential ? order.filter(index => mask[index] !== forward) : [];
+    const queue = sequential ? order.filter((index) => mask[index] !== forward) : [];
 
     runRef.current = {
       forward,
       cycle,
       iteration: 0,
-      queue: [...new Array(lead).fill(null), ...queue]
+      queue: [...new Array(lead).fill(null), ...queue],
     };
     paint();
     ensureTicker();
   };
 
-  const finishRun = run => {
+  const finishRun = (run) => {
     if (!loop) return;
     if (run.forward) {
       schedule(() => engineRef.current?.startRun(false, { cycle: true }), Math.max(0, loopDelay));
@@ -282,7 +294,8 @@ export default function DecryptedText({
   const warm = () => {
     const heat = heatRef.current;
     const pointer = pointerRef.current;
-    const box = pointer && containerRef.current ? containerRef.current.getBoundingClientRect() : null;
+    const box =
+      pointer && containerRef.current ? containerRef.current.getBoundingClientRect() : null;
     const cool = 1 / Math.max(1, maxIterations);
     let active = false;
 
@@ -292,7 +305,8 @@ export default function DecryptedText({
       const center = centersRef.current[index];
       if (box && center) {
         const distance =
-          Math.hypot(box.left + center.x - pointer.x, box.top + center.y - pointer.y) / Math.max(1, hoverRadius);
+          Math.hypot(box.left + center.x - pointer.x, box.top + center.y - pointer.y) /
+          Math.max(1, hoverRadius);
         if (distance < 1) target = 1 - distance * distance * (3 - 2 * distance);
       }
       const value = Math.max((heat[index] || 0) - cool, target);
@@ -328,14 +342,14 @@ export default function DecryptedText({
         });
         const hideCount = Math.max(
           1,
-          Math.ceil(chars.filter(char => !isSpace(char)).length / Math.max(1, maxIterations))
+          Math.ceil(chars.filter((char) => !isSpace(char)).length / Math.max(1, maxIterations))
         );
         mask = mask.slice();
         for (let i = 0; i < hideCount && visible.length; i++) {
           mask[visible.splice(Math.floor(Math.random() * visible.length), 1)[0]] = false;
         }
         done = visible.length === 0 || run.iteration >= maxIterations;
-        if (done) mask = chars.map(char => isSpace(char));
+        if (done) mask = chars.map((char) => isSpace(char));
       }
 
       maskRef.current = mask;
@@ -373,9 +387,10 @@ export default function DecryptedText({
     engine.stopRun();
     playedRef.current = false;
     const hidden =
-      animateOn === 'click' || ((animateOn === 'view' || animateOn === 'inViewHover') && !prefersReducedMotion());
+      animateOn === 'click' ||
+      ((animateOn === 'view' || animateOn === 'inViewHover') && !prefersReducedMotion());
     targetRef.current = !hidden;
-    maskRef.current = chars.map(char => !hidden || isSpace(char));
+    maskRef.current = chars.map((char) => !hidden || isSpace(char));
     heatRef.current = chars.map(() => 0);
     pointerRef.current = null;
     engine.paint();
@@ -422,8 +437,8 @@ export default function DecryptedText({
     const node = containerRef.current;
     if (!node || typeof IntersectionObserver === 'undefined') return;
     const observer = new IntersectionObserver(
-      entries => {
-        const visible = entries.some(entry => entry.isIntersecting);
+      (entries) => {
+        const visible = entries.some((entry) => entry.isIntersecting);
         visibleRef.current = visible;
         if (!visible) return;
         if (viewTrigger && !playedRef.current) {
@@ -454,34 +469,34 @@ export default function DecryptedText({
       if (!revealed) {
         node.animate(flipFrames(58 + Math.random() * 26, 0.3), {
           duration: Math.min(step * 0.92, 240),
-          easing: 'cubic-bezier(0.3, 0.7, 0.4, 1)'
+          easing: 'cubic-bezier(0.3, 0.7, 0.4, 1)',
         });
       } else if (previous.revealed[index] === false) {
         node.animate(flipFrames(90, 0), {
           duration: Math.min(Math.max(step * 7, 360), 760),
-          easing: 'cubic-bezier(0.34, 1.45, 0.64, 1)'
+          easing: 'cubic-bezier(0.34, 1.45, 0.64, 1)',
         });
       }
     });
   }, [frame, effect, chars, step]);
 
-  const trackPointer = event => {
+  const trackPointer = (event) => {
     if (prefersReducedMotion()) return;
     if (!pointerRef.current) measure();
     pointerRef.current = { x: event.clientX, y: event.clientY };
     ensureTicker();
   };
 
-  const handleMouseEnter = event => {
+  const handleMouseEnter = (event) => {
     if (local) {
       trackPointer(event);
       return;
     }
     if (runRef.current) return;
-    startRun(true, { from: chars.map(char => isSpace(char)) });
+    startRun(true, { from: chars.map((char) => isSpace(char)) });
   };
 
-  const handleMouseMove = event => {
+  const handleMouseMove = (event) => {
     if (local) trackPointer(event);
   };
 
@@ -530,45 +545,61 @@ export default function DecryptedText({
   const flipping = effect === 'flip';
   const settles = tinted || fading;
 
-  const glyphStyle = index => {
+  const glyphStyle = (index) => {
     const squeeze = frame.squeeze[index] ?? 1;
-    return squeeze < 1 ? { ...styles.glyph, transform: `translateX(-50%) scaleX(${squeeze})` } : styles.glyph;
+    return squeeze < 1
+      ? { ...styles.glyph, transform: `translateX(-50%) scaleX(${squeeze})` }
+      : styles.glyph;
   };
 
   const cellStyle = (index, revealed) => {
     const style = revealed && !flipping ? {} : { ...styles.cell };
-    if (settles) style.transition = revealed ? SETTLE : `color 0.12s linear, opacity ${step}ms linear`;
+    if (settles)
+      style.transition = revealed ? SETTLE : `color 0.12s linear, opacity ${step}ms linear`;
     if (tinted && !revealed) {
       const amount = Math.round((frame.tint[index] ?? 1) * 100);
-      style.color = amount >= 100 ? scrambleColor : `color-mix(in srgb, ${scrambleColor} ${amount}%, currentColor)`;
+      style.color =
+        amount >= 100
+          ? scrambleColor
+          : `color-mix(in srgb, ${scrambleColor} ${amount}%, currentColor)`;
     }
     if (fading) style.opacity = revealed ? 1 : (frame.dim[index] ?? FADE_FLOOR);
     return style;
   };
 
   const animateProps = hoverable
-    ? { onMouseEnter: handleMouseEnter, onMouseMove: handleMouseMove, onMouseLeave: handleMouseLeave }
+    ? {
+        onMouseEnter: handleMouseEnter,
+        onMouseMove: handleMouseMove,
+        onMouseLeave: handleMouseLeave,
+      }
     : animateOn === 'click'
       ? { onClick: handleClick }
       : {};
 
   return (
-    <motion.span className={parentClassName} ref={containerRef} style={styles.wrapper} {...animateProps} {...props}>
+    <motion.span
+      className={parentClassName}
+      ref={containerRef}
+      style={styles.wrapper}
+      {...animateProps}
+      {...props}
+    >
       <span style={styles.srOnly}>{chars.join('')}</span>
 
       <span aria-hidden="true">
-        {groups.map(group =>
+        {groups.map((group) =>
           typeof group === 'string' ? (
             group
           ) : (
             <span key={group.key} style={styles.word}>
-              {group.letters.map(index => {
+              {group.letters.map((index) => {
                 const char = chars[index];
                 const revealed = frame.revealed[index] ?? true;
                 return (
                   <span
                     key={index}
-                    ref={node => {
+                    ref={(node) => {
                       cellsRef.current[index] = node;
                     }}
                     className={revealed ? className : encryptedClassName}

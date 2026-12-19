@@ -157,9 +157,18 @@ export default function FeaturesScrollStage() {
                       data-slug={f.slug}
                       className={`mkt-featscroll__card-wrap ${activeSlug === f.slug ? 'is-active' : ''}`}
                     >
-                      <span className="mkt-featscroll__deck mkt-featscroll__deck--1" aria-hidden="true" />
-                      <span className="mkt-featscroll__deck mkt-featscroll__deck--2" aria-hidden="true" />
-                      <span className="mkt-featscroll__deck mkt-featscroll__deck--3" aria-hidden="true" />
+                      <span
+                        className="mkt-featscroll__deck mkt-featscroll__deck--1"
+                        aria-hidden="true"
+                      />
+                      <span
+                        className="mkt-featscroll__deck mkt-featscroll__deck--2"
+                        aria-hidden="true"
+                      />
+                      <span
+                        className="mkt-featscroll__deck mkt-featscroll__deck--3"
+                        aria-hidden="true"
+                      />
                       <article className="mkt-featscroll__card">
                         <h3>{f.title}</h3>
                         <p className="mkt-featscroll__lead">{f.desc}</p>

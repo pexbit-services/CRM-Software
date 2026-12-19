@@ -33,7 +33,9 @@ export default function MarketingSpotlight({ items }) {
     const hand = handRef.current;
     const sides = sidesRef.current;
     const content = contentRef.current;
-    const cards = cardsRef.current ? [...cardsRef.current.querySelectorAll('.mkt-scrollstory__card')] : [];
+    const cards = cardsRef.current
+      ? [...cardsRef.current.querySelectorAll('.mkt-scrollstory__card')]
+      : [];
     if (!root || !pin || !world || !items?.length) return undefined;
 
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -110,7 +112,11 @@ export default function MarketingSpotlight({ items }) {
       cards.forEach((card, i) => {
         const start = i * step;
         if (i === 0) {
-          tl.to(card, { opacity: 0, y: -28, duration: step * 0.2, pointerEvents: 'none' }, start + step * 0.78);
+          tl.to(
+            card,
+            { opacity: 0, y: -28, duration: step * 0.2, pointerEvents: 'none' },
+            start + step * 0.78
+          );
           return;
         }
         tl.fromTo(
@@ -120,7 +126,11 @@ export default function MarketingSpotlight({ items }) {
           start + step * 0.08
         );
         if (i < total - 1) {
-          tl.to(card, { opacity: 0, y: -28, duration: step * 0.2, pointerEvents: 'none' }, start + step * 0.78);
+          tl.to(
+            card,
+            { opacity: 0, y: -28, duration: step * 0.2, pointerEvents: 'none' },
+            start + step * 0.78
+          );
         }
       });
     }, root);

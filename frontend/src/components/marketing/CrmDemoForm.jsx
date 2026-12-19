@@ -250,7 +250,11 @@ export default function CrmDemoForm({ id = 'demo' }) {
         </p>
       )}
 
-      <button type="submit" className="mkt-btn mkt-btn--gold mkt-demo-form__submit" disabled={submitting}>
+      <button
+        type="submit"
+        className="mkt-btn mkt-btn--gold mkt-demo-form__submit"
+        disabled={submitting}
+      >
         {submitting ? 'Submitting…' : 'Schedule My CRM Demo'}
       </button>
     </form>

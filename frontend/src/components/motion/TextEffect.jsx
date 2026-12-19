@@ -153,8 +153,7 @@ export function TextEffect({
   style,
 }) {
   const reduceMotion =
-    typeof window !== 'undefined' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const segments = useMemo(() => splitText(String(children), per), [children, per]);
   const MotionTag = motion[as] || motion.p;

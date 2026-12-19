@@ -160,14 +160,7 @@ function Avatar({ initials, tone = 'purple', icon, face }) {
   );
 }
 
-function VaultArt({
-  label,
-  hint,
-  rows = [],
-  bullets = [],
-  people = [],
-  score,
-}) {
+function VaultArt({ label, hint, rows = [], bullets = [], people = [], score }) {
   return (
     <div className="pfx-art" aria-hidden="true">
       <div className="pfx-art__window">
@@ -255,7 +248,13 @@ const DEFAULT_PANELS = {
       ]}
       people={[
         { name: 'Asha Mehta', face: 'asha', meta: 'Site visit due', badge: 'Hot', tone: 'hot' },
-        { name: 'Karan Shah', face: 'karan', meta: 'Callback tomorrow', badge: 'Warm', tone: 'warm' },
+        {
+          name: 'Karan Shah',
+          face: 'karan',
+          meta: 'Callback tomorrow',
+          badge: 'Warm',
+          tone: 'warm',
+        },
         { name: 'Omar Khan', face: 'omar', meta: 'No touch 12d', badge: 'Cold', tone: 'cold' },
       ]}
       bullets={[]}
@@ -271,9 +270,27 @@ const DEFAULT_PANELS = {
         { label: 'Priya', meta: '1 assigned', face: 'priya', tone: 'lilac' },
       ]}
       people={[
-        { name: 'New enquiry · Mumbai', face: 'lead', meta: 'Auto → Riya', badge: 'Routed', tone: 'purple' },
-        { name: 'Inbound · Website', face: 'web', meta: 'Auto → Dev', badge: 'Routed', tone: 'violet' },
-        { name: 'Referral · Local', face: 'local', meta: 'Manual hold', badge: 'Manual', tone: 'warm' },
+        {
+          name: 'New enquiry · Mumbai',
+          face: 'lead',
+          meta: 'Auto → Riya',
+          badge: 'Routed',
+          tone: 'purple',
+        },
+        {
+          name: 'Inbound · Website',
+          face: 'web',
+          meta: 'Auto → Dev',
+          badge: 'Routed',
+          tone: 'violet',
+        },
+        {
+          name: 'Referral · Local',
+          face: 'local',
+          meta: 'Manual hold',
+          badge: 'Manual',
+          tone: 'warm',
+        },
       ]}
       bullets={[]}
     />
@@ -288,8 +305,20 @@ const DEFAULT_PANELS = {
         { label: 'Overdue', meta: '3 missed', icon: 'alert', tone: 'hot' },
       ]}
       people={[
-        { name: 'Callback · Asha', face: 'asha', meta: 'Due 11:30', badge: 'Today', tone: 'purple' },
-        { name: 'Quote follow-up', face: 'neha', meta: 'Due tomorrow', badge: 'Pending', tone: 'warm' },
+        {
+          name: 'Callback · Asha',
+          face: 'asha',
+          meta: 'Due 11:30',
+          badge: 'Today',
+          tone: 'purple',
+        },
+        {
+          name: 'Quote follow-up',
+          face: 'neha',
+          meta: 'Due tomorrow',
+          badge: 'Pending',
+          tone: 'warm',
+        },
         { name: 'Missed · Omar', face: 'omar', meta: '2 days late', badge: 'Overdue', tone: 'hot' },
       ]}
       bullets={[]}
@@ -305,9 +334,21 @@ const DEFAULT_PANELS = {
         { label: 'Replay', meta: 'Coaching', icon: 'play', tone: 'lilac' },
       ]}
       people={[
-        { name: 'Asha Mehta', face: 'asha', meta: 'Answered · 4m 12s', badge: 'Live', tone: 'purple' },
+        {
+          name: 'Asha Mehta',
+          face: 'asha',
+          meta: 'Answered · 4m 12s',
+          badge: 'Live',
+          tone: 'purple',
+        },
         { name: 'Karan Shah', face: 'karan', meta: 'Missed · retry', badge: 'Missed', tone: 'hot' },
-        { name: 'Neha Iyer', face: 'neha', meta: 'Recording ready', badge: 'Replay', tone: 'lilac' },
+        {
+          name: 'Neha Iyer',
+          face: 'neha',
+          meta: 'Recording ready',
+          badge: 'Replay',
+          tone: 'lilac',
+        },
       ]}
       bullets={[]}
     />
@@ -323,7 +364,11 @@ export default function FeaturesSection({ panels = {} }) {
   const items = FEATURE_COPY.map((item) => ({
     ...item,
     panel: merged[item.id] ?? (
-      <VaultArt label={item.title} hint={item.description} bullets={[{ text: item.description, icon: 'check' }]} />
+      <VaultArt
+        label={item.title}
+        hint={item.description}
+        bullets={[{ text: item.description, icon: 'check' }]}
+      />
     ),
   }));
 

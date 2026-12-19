@@ -24,7 +24,9 @@ export const theme = {
 };
 
 /** Apply CSS custom properties on :root (or a scoped element). */
-export function applyThemeVars(el = typeof document !== 'undefined' ? document.documentElement : null) {
+export function applyThemeVars(
+  el = typeof document !== 'undefined' ? document.documentElement : null
+) {
   if (!el) return;
   el.style.setProperty('--accent', ACCENT);
   el.style.setProperty('--accent-soft', ACCENT_SOFT);

@@ -8,11 +8,7 @@ import Hero from '../components/marketing/Hero';
 import { AnimatedGroup } from '../components/motion/AnimatedGroup';
 import { InfiniteSlider } from '../components/motion/InfiniteSlider';
 import { InView } from '../components/motion/InView';
-import {
-  Disclosure,
-  DisclosureTrigger,
-  DisclosureContent,
-} from '../components/motion/Disclosure';
+import { Disclosure, DisclosureTrigger, DisclosureContent } from '../components/motion/Disclosure';
 import SpotlightCard from '../components/react-bits/SpotlightCard/SpotlightCard';
 import BlurText from '../components/react-bits/BlurText/BlurText';
 import GradientText from '../components/react-bits/GradientText/GradientText';
@@ -81,10 +77,7 @@ function scrollToDemo() {
   scrollMarketingTo('#demo', { offset: -24 });
 }
 
-function DemoCta({
-  className = 'mkt-btn mkt-btn--gold',
-  children = 'Book a Demo',
-}) {
+function DemoCta({ className = 'mkt-btn mkt-btn--gold', children = 'Book a Demo' }) {
   return (
     <MarketingBtn
       href="#demo"
@@ -236,7 +229,12 @@ export default function Landing() {
             />
           </p>
           <h2>
-            <BlurText text="Where Are Your Leads Getting Lost?" animateBy="words" delay={28} blur={10} />
+            <BlurText
+              text="Where Are Your Leads Getting Lost?"
+              animateBy="words"
+              delay={28}
+              blur={10}
+            />
           </h2>
         </div>
         <ul className="mkt-problem-list">
@@ -278,7 +276,8 @@ export default function Landing() {
             <BlurText text="See Pexbit CRM in Action" animateBy="words" delay={28} blur={10} />
           </h2>
           <p className="mkt-section__sub">
-            Scroll or drag the collection — desk screens open as you move. Then book a live walkthrough.
+            Scroll or drag the collection — desk screens open as you move. Then book a live
+            walkthrough.
           </p>
         </div>
         <div className="mkt-circular-wrap" aria-label="Scrollable product screenshots">
@@ -346,7 +345,12 @@ export default function Landing() {
         <div className="mkt-section__head">
           <p className="mkt-kicker">Features</p>
           <h2>
-            <BlurText text="Everything Your Sales Team Needs" animateBy="words" delay={30} blur={10} />
+            <BlurText
+              text="Everything Your Sales Team Needs"
+              animateBy="words"
+              delay={30}
+              blur={10}
+            />
           </h2>
         </div>
         <AnimatedGroup className="mkt-feature-teaser" preset="zoom" asChild="div">
@@ -361,7 +365,11 @@ export default function Landing() {
               proximity={100}
             >
               <h3>
-                <GradientText colors={MKT_GRADIENT_TEXT} animationSpeed={9} className="mkt-bits-grad">
+                <GradientText
+                  colors={MKT_GRADIENT_TEXT}
+                  animationSpeed={9}
+                  className="mkt-bits-grad"
+                >
                   {f.title}
                 </GradientText>
               </h3>
@@ -378,11 +386,20 @@ export default function Landing() {
         </p>
       </MarketingReveal>
 
-      <MarketingReveal as="section" className="mkt-section mkt-section--inset mkt-section--bits" delay={40}>
+      <MarketingReveal
+        as="section"
+        className="mkt-section mkt-section--inset mkt-section--bits"
+        delay={40}
+      >
         <div className="mkt-section__head">
           <p className="mkt-kicker">Calling</p>
           <h2>
-            <BlurText text="Every Call. Connected to Every Lead." animateBy="words" delay={28} blur={10} />
+            <BlurText
+              text="Every Call. Connected to Every Lead."
+              animateBy="words"
+              delay={28}
+              blur={10}
+            />
           </h2>
           <p className="mkt-section__sub">
             IVR click-to-call from the lead profile keeps conversations, duration, and recordings on
@@ -409,7 +426,12 @@ export default function Landing() {
         <div className="mkt-section__head">
           <p className="mkt-kicker">Management</p>
           <h2>
-            <BlurText text="Know What Your Sales Team Is Doing" animateBy="words" delay={28} blur={10} />
+            <BlurText
+              text="Know What Your Sales Team Is Doing"
+              animateBy="words"
+              delay={28}
+              blur={10}
+            />
           </h2>
         </div>
         <AnimatedGroup className="mkt-benefit-grid" preset="bounce" asChild="div">
@@ -470,7 +492,12 @@ export default function Landing() {
         </div>
       </MarketingReveal>
 
-      <MarketingReveal as="section" id="pricing" className="mkt-section mkt-plan-showcase" delay={40}>
+      <MarketingReveal
+        as="section"
+        id="pricing"
+        className="mkt-section mkt-plan-showcase"
+        delay={40}
+      >
         <div className="mkt-section__head">
           <p className="mkt-kicker">Pricing</p>
           <h2>Choose Your Plan</h2>
@@ -504,12 +531,15 @@ export default function Landing() {
           ))}
         </AnimatedGroup>
         <p className="mkt-section__link mkt-section__link--center">
-          Prefer self-serve?{' '}
-          <Link to="/pricing">See detailed plan comparison</Link>
+          Prefer self-serve? <Link to="/pricing">See detailed plan comparison</Link>
         </p>
       </MarketingReveal>
 
-      <MarketingReveal as="section" className="mkt-section mkt-section--inset mkt-quotes" delay={40}>
+      <MarketingReveal
+        as="section"
+        className="mkt-section mkt-section--inset mkt-quotes"
+        delay={40}
+      >
         <div className="mkt-section__head">
           <p className="mkt-kicker">Trusted on the floor</p>
           <h2>What sales desks say after they leave Excel</h2>
@@ -561,7 +591,11 @@ export default function Landing() {
         <LandingFaqList items={LANDING_FAQS} />
       </MarketingReveal>
 
-      <MarketingReveal as="section" className="mkt-section mkt-final-cta mkt-final-cta--prime" delay={50}>
+      <MarketingReveal
+        as="section"
+        className="mkt-section mkt-final-cta mkt-final-cta--prime"
+        delay={50}
+      >
         <div className="mkt-shell mkt-final-cta__inner">
           <div className="mkt-final-cta__copy">
             <p className="mkt-kicker">Next step</p>

@@ -313,18 +313,7 @@ export default function Dashboard() {
         }
       }
     },
-    [
-      hasLeads,
-      isAdmin,
-      applySnap,
-      cacheScope,
-      toast,
-      apiParams,
-      rangeActive,
-      range.label,
-      rangeKey,
-      filterCount,
-    ]
+    [hasLeads, isAdmin, applySnap, cacheScope, toast, apiParams, range.label, rangeKey, filterCount]
   );
 
   const reloadRef = useRef(reload);
@@ -404,16 +393,9 @@ export default function Dashboard() {
     const list = sampleLeads || [];
     const focus = new Set(focuses || []);
     if (!focus.size) return list;
-    const pendingStatuses = new Set([
-      'NEW',
-      'ASSIGNED',
-      'CONTACTED',
-      'INTERESTED',
-      'FOLLOW_UP',
-    ]);
+    const pendingStatuses = new Set(['NEW', 'ASSIGNED', 'CONTACTED', 'INTERESTED', 'FOLLOW_UP']);
     const completedStatuses = new Set(['CONVERTED']);
-    const wantsTier =
-      focus.has('hot') || focus.has('warm') || focus.has('cold');
+    const wantsTier = focus.has('hot') || focus.has('warm') || focus.has('cold');
     const wantsStatus = focus.has('pending') || focus.has('completed');
     return list.filter((lead) => {
       let ok = true;
@@ -904,7 +886,10 @@ export default function Dashboard() {
             {refreshing || refreshGuard.busy ? '…' : '↻'}
           </button>
           {hasLeads && isAdmin ? (
-            <Link to={withRange('/add-import')} className="btn-primary text-sm no-underline font-bold">
+            <Link
+              to={withRange('/add-import')}
+              className="btn-primary text-sm no-underline font-bold"
+            >
               Add customers
             </Link>
           ) : null}
@@ -1005,7 +990,11 @@ export default function Dashboard() {
                         findDropId={findDashDropId}
                         onDropOn={(targetId) =>
                           onShiftDrop(
-                            { preventDefault() {}, stopPropagation() {}, dataTransfer: { getData: () => panelId } },
+                            {
+                              preventDefault() {},
+                              stopPropagation() {},
+                              dataTransfer: { getData: () => panelId },
+                            },
                             targetId
                           )
                         }
@@ -1156,13 +1145,19 @@ export default function Dashboard() {
                     findDropId={findDashDropId}
                     onDropOn={(targetId) =>
                       onStatDrop(
-                        { preventDefault() {}, stopPropagation() {}, dataTransfer: { getData: () => s.key } },
+                        {
+                          preventDefault() {},
+                          stopPropagation() {},
+                          dataTransfer: { getData: () => s.key },
+                        },
                         targetId
                       )
                     }
                   />
                   {draggingId === s.key ? (
-                    <span className="dash-drag-holding-pill dash-drag-holding-pill--stat">Holding</span>
+                    <span className="dash-drag-holding-pill dash-drag-holding-pill--stat">
+                      Holding
+                    </span>
                   ) : null}
                   <Link
                     to={withRange(s.to)}

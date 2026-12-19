@@ -67,8 +67,7 @@ export function AnimatedGroup({
   const MotionChild = useMemo(() => motion.create(asChild), [asChild]);
 
   const reduce =
-    typeof window !== 'undefined' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   if (reduce) {
     const Tag = as;

@@ -35,7 +35,10 @@ function FaceSvg({ who = 'asha', clipId }) {
         <ellipse cx="32" cy="62" rx="22" ry="12" fill={f.accent} opacity="0.35" />
         {/* hair back (only peeks behind face) */}
         {longHair ? (
-          <path d="M12 36c2 16 12 22 20 22s18-6 20-22c-2 10-12 14-20 14S14 46 12 36Z" fill={f.hair} />
+          <path
+            d="M12 36c2 16 12 22 20 22s18-6 20-22c-2 10-12 14-20 14S14 46 12 36Z"
+            fill={f.hair}
+          />
         ) : null}
         {/* neck */}
         <rect x="27" y="44" width="10" height="10" rx="3" fill={f.skin} />
@@ -43,10 +46,7 @@ function FaceSvg({ who = 'asha', clipId }) {
         <ellipse cx="32" cy="30" rx="14" ry="16" fill={f.skin} />
         {/* hair top */}
         {longHair ? (
-          <path
-            d="M18 28c1.5-14 26.5-14 28 0-3.5-8-24.5-8-28 0Z"
-            fill={f.hair}
-          />
+          <path d="M18 28c1.5-14 26.5-14 28 0-3.5-8-24.5-8-28 0Z" fill={f.hair} />
         ) : (
           <path d="M18 24c3-11 25-11 28 0v4c-4-7-24-7-28 0v-4Z" fill={f.hair} />
         )}
@@ -76,7 +76,13 @@ function FaceSvg({ who = 'asha', clipId }) {
           opacity="0.5"
         />
         {/* nose hint */}
-        <path d="M32 31.5v3.2" stroke="#C48A64" strokeWidth="1.1" strokeLinecap="round" opacity="0.55" />
+        <path
+          d="M32 31.5v3.2"
+          stroke="#C48A64"
+          strokeWidth="1.1"
+          strokeLinecap="round"
+          opacity="0.55"
+        />
         {/* smile */}
         <path
           d="M27.5 37.5c1.8 2 7.2 2 9 0"
@@ -87,7 +93,15 @@ function FaceSvg({ who = 'asha', clipId }) {
         />
       </g>
       {/* brand accent ring */}
-      <circle cx="32" cy="32" r="30.5" fill="none" stroke={f.accent} strokeWidth="2.2" opacity="0.35" />
+      <circle
+        cx="32"
+        cy="32"
+        r="30.5"
+        fill="none"
+        stroke={f.accent}
+        strokeWidth="2.2"
+        opacity="0.35"
+      />
     </svg>
   );
 }
@@ -95,7 +109,10 @@ function FaceSvg({ who = 'asha', clipId }) {
 export function FaceAvatar({ who = 'asha', className = '', tone }) {
   const clipId = useId().replace(/:/g, '');
   return (
-    <span className={`pfx-face ${tone ? `pfx-face--${tone}` : ''} ${className}`.trim()} aria-hidden="true">
+    <span
+      className={`pfx-face ${tone ? `pfx-face--${tone}` : ''} ${className}`.trim()}
+      aria-hidden="true"
+    >
       <FaceSvg who={who} clipId={`pfx-face-${clipId}`} />
     </span>
   );

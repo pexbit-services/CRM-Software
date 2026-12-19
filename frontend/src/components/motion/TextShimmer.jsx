@@ -20,9 +20,7 @@ function TextShimmerComponent({
     typeof window !== 'undefined' &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches
   ) {
-    return (
-      <Component className={className}>{children}</Component>
-    );
+    return <Component className={className}>{children}</Component>;
   }
 
   return (

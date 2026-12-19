@@ -232,7 +232,12 @@ export default function PexAiAgentSheet() {
           >
             History
           </button>
-          <button type="button" className="pex-ai-dock__close" onClick={closePexAi} aria-label="Close">
+          <button
+            type="button"
+            className="pex-ai-dock__close"
+            onClick={closePexAi}
+            aria-label="Close"
+          >
             ×
           </button>
         </div>
@@ -358,9 +363,7 @@ export default function PexAiAgentSheet() {
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder={
-                  pendingLeads?.length
-                    ? 'Sales names batao (ya all)…'
-                    : 'Type your question…'
+                  pendingLeads?.length ? 'Sales names batao (ya all)…' : 'Type your question…'
                 }
                 disabled={busy}
               />

@@ -28,11 +28,7 @@ export default function PexAiTopbarHost() {
 
   return (
     <>
-      <PexAiOrb
-        locked={!entitled}
-        active={pexAiOpen || unlockOpen}
-        onClick={onOrbClick}
-      />
+      <PexAiOrb locked={!entitled} active={pexAiOpen || unlockOpen} onClick={onOrbClick} />
       <PexAiUnlockModal open={unlockOpen} onClose={() => setUnlockOpen(false)} />
     </>
   );

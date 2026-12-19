@@ -132,7 +132,11 @@ export default function PricingPage() {
           </div>
         </div>
 
-        <AnimatedGroup className="mkt-pricing-grid mkt-pricing-grid--cycles" preset="blur-slide" asChild="div">
+        <AnimatedGroup
+          className="mkt-pricing-grid mkt-pricing-grid--cycles"
+          preset="blur-slide"
+          asChild="div"
+        >
           {cards.map((card, i) => (
             <HoverCard
               key={card.months}
@@ -191,9 +195,7 @@ export default function PricingPage() {
                   desiredSeats: card.seatCount,
                 })}
                 className={
-                  card.popular
-                    ? 'mkt-btn mkt-btn--gold w-full'
-                    : 'mkt-btn mkt-btn--ghost w-full'
+                  card.popular ? 'mkt-btn mkt-btn--gold w-full' : 'mkt-btn mkt-btn--ghost w-full'
                 }
                 trail={Boolean(card.popular)}
               >

@@ -22,7 +22,8 @@ const THEMES = {
     '--dock-panel': 'rgba(38, 35, 46, 0.66)',
     '--dock-panel-edge': 'rgba(255, 255, 255, 0.08)',
     '--dock-panel-highlight': 'rgba(255, 255, 255, 0.07)',
-    '--dock-panel-shadow': '0 22px 44px -20px rgba(0, 0, 0, 0.8), 0 6px 16px -8px rgba(0, 0, 0, 0.5)',
+    '--dock-panel-shadow':
+      '0 22px 44px -20px rgba(0, 0, 0, 0.8), 0 6px 16px -8px rgba(0, 0, 0, 0.5)',
     '--dock-tile': 'linear-gradient(180deg, #3a3644 0%, #27242f 100%)',
     '--dock-tile-edge': 'rgba(255, 255, 255, 0.07)',
     '--dock-tile-highlight': 'rgba(255, 255, 255, 0.12)',
@@ -38,13 +39,14 @@ const THEMES = {
     '--dock-menu-ink': '#f4f4f5',
     '--dock-menu-muted': 'rgba(244, 244, 245, 0.42)',
     '--dock-menu-separator': 'rgba(255, 255, 255, 0.1)',
-    '--dock-menu-shadow': '0 18px 40px -12px rgba(0, 0, 0, 0.65), 0 3px 10px rgba(0, 0, 0, 0.3)'
+    '--dock-menu-shadow': '0 18px 40px -12px rgba(0, 0, 0, 0.65), 0 3px 10px rgba(0, 0, 0, 0.3)',
   },
   light: {
     '--dock-panel': 'rgba(240, 240, 243, 0.8)',
     '--dock-panel-edge': 'rgba(24, 24, 27, 0.07)',
     '--dock-panel-highlight': 'rgba(255, 255, 255, 0.95)',
-    '--dock-panel-shadow': '0 22px 44px -22px rgba(24, 24, 27, 0.3), 0 6px 16px -10px rgba(24, 24, 27, 0.16)',
+    '--dock-panel-shadow':
+      '0 22px 44px -22px rgba(24, 24, 27, 0.3), 0 6px 16px -10px rgba(24, 24, 27, 0.16)',
     '--dock-tile': 'linear-gradient(180deg, #ffffff 0%, #f6f6f8 100%)',
     '--dock-tile-edge': 'rgba(24, 24, 27, 0.08)',
     '--dock-tile-highlight': 'rgba(255, 255, 255, 1)',
@@ -60,14 +62,15 @@ const THEMES = {
     '--dock-menu-ink': '#18181b',
     '--dock-menu-muted': 'rgba(24, 24, 27, 0.4)',
     '--dock-menu-separator': 'rgba(24, 24, 27, 0.1)',
-    '--dock-menu-shadow': '0 18px 40px -14px rgba(24, 24, 27, 0.3), 0 3px 10px rgba(24, 24, 27, 0.1)'
-  }
+    '--dock-menu-shadow':
+      '0 18px 40px -14px rgba(24, 24, 27, 0.3), 0 3px 10px rgba(24, 24, 27, 0.1)',
+  },
 };
 
 const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
-const hasBadge = badge => badge !== undefined && badge !== null && badge !== false;
-const usable = row => !!row && !row.separator && !row.disabled;
+const hasBadge = (badge) => badge !== undefined && badge !== null && badge !== false;
+const usable = (row) => !!row && !row.separator && !row.disabled;
 const clamp = (value, min, max) => Math.min(Math.max(value, min), Math.max(min, max));
 
 const menuPath = (width, height, side, at) => {
@@ -86,7 +89,7 @@ const menuPath = (width, height, side, at) => {
     side === 'bottom' ? tail(at, height, -1, 0, 0, 1) : '',
     `L ${p(r, height)} A ${r} ${r} 0 0 1 ${p(0, height - r)}`,
     side === 'left' ? tail(0, at, 0, -1, -1, 0) : '',
-    `L ${p(0, r)} A ${r} ${r} 0 0 1 ${p(r, 0)} Z`
+    `L ${p(0, r)} A ${r} ${r} 0 0 1 ${p(r, 0)} Z`,
   ].join(' ');
 };
 
@@ -117,7 +120,7 @@ function DockMenu({
   onDismiss,
   onBack,
   onEnter,
-  onExited
+  onExited,
 }) {
   const outerRef = useRef(null);
   const listRef = useRef(null);
@@ -135,7 +138,7 @@ function DockMenu({
   const [sub, setSub] = useState(null);
   const [blink, setBlink] = useState(false);
   const [chosen, setChosen] = useState(false);
-  const checks = rows.some(row => row && !row.separator && row.checked !== undefined);
+  const checks = rows.some((row) => row && !row.separator && row.checked !== undefined);
 
   callbacks.current = { onSelect, onDismiss, onBack, onExited };
 
@@ -184,14 +187,19 @@ function DockMenu({
     glass.style.clipPath = `path('${path}')`;
     shape.setAttribute('d', path);
     if (reduce) {
-      layers.forEach(layer => layer.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 120, easing: 'ease-out' }));
+      layers.forEach((layer) =>
+        layer.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 120, easing: 'ease-out' })
+      );
     } else {
       outer.animate([{ transform: `scale(${nested ? 0.94 : 0.82})` }, { transform: 'scale(1)' }], {
         duration: nested ? 220 : 340,
-        easing: POP
+        easing: POP,
       });
-      layers.forEach(layer =>
-        layer.animate([{ opacity: 0 }, { opacity: 1 }], { duration: nested ? 120 : 160, easing: 'ease-out' })
+      layers.forEach((layer) =>
+        layer.animate([{ opacity: 0 }, { opacity: 1 }], {
+          duration: nested ? 120 : 160,
+          easing: 'ease-out',
+        })
       );
     }
     const first = rows.findIndex(usable);
@@ -210,7 +218,12 @@ function DockMenu({
   useEffect(() => {
     if (!closing) return undefined;
     const outer = outerRef.current;
-    const layers = [outer?.firstElementChild, glassRef.current, shapeRef.current, listRef.current].filter(Boolean);
+    const layers = [
+      outer?.firstElementChild,
+      glassRef.current,
+      shapeRef.current,
+      listRef.current,
+    ].filter(Boolean);
     const duration = reduceRef.current ? 100 : 150;
     let done = false;
     const finish = () => {
@@ -222,11 +235,15 @@ function DockMenu({
       outer.animate([{ transform: 'scale(1)' }, { transform: 'scale(0.96)' }], {
         duration,
         easing: 'ease-in',
-        fill: 'forwards'
+        fill: 'forwards',
       });
     }
-    layers.forEach(layer =>
-      layer.animate([{ opacity: 1 }, { opacity: 0 }], { duration, easing: 'ease-in', fill: 'forwards' })
+    layers.forEach((layer) =>
+      layer.animate([{ opacity: 1 }, { opacity: 0 }], {
+        duration,
+        easing: 'ease-in',
+        fill: 'forwards',
+      })
     );
     const timer = window.setTimeout(finish, duration);
     return () => window.clearTimeout(timer);
@@ -252,7 +269,7 @@ function DockMenu({
     }
   }, [active, blink]);
 
-  const activate = index => {
+  const activate = (index) => {
     setActive(index);
     rowRefs.current[index]?.focus({ preventScroll: true });
   };
@@ -265,7 +282,7 @@ function DockMenu({
     setSub({
       index,
       keyboard,
-      edge: { left: frame.left, right: frame.left + frame.width, top: frame.top + row.offsetTop }
+      edge: { left: frame.left, right: frame.left + frame.width, top: frame.top + row.offsetTop },
     });
   };
 
@@ -289,18 +306,19 @@ function DockMenu({
     window.setTimeout(() => aliveRef.current && callbacks.current.onSelect?.(row, keyboard), 150);
   };
 
-  const enterRow = index => {
+  const enterRow = (index) => {
     if (chosen || active === index || !usable(rows[index])) return;
     activate(index);
     window.clearTimeout(timerRef.current);
     if (rows[index].items?.length) {
-      if (sub?.index !== index) timerRef.current = window.setTimeout(() => openSub(index, false), 120);
+      if (sub?.index !== index)
+        timerRef.current = window.setTimeout(() => openSub(index, false), 120);
     } else if (sub) {
       timerRef.current = window.setTimeout(closeSub, 220);
     }
   };
 
-  const onKeyDown = event => {
+  const onKeyDown = (event) => {
     if (chosen) return;
     const { key } = event;
     const order = rows.flatMap((row, i) => (usable(row) ? [i] : []));
@@ -358,13 +376,14 @@ function DockMenu({
             <span ref={highlightRef} className="dock-menu-highlight" />
             {rows.map((row, index) => {
               if (!row) return null;
-              if (row.separator) return <span key={index} className="dock-menu-separator" role="separator" />;
+              if (row.separator)
+                return <span key={index} className="dock-menu-separator" role="separator" />;
               const lit = index === active && !blink;
               const submenu = Boolean(row.items?.length);
               return (
                 <button
                   key={index}
-                  ref={node => {
+                  ref={(node) => {
                     rowRefs.current[index] = node;
                   }}
                   type="button"
@@ -383,13 +402,15 @@ function DockMenu({
                     pressingRef.current = false;
                     choose(index, false);
                   }}
-                  onClick={event => {
+                  onClick={(event) => {
                     if (chosen || !usable(row)) return;
                     if (submenu) openSub(index, event.detail === 0);
                     else choose(index, event.detail === 0);
                   }}
                 >
-                  {checks ? <span className="dock-menu-check">{row.checked ? <CheckGlyph /> : null}</span> : null}
+                  {checks ? (
+                    <span className="dock-menu-check">{row.checked ? <CheckGlyph /> : null}</span>
+                  ) : null}
                   {row.icon ? <span className="dock-menu-icon">{row.icon}</span> : null}
                   <span className="dock-menu-text">{row.label}</span>
                   {row.shortcut ? <span className="dock-menu-shortcut">{row.shortcut}</span> : null}
@@ -417,7 +438,7 @@ function DockMenu({
           closing={closing}
           pressingRef={pressingRef}
           onSelect={(row, keyboard) => callbacks.current.onSelect?.(row, keyboard)}
-          onDismiss={restore => callbacks.current.onDismiss?.(restore)}
+          onDismiss={(restore) => callbacks.current.onDismiss?.(restore)}
           onBack={() => {
             const index = sub.index;
             closeSub();
@@ -453,7 +474,7 @@ export default function Dock({
   badgeColor = '#ff453a',
   accentColor = '#0a84ff',
   className = '',
-  style
+  style,
 }) {
   const rootRef = useRef(null);
   const itemRefs = useRef([]);
@@ -480,7 +501,11 @@ export default function Dock({
   const base = rawBase * fit;
   const peak = rawPeak * fit;
   const thickness = rawThickness * fit;
-  const tokens = { ...(THEMES[theme] ?? THEMES.dark), '--dock-accent': accentColor, '--dock-badge': badgeColor };
+  const tokens = {
+    ...(THEMES[theme] ?? THEMES.dark),
+    '--dock-accent': accentColor,
+    '--dock-badge': badgeColor,
+  };
 
   const settings = {
     items,
@@ -496,7 +521,7 @@ export default function Dock({
     stiffness: Math.max(1, spring?.stiffness ?? 150),
     damping: Math.max(0, spring?.damping ?? 12),
     bounce,
-    autoHide
+    autoHide,
   };
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
@@ -545,7 +570,7 @@ export default function Dock({
     let last = 0;
     let alive = true;
 
-    const entry = index => {
+    const entry = (index) => {
       let state = motion.get(index);
       if (!state) {
         state = {
@@ -557,14 +582,14 @@ export default function Dock({
           gravity: 0,
           hopping: false,
           drawn: '',
-          node: null
+          node: null,
         };
         motion.set(index, state);
       }
       return state;
     };
 
-    const tick = now => {
+    const tick = (now) => {
       raf = 0;
       if (!alive) return;
       const s = settingsRef.current;
@@ -572,7 +597,7 @@ export default function Dock({
       last = now;
       if (s.base !== lastBase) {
         const ratio = s.base / lastBase;
-        motion.forEach(state => {
+        motion.forEach((state) => {
           state.size *= ratio;
           state.velocity *= ratio;
         });
@@ -580,9 +605,10 @@ export default function Dock({
       }
       const rect = root.getBoundingClientRect();
       const center = s.vertical ? rect.top + rect.height / 2 : rect.left + rect.width / 2;
-      const spans = s.items.map(item => (item?.separator ? 1 : s.base));
-      let cursor = -(spans.reduce((sum, span) => sum + span, 0) + s.gap * Math.max(0, spans.length - 1)) / 2;
-      const rest = spans.map(span => {
+      const spans = s.items.map((item) => (item?.separator ? 1 : s.base));
+      let cursor =
+        -(spans.reduce((sum, span) => sum + span, 0) + s.gap * Math.max(0, spans.length - 1)) / 2;
+      const rest = spans.map((span) => {
         const middle = cursor + span / 2;
         cursor += span + s.gap;
         return middle;
@@ -604,13 +630,15 @@ export default function Dock({
         if (!node || item?.separator) return;
         const state = entry(index);
         const reach = focus === null ? 1 : Math.abs(focus - rest[index]) / s.distance;
-        const target = s.base + (s.peak - s.base) * (reach < 1 ? Math.cos((reach * Math.PI) / 2) ** 2 : 0);
+        const target =
+          s.base + (s.peak - s.base) * (reach < 1 ? Math.cos((reach * Math.PI) / 2) ** 2 : 0);
         if (reduce) {
           state.size = target;
           state.velocity = 0;
         } else {
           for (let i = 0; i < steps; i++) {
-            state.velocity = (state.velocity + h * k * (target - state.size)) / (1 + h * c + h * h * k);
+            state.velocity =
+              (state.velocity + h * k * (target - state.size)) / (1 + h * c + h * h * k);
             state.size += state.velocity * h;
             if (!state.hopping) continue;
             state.rise -= state.gravity * h;
@@ -687,7 +715,7 @@ export default function Dock({
     };
 
     actionsRef.current = {
-      hop: index => {
+      hop: (index) => {
         const node = itemRefs.current[index];
         if (reduce || !settingsRef.current.bounce || !node) return;
         const state = entry(index);
@@ -700,11 +728,11 @@ export default function Dock({
         node.setAttribute('data-hop', '');
         wake();
       },
-      focus: index => {
+      focus: (index) => {
         focused = index;
         wake();
       },
-      hold: index => {
+      hold: (index) => {
         if (index === null) {
           held = null;
           wake();
@@ -714,10 +742,10 @@ export default function Dock({
         held = lastFocus ?? lastRest[index] ?? 0;
         show();
         wake();
-      }
+      },
     };
 
-    const onMove = event => {
+    const onMove = (event) => {
       pointer.x = event.clientX;
       pointer.y = event.clientY;
       pointer.inside = true;
@@ -729,10 +757,10 @@ export default function Dock({
       wake();
       hideLater();
     };
-    const onFocusOut = event => {
+    const onFocusOut = (event) => {
       if (!root.contains(event.relatedTarget)) hideLater();
     };
-    const onWindowMove = event => {
+    const onWindowMove = (event) => {
       const s = settingsRef.current;
       if (!s.autoHide || pointer.inside) return;
       const host = root.offsetParent;
@@ -747,7 +775,7 @@ export default function Dock({
         bottom: y >= rect.bottom - zone,
         top: y <= rect.top + zone,
         left: x <= rect.left + zone,
-        right: x >= rect.right - zone
+        right: x >= rect.right - zone,
       }[s.side];
       if (within && near) show();
       else hideLater();
@@ -785,7 +813,7 @@ export default function Dock({
     };
   }, []);
 
-  const closeMenu = useCallback(restore => {
+  const closeMenu = useCallback((restore) => {
     const current = menuRef.current;
     if (!current || current.closing) return;
     const rows = settingsRef.current.items[current.index]?.menu ?? [];
@@ -805,12 +833,16 @@ export default function Dock({
   useEffect(() => {
     if (!menu || menu.closing) return undefined;
     const owner = itemRefs.current[menu.index];
-    const onDown = event => {
+    const onDown = (event) => {
       const target = event.target;
-      if (target instanceof Element && (target.closest('[data-dock-menu]') || owner?.contains(target))) return;
+      if (
+        target instanceof Element &&
+        (target.closest('[data-dock-menu]') || owner?.contains(target))
+      )
+        return;
       closeMenu(false);
     };
-    const onScroll = event => {
+    const onScroll = (event) => {
       if (event.target instanceof Element && event.target.closest('[data-dock-menu]')) return;
       closeMenu(false);
     };
@@ -838,7 +870,7 @@ export default function Dock({
       bottom: { x: rect.left + rect.width / 2, y: rect.top - MENU_GAP },
       top: { x: rect.left + rect.width / 2, y: rect.bottom + MENU_GAP },
       left: { x: rect.right + MENU_GAP, y: rect.top + rect.height / 2 },
-      right: { x: rect.left - MENU_GAP, y: rect.top + rect.height / 2 }
+      right: { x: rect.left - MENU_GAP, y: rect.top + rect.height / 2 },
     }[side];
     serialRef.current += 1;
     const next = {
@@ -847,7 +879,7 @@ export default function Dock({
       point,
       keyboard: mode === 'keyboard',
       closing: false,
-      restore: false
+      restore: false,
     };
     menuRef.current = next;
     setMenu(next);
@@ -865,13 +897,19 @@ export default function Dock({
   const startPress = (event, index) => {
     endPress();
     const target = event.currentTarget;
-    const press = { id: event.pointerId, x: event.clientX, y: event.clientY, timer: 0, cleanup: () => {} };
+    const press = {
+      id: event.pointerId,
+      x: event.clientX,
+      y: event.clientY,
+      timer: 0,
+      cleanup: () => {},
+    };
     if (target.hasPointerCapture?.(event.pointerId)) target.releasePointerCapture(event.pointerId);
-    const onMove = moved => {
+    const onMove = (moved) => {
       if (moved.pointerId !== press.id) return;
       if (Math.hypot(moved.clientX - press.x, moved.clientY - press.y) > 8) endPress();
     };
-    const onUp = released => {
+    const onUp = (released) => {
       if (released.pointerId === press.id) endPress();
     };
     press.cleanup = () => {
@@ -900,8 +938,14 @@ export default function Dock({
   };
 
   const onItemKeyDown = (event, index) => {
-    const toward = { bottom: 'ArrowUp', top: 'ArrowDown', left: 'ArrowRight', right: 'ArrowLeft' }[side];
-    if (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10') || event.key === toward) {
+    const toward = { bottom: 'ArrowUp', top: 'ArrowDown', left: 'ArrowRight', right: 'ArrowLeft' }[
+      side
+    ];
+    if (
+      event.key === 'ContextMenu' ||
+      (event.shiftKey && event.key === 'F10') ||
+      event.key === toward
+    ) {
       if (openMenu(index, 'keyboard')) event.preventDefault();
       return;
     }
@@ -935,7 +979,7 @@ export default function Dock({
         '--dock-pad': `${(thickness - base) / 2}px`,
         '--dock-reach': `${peak - base}px`,
         '--dock-round': clamp(roundness, 0, 1),
-        ...style
+        ...style,
       }}
     >
       {items.map((item, index) =>
@@ -944,7 +988,7 @@ export default function Dock({
         ) : (
           <button
             key={index}
-            ref={node => {
+            ref={(node) => {
               itemRefs.current[index] = node;
             }}
             type="button"
@@ -953,7 +997,7 @@ export default function Dock({
             aria-haspopup={item.menu?.length ? 'menu' : undefined}
             aria-expanded={item.menu?.length ? openIndex === index : undefined}
             data-open={openIndex === index ? '' : undefined}
-            onPointerDown={event => {
+            onPointerDown={(event) => {
               skipRef.current = -1;
               const current = menuRef.current;
               if (current && !current.closing) {
@@ -962,9 +1006,10 @@ export default function Dock({
                 closeMenu(false);
                 return;
               }
-              if (item.menu?.length && event.button === 0 && !event.ctrlKey) startPress(event, index);
+              if (item.menu?.length && event.button === 0 && !event.ctrlKey)
+                startPress(event, index);
             }}
-            onContextMenu={event => {
+            onContextMenu={(event) => {
               if (!item.menu?.length) return;
               event.preventDefault();
               endPress();
@@ -978,11 +1023,11 @@ export default function Dock({
               actionsRef.current?.hop(index);
               item.onClick?.();
             }}
-            onFocus={event => {
+            onFocus={(event) => {
               if (event.currentTarget.matches(':focus-visible')) actionsRef.current?.focus(index);
             }}
             onBlur={() => actionsRef.current?.focus(-1)}
-            onKeyDown={event => onItemKeyDown(event, index)}
+            onKeyDown={(event) => onItemKeyDown(event, index)}
           >
             <span className="dock-tile">
               <span className="dock-face">{item.icon}</span>
@@ -990,7 +1035,9 @@ export default function Dock({
                 <span className="dock-badge">{item.badge === true ? null : item.badge}</span>
               ) : null}
             </span>
-            {showIndicators && item.active ? <span className="dock-dot" aria-hidden="true" /> : null}
+            {showIndicators && item.active ? (
+              <span className="dock-dot" aria-hidden="true" />
+            ) : null}
             {showLabels && item.label && !menu ? (
               <span className="dock-label" aria-hidden="true">
                 {item.label}

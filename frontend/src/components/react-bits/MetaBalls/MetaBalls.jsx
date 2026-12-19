@@ -9,28 +9,28 @@ const SLOTS = MAX_BALLS + 1;
 const VARIANTS = { solid: 0, outline: 1, contour: 2 };
 const VISIBLE = 0.877;
 
-const fract = x => x - Math.floor(x);
+const fract = (x) => x - Math.floor(x);
 
-const hash31 = p => {
+const hash31 = (p) => {
   const r = [p * 0.1031, p * 0.103, p * 0.0973].map(fract);
   const dot = r[0] * (r[1] + 33.33) + r[1] * (r[2] + 33.33) + r[2] * (r[0] + 33.33);
-  return r.map(value => fract(value + dot));
+  return r.map((value) => fract(value + dot));
 };
 
-const hash33 = v => {
+const hash33 = (v) => {
   const p = [v[0] * 0.1031, v[1] * 0.103, v[2] * 0.0973].map(fract);
   const dot = p[0] * (p[1] + 33.33) + p[1] * (p[0] + 33.33) + p[2] * (p[2] + 33.33);
-  const q = p.map(value => fract(value + dot));
+  const q = p.map((value) => fract(value + dot));
   return [fract((q[0] + q[1]) * q[2]), fract((q[0] + q[0]) * q[1]), fract((q[1] + q[0]) * q[0])];
 };
 
-const toRgb = color => {
+const toRgb = (color) => {
   let hex = String(color || '')
     .trim()
     .replace('#', '');
-  if (hex.length === 3) hex = hex.replace(/./g, c => c + c);
+  if (hex.length === 3) hex = hex.replace(/./g, (c) => c + c);
   if (!/^[0-9a-f]{6}/i.test(hex)) return [1, 1, 1];
-  return [0, 2, 4].map(index => parseInt(hex.slice(index, index + 2), 16) / 255);
+  return [0, 2, 4].map((index) => parseInt(hex.slice(index, index + 2), 16) / 255);
 };
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
@@ -38,8 +38,8 @@ const smoothstep = (a, b, x) => {
   const t = clamp((x - a) / (b - a), 0, 1);
   return t * t * (3 - 2 * t);
 };
-const easeOut = t => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
-const easeInOut = t => {
+const easeOut = (t) => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
+const easeInOut = (t) => {
   const x = clamp(t, 0, 1);
   return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
 };
@@ -121,7 +121,7 @@ const compile = (gl, type, source) => {
   return shader;
 };
 
-const createBall = index => {
+const createBall = (index) => {
   const h1 = hash31(index + 1);
   const h2 = hash33(h1);
   return {
@@ -147,7 +147,7 @@ const createBall = index => {
     a: 0,
     b: 0,
     va: 0,
-    vb: 0
+    vb: 0,
   };
 };
 
@@ -175,7 +175,7 @@ const MetaBalls = ({
   intro = true,
   paused = false,
   dpr,
-  style
+  style,
 }) => {
   const containerRef = useRef(null);
   const canvasRef = useRef(null);
@@ -200,7 +200,7 @@ const MetaBalls = ({
     rings,
     clickBurst,
     paused,
-    dpr
+    dpr,
   };
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
@@ -211,7 +211,11 @@ const MetaBalls = ({
     const container = containerRef.current;
     const canvas = canvasRef.current;
     if (!container || !canvas) return;
-    const gl = canvas.getContext('webgl2', { alpha: true, antialias: false, premultipliedAlpha: true });
+    const gl = canvas.getContext('webgl2', {
+      alpha: true,
+      antialias: false,
+      premultipliedAlpha: true,
+    });
     if (!gl) return;
 
     const program = gl.createProgram();
@@ -228,7 +232,7 @@ const MetaBalls = ({
     gl.enableVertexAttribArray(0);
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
 
-    const uniform = name => gl.getUniformLocation(program, name);
+    const uniform = (name) => gl.getUniformLocation(program, name);
     const loc = {
       resolution: uniform('uResolution'),
       scale: uniform('uScale'),
@@ -243,19 +247,31 @@ const MetaBalls = ({
       line: uniform('uLine'),
       spacing: uniform('uSpacing'),
       rings: uniform('uRings'),
-      opaque: uniform('uOpaque')
+      opaque: uniform('uOpaque'),
     };
 
     const ballData = new Float32Array(SLOTS * 4);
     const shapeData = new Float32Array(SLOTS * 4);
     const balls = Array.from({ length: MAX_BALLS }, (_, index) => createBall(index));
     const idle = createBall(MAX_BALLS + 7);
-    const cursor = { x: 0, y: 0, vx: 0, vy: 0, a: 0, b: 0, va: 0, vb: 0, pulse: 0, pulseVelocity: 0, ready: false };
+    const cursor = {
+      x: 0,
+      y: 0,
+      vx: 0,
+      vy: 0,
+      a: 0,
+      b: 0,
+      va: 0,
+      vb: 0,
+      pulse: 0,
+      pulseVelocity: 0,
+      ready: false,
+    };
     const pointer = { x: 0, y: 0, inside: false };
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const view = { width: 1, height: 1, ratio: 1 };
     const colors = new Map();
-    const rgb = value => {
+    const rgb = (value) => {
       if (!colors.has(value)) colors.set(value, toRgb(value));
       return colors.get(value);
     };
@@ -292,7 +308,11 @@ const MetaBalls = ({
       return {
         x: (clientX - rect.left - rect.width / 2) * scale,
         y: (rect.top + rect.height / 2 - clientY) * scale,
-        inside: clientX >= rect.left && clientX <= rect.right && clientY >= rect.top && clientY <= rect.bottom
+        inside:
+          clientX >= rect.left &&
+          clientX <= rect.right &&
+          clientY >= rect.top &&
+          clientY <= rect.bottom,
       };
     };
 
@@ -302,7 +322,8 @@ const MetaBalls = ({
       return { size: easeOut(t / 0.5), time: t };
     };
 
-    const release = (ball, look) => (look.time === Infinity ? 1 : easeInOut((look.time - ball.delay) / 1.15));
+    const release = (ball, look) =>
+      look.time === Infinity ? 1 : easeInOut((look.time - ball.delay) / 1.15);
 
     const anchor = (ball, s, spread) => {
       const halfWidth = (s.animationSize * view.width) / view.height / 2;
@@ -311,7 +332,8 @@ const MetaBalls = ({
       if (s.motion === 'lava') {
         const cycle = Math.sin(phase * ball.rise * 1.6 + ball.start);
         const x =
-          ball.lane * halfWidth * 0.8 * clump + Math.sin(phase * 0.5 * ball.rise + ball.sway) * halfWidth * 0.06;
+          ball.lane * halfWidth * 0.8 * clump +
+          Math.sin(phase * 0.5 * ball.rise + ball.sway) * halfWidth * 0.06;
         const y = Math.sign(cycle) * Math.pow(Math.abs(cycle), 0.55) * halfHeight * 0.9;
         return [x * spread, y * spread];
       }
@@ -324,7 +346,7 @@ const MetaBalls = ({
       const angle = ball.start + t;
       return [
         Math.cos(angle) * ball.reach * s.clumpFactor * spread,
-        Math.sin(angle + t * ball.toggle) * ball.reach * s.clumpFactor * spread
+        Math.sin(angle + t * ball.toggle) * ball.reach * s.clumpFactor * spread,
       ];
     };
 
@@ -345,7 +367,7 @@ const MetaBalls = ({
       body.b += body.vb * h;
     };
 
-    const bridge = s => {
+    const bridge = (s) => {
       const goo = clamp(s.gooeyness, 0, 1);
       const gamma = goo < 0.5 ? 1 + (0.5 - goo) * 1.2 : 1 - (goo - 0.5) * 0.5;
       return { gamma, threshold: Math.pow(1.3, gamma), reach: Math.pow(2, 0.5 / gamma) };
@@ -419,7 +441,11 @@ const MetaBalls = ({
         ball.x += ball.vx * h;
         ball.y += ball.vy * h;
         deform(ball, h, s);
-        if (!Number.isFinite(ball.x + ball.y + ball.vx + ball.vy + ball.a + ball.b + ball.va + ball.vb)) {
+        if (
+          !Number.isFinite(
+            ball.x + ball.y + ball.vx + ball.vy + ball.a + ball.b + ball.va + ball.vb
+          )
+        ) {
           Object.assign(ball, { x: ball.ax, y: ball.ay, vx: 0, vy: 0, a: 0, b: 0, va: 0, vb: 0 });
         }
       }
@@ -526,7 +552,7 @@ const MetaBalls = ({
       dirty = false;
     };
 
-    const frame = now => {
+    const frame = (now) => {
       raf = 0;
       if (resizePending) {
         resizePending = false;
@@ -558,19 +584,19 @@ const MetaBalls = ({
       raf = requestAnimationFrame(frame);
     };
 
-    const onMove = event => {
+    const onMove = (event) => {
       const point = toWorld(event.clientX, event.clientY);
       pointer.x = point.x;
       pointer.y = point.y;
       pointer.inside = point.inside;
     };
-    const onLeave = event => {
+    const onLeave = (event) => {
       if (!event.relatedTarget) pointer.inside = false;
     };
-    const onLift = event => {
+    const onLift = (event) => {
       if (event.pointerType !== 'mouse') pointer.inside = false;
     };
-    const onDown = event => {
+    const onDown = (event) => {
       const s = settingsRef.current;
       if (!s.clickBurst || !s.enableMouseInteraction || s.paused || event.button !== 0) return;
       const point = toWorld(event.clientX, event.clientY);
@@ -579,8 +605,8 @@ const MetaBalls = ({
 
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(container);
-    const intersection = new IntersectionObserver(entries => {
-      visible = entries.some(entry => entry.isIntersecting);
+    const intersection = new IntersectionObserver((entries) => {
+      visible = entries.some((entry) => entry.isIntersecting);
       if (visible) start();
     });
     intersection.observe(container);
@@ -595,7 +621,7 @@ const MetaBalls = ({
     engineRef.current = {
       refresh: () => {
         dirty = true;
-      }
+      },
     };
 
     return () => {

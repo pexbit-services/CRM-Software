@@ -40,7 +40,11 @@ export default function Hero() {
 
   return (
     <header className="mkt-hero3d mkt-hero3d--bits mkt-hero3d--prime mkt-hero3d--light">
-      <motion.div className="mkt-hero3d__world" aria-hidden="true" style={{ transform: worldTransform }}>
+      <motion.div
+        className="mkt-hero3d__world"
+        aria-hidden="true"
+        style={{ transform: worldTransform }}
+      >
         <div className="mkt-hero3d__world-glow" />
         <div className="mkt-hero3d__world-stage">
           <div className="mkt-hero3d__world-grid mkt-hero3d__world-grid--a" />

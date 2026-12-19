@@ -8,7 +8,7 @@ import {
   useLayoutEffect,
   useMemo,
   useRef,
-  useState
+  useState,
 } from 'react';
 import {
   motion,
@@ -16,7 +16,7 @@ import {
   MotionConfig,
   animate as animateValue,
   useMotionValue,
-  useReducedMotion
+  useReducedMotion,
 } from 'motion/react';
 
 import './RotatingText.css';
@@ -28,10 +28,12 @@ function cn(...classes) {
 const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 const segmenter =
-  typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter('en', { granularity: 'grapheme' }) : null;
+  typeof Intl !== 'undefined' && Intl.Segmenter
+    ? new Intl.Segmenter('en', { granularity: 'grapheme' })
+    : null;
 
-const splitIntoCharacters = text =>
-  segmenter ? Array.from(segmenter.segment(text), segment => segment.segment) : Array.from(text);
+const splitIntoCharacters = (text) =>
+  segmenter ? Array.from(segmenter.segment(text), (segment) => segment.segment) : Array.from(text);
 
 const withFilter = (state, filter) =>
   state && typeof state === 'object' && !Array.isArray(state) ? { ...state, filter } : state;
@@ -41,53 +43,54 @@ const WIDTH_SPRING = { type: 'spring', damping: 34, stiffness: 320 };
 const FLIP_STYLE = { transformOrigin: '50% 50% -0.45em', backfaceVisibility: 'hidden' };
 
 const EFFECTS = {
-  slide: up => ({
+  slide: (up) => ({
     initial: { y: up ? '100%' : '-100%', opacity: 0 },
     animate: { y: 0, opacity: 1 },
     exit: { y: up ? '-120%' : '120%', opacity: 0 },
-    transition: { type: 'spring', damping: 25, stiffness: 300 }
+    transition: { type: 'spring', damping: 25, stiffness: 300 },
   }),
-  flip: up => ({
+  flip: (up) => ({
     initial: { rotateX: up ? -90 : 90, opacity: 0, transformPerspective: 480 },
     animate: { rotateX: 0, opacity: 1, transformPerspective: 480 },
     exit: { rotateX: up ? 90 : -90, opacity: 0, transformPerspective: 480 },
     transition: { type: 'tween', duration: 0.6, ease: [0.34, 1.4, 0.64, 1] },
-    exitTransition: { type: 'tween', duration: 0.32, ease: [0.5, 0, 0.75, 0] }
+    exitTransition: { type: 'tween', duration: 0.32, ease: [0.5, 0, 0.75, 0] },
   }),
-  blur: up => ({
+  blur: (up) => ({
     initial: { y: up ? '45%' : '-45%', opacity: 0 },
     animate: { y: 0, opacity: 1 },
     exit: { y: up ? '-45%' : '45%', opacity: 0 },
-    transition: { type: 'tween', duration: 0.55, ease: [0.22, 1, 0.36, 1] }
+    transition: { type: 'tween', duration: 0.55, ease: [0.22, 1, 0.36, 1] },
   }),
-  scale: up => ({
+  scale: (up) => ({
     initial: { scale: up ? 0.35 : 1.7, opacity: 0 },
     animate: { scale: 1, opacity: 1 },
     exit: { scale: up ? 1.7 : 0.35, opacity: 0 },
-    transition: { type: 'spring', damping: 17, stiffness: 240 }
+    transition: { type: 'spring', damping: 17, stiffness: 240 },
   }),
   drop: () => ({
     initial: { y: '-110%', opacity: 0 },
     animate: { y: 0, opacity: 1 },
     exit: { y: '110%', opacity: 0 },
     transition: { type: 'spring', damping: 18, stiffness: 320, mass: 0.9 },
-    exitTransition: { type: 'tween', duration: 0.3, ease: [0.55, 0, 1, 0.45] }
-  })
+    exitTransition: { type: 'tween', duration: 0.3, ease: [0.55, 0, 1, 0.45] },
+  }),
 };
 
-const readableText = color => {
+const readableText = (color) => {
   const value = String(color ?? '').trim();
   let rgb = null;
   const hex = value.match(/^#([0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i);
   if (hex) {
-    const digits = hex[1].length < 6 ? [...hex[1].slice(0, 3)].map(c => c + c).join('') : hex[1].slice(0, 6);
-    rgb = [0, 2, 4].map(i => parseInt(digits.slice(i, i + 2), 16));
+    const digits =
+      hex[1].length < 6 ? [...hex[1].slice(0, 3)].map((c) => c + c).join('') : hex[1].slice(0, 6);
+    rgb = [0, 2, 4].map((i) => parseInt(digits.slice(i, i + 2), 16));
   } else {
     const fn = value.match(/^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)/i);
     if (fn) rgb = fn.slice(1, 4).map(Number);
   }
   if (!rgb) return undefined;
-  const [r, g, b] = rgb.map(channel => {
+  const [r, g, b] = rgb.map((channel) => {
     const c = Math.min(Math.max(channel / 255, 0), 1);
     return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
   });
@@ -144,25 +147,25 @@ const RotatingText = forwardRef((props, ref) => {
       const words = currentText.split(' ');
       return words.map((word, i) => ({
         characters: splitIntoCharacters(word),
-        needsSpace: i !== words.length - 1
+        needsSpace: i !== words.length - 1,
       }));
     }
     if (splitBy === 'words') {
       return currentText.split(' ').map((word, i, arr) => ({
         characters: [word],
-        needsSpace: i !== arr.length - 1
+        needsSpace: i !== arr.length - 1,
       }));
     }
     if (splitBy === 'lines') {
       return currentText.split('\n').map((line, i, arr) => ({
         characters: [line],
-        needsSpace: i !== arr.length - 1
+        needsSpace: i !== arr.length - 1,
       }));
     }
 
     return currentText.split(splitBy).map((part, i, arr) => ({
       characters: [part],
-      needsSpace: i !== arr.length - 1
+      needsSpace: i !== arr.length - 1,
     }));
   }, [texts, activeIndex, splitBy]);
 
@@ -172,7 +175,7 @@ const RotatingText = forwardRef((props, ref) => {
     return { total, shuffled };
   }, [elements]);
 
-  const getStaggerDelay = index => {
+  const getStaggerDelay = (index) => {
     const { total, shuffled } = order;
     if (staggerFrom === 'first') return index * staggerDuration;
     if (staggerFrom === 'last') return (total - 1 - index) * staggerDuration;
@@ -181,7 +184,7 @@ const RotatingText = forwardRef((props, ref) => {
     return Math.abs(staggerFrom - index) * staggerDuration;
   };
 
-  const goTo = useCallback(index => {
+  const goTo = useCallback((index) => {
     if (index === indexRef.current) return;
     indexRef.current = index;
     setCurrentTextIndex(index);
@@ -198,7 +201,10 @@ const RotatingText = forwardRef((props, ref) => {
     goTo(current > 0 ? current - 1 : loop ? lastIndex : current);
   }, [lastIndex, loop, goTo]);
 
-  const jumpTo = useCallback(index => goTo(Math.max(0, Math.min(index, lastIndex))), [lastIndex, goTo]);
+  const jumpTo = useCallback(
+    (index) => goTo(Math.max(0, Math.min(index, lastIndex))),
+    [lastIndex, goTo]
+  );
 
   const reset = useCallback(() => goTo(0), [goTo]);
 
@@ -208,7 +214,7 @@ const RotatingText = forwardRef((props, ref) => {
       next,
       previous,
       jumpTo,
-      reset
+      reset,
     }),
     [next, previous, jumpTo, reset]
   );
@@ -248,12 +254,12 @@ const RotatingText = forwardRef((props, ref) => {
     };
   }, [highlight, reduceMotion, width]);
 
-  const handleMouseEnter = event => {
+  const handleMouseEnter = (event) => {
     if (pauseOnHover) setHovered(true);
     onMouseEnter?.(event);
   };
 
-  const handleMouseLeave = event => {
+  const handleMouseLeave = (event) => {
     setHovered(false);
     onMouseLeave?.(event);
   };
@@ -271,7 +277,12 @@ const RotatingText = forwardRef((props, ref) => {
   const charStyle = effect === 'flip' ? FLIP_STYLE : undefined;
 
   const blockStyle = highlight
-    ? { ...style, width, backgroundColor: highlightColor, color: readableText(highlightColor) ?? style?.color }
+    ? {
+        ...style,
+        width,
+        backgroundColor: highlightColor,
+        color: readableText(highlightColor) ?? style?.color,
+      }
     : style;
 
   const presence = (
@@ -283,7 +294,9 @@ const RotatingText = forwardRef((props, ref) => {
         aria-hidden="true"
       >
         {elements.map((wordObj, wordIndex, array) => {
-          const previousCharsCount = array.slice(0, wordIndex).reduce((sum, word) => sum + word.characters.length, 0);
+          const previousCharsCount = array
+            .slice(0, wordIndex)
+            .reduce((sum, word) => sum + word.characters.length, 0);
           return (
             <span key={wordIndex} className={cn('text-rotate-word', splitLevelClassName)}>
               {wordObj.characters.map((char, charIndex) => {
@@ -293,7 +306,11 @@ const RotatingText = forwardRef((props, ref) => {
                     key={charIndex}
                     initial={enterFrom}
                     animate={enterTo}
-                    exit={exitTransition ? { ...leaveTo, transition: { ...exitTransition, delay } } : leaveTo}
+                    exit={
+                      exitTransition
+                        ? { ...leaveTo, transition: { ...exitTransition, delay } }
+                        : leaveTo
+                    }
                     transition={{ ...charTransition, delay }}
                     className={cn('text-rotate-element', elementLevelClassName)}
                     style={charStyle}

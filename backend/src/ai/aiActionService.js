@@ -27,7 +27,9 @@ function matchEmployeesByNames(employees, text) {
   const hits = employees.filter((e) => {
     const name = String(e.name || '').toLowerCase();
     if (!name) return false;
-    return raw.includes(name) || name.split(/\s+/).some((part) => part.length > 2 && raw.includes(part));
+    return (
+      raw.includes(name) || name.split(/\s+/).some((part) => part.length > 2 && raw.includes(part))
+    );
   });
   return hits;
 }
@@ -56,9 +58,9 @@ export async function previewLeadAttachment({ companyId, rows }) {
     reply:
       cleaned.length === 0
         ? 'File me valid leads nahi mili. Name aur phone columns chahiye.'
-        : `${cleaned.length} lead${cleaned.length === 1 ? '' : 's'} ready hain. Kis sales employee ko assign karun?\n${sales
-            .map((s) => `• ${s.name}`)
-            .join('\n') || '• (Team me koi sales seat nahi)'}\n\nNames likho, ya "all" bolo.`,
+        : `${cleaned.length} lead${cleaned.length === 1 ? '' : 's'} ready hain. Kis sales employee ko assign karun?\n${
+            sales.map((s) => `• ${s.name}`).join('\n') || '• (Team me koi sales seat nahi)'
+          }\n\nNames likho, ya "all" bolo.`,
   };
 }
 
@@ -144,7 +146,10 @@ export async function scheduleMeetingAndNotify({
 }) {
   const when = new Date(scheduledAt);
   if (Number.isNaN(when.getTime())) {
-    return { ok: false, reply: 'Meeting ka date/time clear nahi hai. Example: 15 Dec 2026 4pm Zoom' };
+    return {
+      ok: false,
+      reply: 'Meeting ka date/time clear nahi hai. Example: 15 Dec 2026 4pm Zoom',
+    };
   }
 
   let recipientIds = [];
@@ -169,7 +174,9 @@ export async function scheduleMeetingAndNotify({
     return { ok: false, reply: 'Team me koi active member nahi mila meeting ke liye.' };
   }
 
-  const meetingTitle = String(title || 'Team meeting').trim().slice(0, 120);
+  const meetingTitle = String(title || 'Team meeting')
+    .trim()
+    .slice(0, 120);
   const platformBit = platform ? `Platform: ${platform}` : '';
   const remarkText = [platformBit, remarks].filter(Boolean).join(' · ').slice(0, 2000) || null;
 
@@ -250,8 +257,7 @@ export function parseMeetingIntent(text) {
   const lower = q.toLowerCase();
   if (!/meeting|baithak|schedule.*meet|meet\b/.test(lower)) return null;
 
-  const platform =
-    (lower.match(/\b(zoom|google meet|meet|teams|phone|call)\b/) || [])[1] || null;
+  const platform = (lower.match(/\b(zoom|google meet|meet|teams|phone|call)\b/) || [])[1] || null;
 
   // Prefer ISO-like or explicit date; else tomorrow/today + time
   let when = null;

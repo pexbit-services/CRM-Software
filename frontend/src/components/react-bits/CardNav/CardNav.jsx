@@ -22,14 +22,15 @@ const THEMES = {
     '--cn-cta': 'linear-gradient(180deg, #ffffff 0%, #ebebf0 100%)',
     '--cn-cta-ink': '#121016',
     '--cn-cta-shadow': 'inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 6px 16px -6px rgba(0, 0, 0, 0.6)',
-    '--cn-cta-hover': 'brightness(0.94)'
+    '--cn-cta-hover': 'brightness(0.94)',
   },
   light: {
     '--cn-panel': 'rgba(244, 244, 246, 0.84)',
     '--cn-solid': '#f4f4f6',
     '--cn-edge': 'rgba(24, 24, 27, 0.07)',
     '--cn-highlight': 'rgba(255, 255, 255, 0.95)',
-    '--cn-shadow': '0 24px 48px -24px rgba(24, 24, 27, 0.3), 0 6px 16px -10px rgba(24, 24, 27, 0.16)',
+    '--cn-shadow':
+      '0 24px 48px -24px rgba(24, 24, 27, 0.3), 0 6px 16px -10px rgba(24, 24, 27, 0.16)',
     '--cn-text': '#18181b',
     '--cn-muted': 'rgba(24, 24, 27, 0.56)',
     '--cn-hover': 'rgba(24, 24, 27, 0.05)',
@@ -39,9 +40,10 @@ const THEMES = {
       'inset 0 0 0 1px rgba(24, 24, 27, 0.07), inset 0 1px 0 rgba(255, 255, 255, 1), 0 4px 10px -5px rgba(24, 24, 27, 0.22)',
     '--cn-cta': 'linear-gradient(180deg, #2c2c31 0%, #18181b 100%)',
     '--cn-cta-ink': '#ffffff',
-    '--cn-cta-shadow': 'inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 6px 14px -6px rgba(24, 24, 27, 0.45)',
-    '--cn-cta-hover': 'brightness(1.25)'
-  }
+    '--cn-cta-shadow':
+      'inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 6px 14px -6px rgba(24, 24, 27, 0.45)',
+    '--cn-cta-hover': 'brightness(1.25)',
+  },
 };
 
 const ROOT = 'card-nav';
@@ -76,16 +78,16 @@ const DEFAULT_ITEMS = [
     description: 'The people and the story behind the studio.',
     links: [
       { label: 'Company', href: '#' },
-      { label: 'Careers', href: '#' }
-    ]
+      { label: 'Careers', href: '#' },
+    ],
   },
   {
     label: 'Projects',
     description: 'Selected work from the last few years.',
     links: [
       { label: 'Featured', href: '#' },
-      { label: 'Case studies', href: '#' }
-    ]
+      { label: 'Case studies', href: '#' },
+    ],
   },
   {
     label: 'Contact',
@@ -93,9 +95,9 @@ const DEFAULT_ITEMS = [
     links: [
       { label: 'Email', href: '#' },
       { label: 'X', href: '#' },
-      { label: 'LinkedIn', href: '#' }
-    ]
-  }
+      { label: 'LinkedIn', href: '#' },
+    ],
+  },
 ];
 
 const NARROW = 560;
@@ -103,9 +105,9 @@ const EASE_OUT = 'cubic-bezier(0.22, 1, 0.36, 1)';
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
-const easeOut = t => 1 - (1 - t) ** 3;
+const easeOut = (t) => 1 - (1 - t) ** 3;
 
-const contrastInk = color => {
+const contrastInk = (color) => {
   const hex = String(color || '')
     .trim()
     .replace('#', '');
@@ -114,10 +116,10 @@ const contrastInk = color => {
     hex.length === 3
       ? hex
           .split('')
-          .map(c => c + c)
+          .map((c) => c + c)
           .join('')
       : hex;
-  const channel = index => {
+  const channel = (index) => {
     const value = parseInt(full.slice(index, index + 2), 16) / 255;
     return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
   };
@@ -150,7 +152,7 @@ const CardNav = ({
   onLinkClick,
   ariaLabel = 'Main',
   className = '',
-  style
+  style,
 }) => {
   const contentId = useId();
   const rootRef = useRef(null);
@@ -175,7 +177,7 @@ const CardNav = ({
     cardEffect,
     stagger: clamp(stagger, 0, 0.3),
     bounce: clamp(bounce, 0, 1),
-    speed: clamp(speed, 0.2, 3)
+    speed: clamp(speed, 0.2, 3),
   };
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
@@ -189,7 +191,7 @@ const CardNav = ({
     '--cn-gap': '8px',
     '--cn-radius': '18px',
     '--cn-logo': '24px',
-    '--cn-card': `${cardHeight}px`
+    '--cn-card': `${cardHeight}px`,
   };
   if (surface === 'glass') vars['--cn-blur'] = 'blur(20px) saturate(1.6)';
   if (surface === 'solid') {
@@ -199,11 +201,12 @@ const CardNav = ({
   if (accentColor) {
     vars['--cn-cta'] = accentColor;
     vars['--cn-cta-ink'] = contrastInk(accentColor) || '#ffffff';
-    vars['--cn-cta-shadow'] = 'inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 6px 16px -6px rgba(0, 0, 0, 0.45)';
+    vars['--cn-cta-shadow'] =
+      'inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 6px 16px -6px rgba(0, 0, 0, 0.45)';
     vars['--cn-cta-hover'] = 'brightness(1.08)';
   }
 
-  const setOpen = next => {
+  const setOpen = (next) => {
     if (next === open) return;
     if (!controlled) setOpenState(next);
     onOpenChange?.(next);
@@ -216,7 +219,12 @@ const CardNav = ({
     const content = contentRef.current;
     if (!panel || !content) return undefined;
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-    const state = { p: settingsRef.current.open ? 1 : 0, v: 0, height: content.offsetHeight, bar: 60 };
+    const state = {
+      p: settingsRef.current.open ? 1 : 0,
+      v: 0,
+      height: content.offsetHeight,
+      bar: 60,
+    };
     let raf = 0;
     let last = 0;
 
@@ -247,7 +255,7 @@ const CardNav = ({
       });
     };
 
-    const tick = now => {
+    const tick = (now) => {
       raf = 0;
       const s = settingsRef.current;
       const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
@@ -288,7 +296,7 @@ const CardNav = ({
       refresh: () => {
         state.height = content.offsetHeight;
         render();
-      }
+      },
     };
 
     render();
@@ -327,12 +335,12 @@ const CardNav = ({
 
   useEffect(() => {
     if (!open) return undefined;
-    const onPointerDown = event => {
+    const onPointerDown = (event) => {
       const target = event.target;
       if (target instanceof Node && rootRef.current?.contains(target)) return;
       setOpenRef.current(false);
     };
-    const onKeyDown = event => {
+    const onKeyDown = (event) => {
       if (event.key !== 'Escape') return;
       setOpenRef.current(false);
       menuRef.current?.focus();
@@ -358,8 +366,11 @@ const CardNav = ({
     const radius = parseFloat(getComputedStyle(panel).borderTopLeftRadius) || 18;
     panel.animate(
       [
-        { clipPath: `inset(0px ${Math.max(0, (width - height) / 2)}px round ${height / 2}px)`, opacity: 0 },
-        { clipPath: `inset(0px 0px round ${radius}px)`, opacity: 1 }
+        {
+          clipPath: `inset(0px ${Math.max(0, (width - height) / 2)}px round ${height / 2}px)`,
+          opacity: 0,
+        },
+        { clipPath: `inset(0px 0px round ${radius}px)`, opacity: 1 },
       ],
       { duration: 820, easing: EASE_OUT, fill: 'backwards' }
     );
@@ -367,7 +378,7 @@ const CardNav = ({
       child.animate(
         [
           { opacity: 0, transform: 'translateY(8px)' },
-          { opacity: 1, transform: 'translateY(0)' }
+          { opacity: 1, transform: 'translateY(0)' },
         ],
         { duration: 560, delay: 220 + index * 70, easing: EASE_OUT, fill: 'backwards' }
       );
@@ -376,13 +387,13 @@ const CardNav = ({
 
   const hover = openOn === 'hover';
 
-  const onPointerEnter = event => {
+  const onPointerEnter = (event) => {
     if (!hover || event.pointerType === 'touch') return;
     window.clearTimeout(leaveRef.current);
     setOpen(true);
   };
 
-  const onPointerLeave = event => {
+  const onPointerLeave = (event) => {
     if (!hover || event.pointerType === 'touch') return;
     window.clearTimeout(leaveRef.current);
     leaveRef.current = window.setTimeout(() => setOpenRef.current(false), 160);
@@ -409,10 +420,10 @@ const CardNav = ({
       {
         className: wide ? CTA_WIDE : CTA,
         tabIndex: wide && !open ? -1 : undefined,
-        onClick: event => {
+        onClick: (event) => {
           target.onClick?.(event);
           if (wide) setOpen(false);
-        }
+        },
       },
       target.label
     );
@@ -470,12 +481,14 @@ const CardNav = ({
             {items.map((item, index) => (
               <div
                 key={`${item.label}-${index}`}
-                ref={element => {
+                ref={(element) => {
                   cardRefs.current[index] = element;
                 }}
                 className={CARD}
                 data-tinted={item.bgColor ? '' : undefined}
-                style={item.bgColor ? { background: item.bgColor, color: item.textColor } : undefined}
+                style={
+                  item.bgColor ? { background: item.bgColor, color: item.textColor } : undefined
+                }
               >
                 <div className={CARD_HEAD}>
                   <span className={LABEL}>{item.label}</span>
@@ -490,15 +503,25 @@ const CardNav = ({
                           className: LINK,
                           'aria-label': link.ariaLabel,
                           tabIndex: open ? undefined : -1,
-                          onClick: event => {
+                          onClick: (event) => {
                             onLinkClick?.(link, item, event);
                             setOpen(false);
-                          }
+                          },
                         },
                         <>
                           <span className={ARROW} aria-hidden="true">
-                            <HugeiconsIcon className={ARROW_OUT} icon={ArrowUpRight01Icon} size={14} strokeWidth={2} />
-                            <HugeiconsIcon className={ARROW_IN} icon={ArrowUpRight01Icon} size={14} strokeWidth={2} />
+                            <HugeiconsIcon
+                              className={ARROW_OUT}
+                              icon={ArrowUpRight01Icon}
+                              size={14}
+                              strokeWidth={2}
+                            />
+                            <HugeiconsIcon
+                              className={ARROW_IN}
+                              icon={ArrowUpRight01Icon}
+                              size={14}
+                              strokeWidth={2}
+                            />
                           </span>
                           {link.label}
                         </>
@@ -511,7 +534,7 @@ const CardNav = ({
           </div>
           {cta && narrow && (
             <div
-              ref={element => {
+              ref={(element) => {
                 cardRefs.current[items.length] = element;
               }}
             >

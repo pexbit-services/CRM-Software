@@ -11,7 +11,7 @@ import {
   NotionIcon,
   SlackIcon,
   SparklesIcon,
-  Tick02Icon
+  Tick02Icon,
 } from '@hugeicons/core-free-icons';
 
 import './MagicBento.css';
@@ -40,13 +40,14 @@ const THEMES = {
     '--mb-ring': 'rgba(18, 16, 22, 0.85)',
     '--mb-focus': 'rgba(244, 244, 245, 0.5)',
     '--mb-glow-alpha': 0.85,
-    '--mb-spot-alpha': 0.07
+    '--mb-spot-alpha': 0.07,
   },
   light: {
     '--mb-surface': 'linear-gradient(180deg, #ffffff 0%, #f7f7f9 100%)',
     '--mb-edge': 'rgba(24, 24, 27, 0.08)',
     '--mb-highlight': 'rgba(255, 255, 255, 1)',
-    '--mb-shadow': '0 24px 48px -30px rgba(24, 24, 27, 0.28), 0 8px 18px -14px rgba(24, 24, 27, 0.16)',
+    '--mb-shadow':
+      '0 24px 48px -30px rgba(24, 24, 27, 0.28), 0 8px 18px -14px rgba(24, 24, 27, 0.16)',
     '--mb-tile': 'linear-gradient(180deg, #ffffff 0%, #f6f6f8 100%)',
     '--mb-tile-edge': 'rgba(24, 24, 27, 0.08)',
     '--mb-tile-highlight': 'rgba(255, 255, 255, 1)',
@@ -63,8 +64,8 @@ const THEMES = {
     '--mb-ring': '#ffffff',
     '--mb-focus': 'rgba(24, 24, 27, 0.4)',
     '--mb-glow-alpha': 0.5,
-    '--mb-spot-alpha': 0.035
-  }
+    '--mb-spot-alpha': 0.035,
+  },
 };
 
 const INK = { dark: [244, 244, 245], light: [24, 24, 27] };
@@ -82,34 +83,40 @@ const DEFAULT_ITEMS = [
     description: 'Work together seamlessly',
     visual: 'collaboration',
     colSpan: 2,
-    rowSpan: 2
+    rowSpan: 2,
   },
-  { title: 'Automation', description: 'Streamline workflows', visual: 'automation', colSpan: 2, rowSpan: 2 },
+  {
+    title: 'Automation',
+    description: 'Streamline workflows',
+    visual: 'automation',
+    colSpan: 2,
+    rowSpan: 2,
+  },
   { title: 'Integration', description: 'Connect favorite tools', visual: 'integration' },
-  { title: 'Security', description: 'Enterprise-grade protection', visual: 'security' }
+  { title: 'Security', description: 'Enterprise-grade protection', visual: 'security' },
 ];
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
-const vars = values => values;
+const vars = (values) => values;
 
-const parseRgb = value => {
+const parseRgb = (value) => {
   if (!value) return null;
   const text = String(value).trim();
   const hex = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(text);
   if (hex) {
-    const full = hex[1].length === 3 ? hex[1].replace(/./g, digit => digit + digit) : hex[1];
-    return [0, 2, 4].map(index => parseInt(full.slice(index, index + 2), 16));
+    const full = hex[1].length === 3 ? hex[1].replace(/./g, (digit) => digit + digit) : hex[1];
+    return [0, 2, 4].map((index) => parseInt(full.slice(index, index + 2), 16));
   }
   const numbers = text.match(/[\d.]+/g);
   if (numbers && numbers.length >= 3 && /^(rgba?\(|[\d.\s,]+$)/i.test(text)) {
-    return numbers.slice(0, 3).map(channel => clamp(Math.round(parseFloat(channel)), 0, 255));
+    return numbers.slice(0, 3).map((channel) => clamp(Math.round(parseFloat(channel)), 0, 255));
   }
   return null;
 };
 
-const inkFor = rgb => {
-  const [r, g, b] = rgb.map(channel => channel / 255);
+const inkFor = (rgb) => {
+  const [r, g, b] = rgb.map((channel) => channel / 255);
   return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.55 ? '#121016' : '#ffffff';
 };
 
@@ -122,7 +129,7 @@ const curve = (values, width, height) => {
   const high = Math.max(...values);
   const points = values.map((value, index) => [
     (index / (values.length - 1)) * width,
-    top + (1 - (value - low) / (high - low)) * (height - top - bottom)
+    top + (1 - (value - low) / (high - low)) * (height - top - bottom),
   ]);
   const count = points.length;
   const slopes = [];
@@ -163,7 +170,7 @@ const curve = (values, width, height) => {
       const u = 1 - t;
       samples.push([
         u * u * u * x0 + 3 * u * u * t * c1[0] + 3 * u * t * t * c2[0] + t * t * t * x1,
-        u * u * u * y0 + 3 * u * u * t * c1[1] + 3 * u * t * t * c2[1] + t * t * t * y1
+        u * u * u * y0 + 3 * u * u * t * c1[1] + 3 * u * t * t * c2[1] + t * t * t * y1,
       ]);
     }
   }
@@ -195,8 +202,10 @@ const AnalyticsVisual = () => {
     if (!plot) return;
     const update = () => {
       const next = { width: plot.clientWidth, height: plot.clientHeight };
-      setSize(previous =>
-        previous && previous.width === next.width && previous.height === next.height ? previous : next
+      setSize((previous) =>
+        previous && previous.width === next.width && previous.height === next.height
+          ? previous
+          : next
       );
     };
     update();
@@ -206,11 +215,12 @@ const AnalyticsVisual = () => {
   }, []);
 
   const shape = useMemo(
-    () => (size && size.width > 4 && size.height > 4 ? curve(CHART, size.width, size.height) : null),
+    () =>
+      size && size.width > 4 && size.height > 4 ? curve(CHART, size.width, size.height) : null,
     [size]
   );
 
-  const scrub = event => {
+  const scrub = (event) => {
     const plot = plotRef.current;
     const chart = chartRef.current;
     const line = scrubRef.current;
@@ -337,7 +347,7 @@ const STEPS = [
   { label: 'Install', time: '8s' },
   { label: 'Build', time: '12s' },
   { label: 'Test', time: '48s' },
-  { label: 'Deploy', time: '9s' }
+  { label: 'Deploy', time: '9s' },
 ];
 
 const AutomationVisual = () => (
@@ -376,14 +386,26 @@ const APPS = [
   { icon: SlackIcon, x: '17%', y: '24%' },
   { icon: GithubIcon, x: '83%', y: '24%' },
   { icon: FigmaIcon, x: '17%', y: '78%' },
-  { icon: NotionIcon, x: '83%', y: '78%' }
+  { icon: NotionIcon, x: '83%', y: '78%' },
 ];
 
 const IntegrationVisual = () => (
   <div className="magic-bento__hub">
-    <svg className="magic-bento__hub-links" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-      {APPS.map(app => (
-        <line key={app.x + app.y} x1={parseFloat(app.x)} y1={parseFloat(app.y)} x2="50" y2="51" pathLength="1" />
+    <svg
+      className="magic-bento__hub-links"
+      viewBox="0 0 100 100"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
+      {APPS.map((app) => (
+        <line
+          key={app.x + app.y}
+          x1={parseFloat(app.x)}
+          y1={parseFloat(app.y)}
+          x2="50"
+          y2="51"
+          pathLength="1"
+        />
       ))}
     </svg>
     {APPS.map((app, index) => (
@@ -413,7 +435,7 @@ const IntegrationVisual = () => (
 
 const SETTINGS = [
   { icon: Key01Icon, label: 'SSO' },
-  { icon: FingerPrintIcon, label: '2FA' }
+  { icon: FingerPrintIcon, label: '2FA' },
 ];
 
 const SecurityVisual = () => (
@@ -434,7 +456,7 @@ const VISUALS = {
   collaboration: CollaborationVisual,
   automation: AutomationVisual,
   integration: IntegrationVisual,
-  security: SecurityVisual
+  security: SecurityVisual,
 };
 
 const REPLAY = new Set([
@@ -448,7 +470,7 @@ const REPLAY = new Set([
   'magic-bento-check',
   'magic-bento-rail',
   'magic-bento-switch-track',
-  'magic-bento-switch-knob'
+  'magic-bento-switch-knob',
 ]);
 
 const FLOW = new Set([
@@ -456,15 +478,15 @@ const FLOW = new Set([
   'magic-bento-run',
   'magic-bento-check',
   'magic-bento-rail',
-  'magic-bento-fade'
+  'magic-bento-fade',
 ]);
 
-const finite = animation => {
+const finite = (animation) => {
   const timing = animation.effect?.getTiming?.();
   return timing ? timing.iterations !== Infinity : false;
 };
 
-const nameOf = animation => animation.animationName || '';
+const nameOf = (animation) => animation.animationName || '';
 
 const MagicBento = ({
   items = DEFAULT_ITEMS,
@@ -487,7 +509,7 @@ const MagicBento = ({
   disableAnimations = false,
   onItemClick,
   className = '',
-  style
+  style,
 }) => {
   const rootRef = useRef(null);
   const cellRefs = useRef([]);
@@ -513,7 +535,7 @@ const MagicBento = ({
     intro,
     disableAnimations,
     onItemClick,
-    glow
+    glow,
   };
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
@@ -545,7 +567,7 @@ const MagicBento = ({
     let introTimer = 0;
     const lastFlow = [];
 
-    const stateFor = index => {
+    const stateFor = (index) => {
       if (!states[index]) {
         states[index] = {
           hot: 0,
@@ -562,7 +584,7 @@ const MagicBento = ({
           stars: 0,
           particles: null,
           active: false,
-          written: {}
+          written: {},
         };
       }
       return states[index];
@@ -577,7 +599,7 @@ const MagicBento = ({
     const measure = () => {
       dirty = false;
       bounds = root.getBoundingClientRect();
-      rects = cellRefs.current.map(cell => (cell ? cell.getBoundingClientRect() : null));
+      rects = cellRefs.current.map((cell) => (cell ? cell.getBoundingClientRect() : null));
       const ratio = Math.min(window.devicePixelRatio || 1, 2);
       starRefs.current.forEach((canvas, index) => {
         const rect = rects[index];
@@ -602,7 +624,7 @@ const MagicBento = ({
         vy: -4 - Math.random() * 10,
         size: 0.6 + Math.random() * 1.1,
         phase: Math.random() * Math.PI * 2,
-        rate: 1.2 + Math.random() * 2.4
+        rate: 1.2 + Math.random() * 2.4,
       }));
       return state.particles;
     };
@@ -669,7 +691,7 @@ const MagicBento = ({
         ) + 140;
     };
 
-    const frame = now => {
+    const frame = (now) => {
       raf = 0;
       const dt = Math.min(0.05, (now - last) / 1000 || 0);
       last = now;
@@ -723,13 +745,17 @@ const MagicBento = ({
         const ly = light.y - rect.top;
         const px = pointer.x - rect.left;
         const py = pointer.y - rect.top;
-        const inside = pointer.inside && entered && px >= 0 && py >= 0 && px <= rect.width && py <= rect.height;
+        const inside =
+          pointer.inside && entered && px >= 0 && py >= 0 && px <= rect.width && py <= rect.height;
 
         if (inside !== state.active) {
           state.active = inside;
           if (inside) {
             card.dataset.active = '';
-            if (now - (lastFlow[index] || -1e9) > 3200 && card.querySelector('.magic-bento__steps')) {
+            if (
+              now - (lastFlow[index] || -1e9) > 3200 &&
+              card.querySelector('.magic-bento__steps')
+            ) {
               lastFlow[index] = now;
               replay(card, FLOW);
             }
@@ -737,7 +763,8 @@ const MagicBento = ({
         }
 
         const hotTarget = inside && s.enableSpotlight ? 1 : 0;
-        state.hot += (hotTarget - state.hot) * (1 - Math.exp(-dt / (hotTarget > state.hot ? 0.14 : 0.32)));
+        state.hot +=
+          (hotTarget - state.hot) * (1 - Math.exp(-dt / (hotTarget > state.hot ? 0.14 : 0.32)));
         if (Math.abs(hotTarget - state.hot) < 0.002) state.hot = hotTarget;
         else busy = true;
 
@@ -749,13 +776,13 @@ const MagicBento = ({
           tilt ? -v * 2 * TILT : 0,
           tilt ? u * 2 * TILT : 0,
           magnet ? u * 2 * MAGNET : 0,
-          magnet ? v * 2 * MAGNET : 0
+          magnet ? v * 2 * MAGNET : 0,
         ];
         const keys = [
           ['rx', 'vrx'],
           ['ry', 'vry'],
           ['tx', 'vtx'],
-          ['ty', 'vty']
+          ['ty', 'vty'],
         ];
         const steps = Math.max(1, Math.ceil(dt / (1 / 240)));
         const h = dt / steps;
@@ -795,7 +822,8 @@ const MagicBento = ({
 
         if (s.enableStars && starRefs.current[index]) {
           const starTarget = inside && motion ? 1 : 0;
-          state.stars += (starTarget - state.stars) * (1 - Math.exp(-dt / (starTarget ? 0.3 : 0.5)));
+          state.stars +=
+            (starTarget - state.stars) * (1 - Math.exp(-dt / (starTarget ? 0.3 : 0.5)));
           if (state.stars < 0.004 && !starTarget) state.stars = 0;
           if (state.stars > 0 || starTarget) {
             drawStars(index, rect, state, lx, ly, dt, now);
@@ -817,27 +845,27 @@ const MagicBento = ({
       raf = requestAnimationFrame(frame);
     };
 
-    const cardIndex = target => {
+    const cardIndex = (target) => {
       if (!(target instanceof Element)) return -1;
       const card = target.closest('.magic-bento__card');
       return card instanceof HTMLElement ? cardRefs.current.indexOf(card) : -1;
     };
 
-    const onPointerMove = event => {
+    const onPointerMove = (event) => {
       pointer.x = event.clientX;
       pointer.y = event.clientY;
       pointer.inside = true;
       wake();
     };
 
-    const onPointerOut = event => {
+    const onPointerOut = (event) => {
       if (event.relatedTarget) return;
       pointer.inside = false;
       pointer.down = -1;
       wake();
     };
 
-    const onPointerDown = event => {
+    const onPointerDown = (event) => {
       pointer.x = event.clientX;
       pointer.y = event.clientY;
       pointer.inside = true;
@@ -864,7 +892,7 @@ const MagicBento = ({
       wake();
     };
 
-    const onClick = event => {
+    const onClick = (event) => {
       const index = cardIndex(event.target);
       const card = cardRefs.current[index];
       if (!card) return;
@@ -874,7 +902,7 @@ const MagicBento = ({
       } else activate(index, event.clientX, event.clientY);
     };
 
-    const onKeyDown = event => {
+    const onKeyDown = (event) => {
       if (event.key !== 'Enter' && event.key !== ' ') return;
       const card = cardRefs.current[cardIndex(event.target)];
       if (!card || event.target !== card || card.tagName === 'A') return;
@@ -890,8 +918,9 @@ const MagicBento = ({
     const resizeObserver = new ResizeObserver(() => {
       const s = settingsRef.current;
       const width = root.clientWidth;
-      const cell = count => (width - s.gap * (count - 1)) / count;
-      const next = cell(s.columns) >= MIN_CELL ? s.columns : s.columns >= 2 && cell(2) >= MIN_PAIR ? 2 : 1;
+      const cell = (count) => (width - s.gap * (count - 1)) / count;
+      const next =
+        cell(s.columns) >= MIN_CELL ? s.columns : s.columns >= 2 && cell(2) >= MIN_PAIR ? 2 : 1;
       setCols(next);
       dirty = true;
       wake();
@@ -901,7 +930,7 @@ const MagicBento = ({
     const enter = () => {
       entered = true;
       let order = 0;
-      cellRefs.current.forEach(cell => {
+      cellRefs.current.forEach((cell) => {
         if (!cell) return;
         cell.style.setProperty('--mb-delay', `${order++ * STAGGER}ms`);
         cell.dataset.state = 'in';
@@ -913,7 +942,7 @@ const MagicBento = ({
       }, 260);
       settleTimer = window.setTimeout(
         () => {
-          cellRefs.current.forEach(cell => cell?.style.setProperty('--mb-delay', '0ms'));
+          cellRefs.current.forEach((cell) => cell?.style.setProperty('--mb-delay', '0ms'));
         },
         order * STAGGER + 2600
       );
@@ -924,7 +953,7 @@ const MagicBento = ({
     if (playIntro && typeof IntersectionObserver !== 'undefined') {
       gate = new IntersectionObserver(
         (entries, observer) => {
-          if (!entries.some(entry => entry.isIntersecting)) return;
+          if (!entries.some((entry) => entry.isIntersecting)) return;
           observer.disconnect();
           enter();
         },
@@ -932,7 +961,7 @@ const MagicBento = ({
       );
       gate.observe(root);
     } else {
-      cellRefs.current.forEach(cell => {
+      cellRefs.current.forEach((cell) => {
         if (!cell) return;
         cell.style.setProperty('--mb-delay', '0ms');
         cell.dataset.state = 'in';
@@ -944,8 +973,8 @@ const MagicBento = ({
       }
     }
 
-    const visibility = new IntersectionObserver(entries => {
-      visible = entries.some(entry => entry.isIntersecting);
+    const visibility = new IntersectionObserver((entries) => {
+      visible = entries.some((entry) => entry.isIntersecting);
       if (visible) {
         dirty = true;
         wake();
@@ -965,7 +994,7 @@ const MagicBento = ({
 
     engineRef.current = {
       sync: () => {
-        cellRefs.current.forEach(cell => {
+        cellRefs.current.forEach((cell) => {
           if (!cell || (!entered && playIntro)) return;
           if (cell.dataset.state !== 'in') {
             cell.style.setProperty('--mb-delay', '0ms');
@@ -974,7 +1003,7 @@ const MagicBento = ({
         });
         dirty = true;
         wake();
-      }
+      },
     };
 
     return () => {
@@ -1027,12 +1056,12 @@ const MagicBento = ({
           '--mb-inner-radius': `${Math.round(clamp(corner * 0.5, 6, 12))}px`,
           '--mb-pad': `${Math.round(clamp(corner * 0.85, 14, 20))}px`,
           '--mb-spot-size': `${Math.max(40, spotlightRadius)}px`,
-          '--mb-border-size': `${Math.round(Math.max(40, spotlightRadius) * 0.75)}px`
+          '--mb-border-size': `${Math.round(Math.max(40, spotlightRadius) * 0.75)}px`,
         }),
         gridTemplateColumns: `repeat(${span}, minmax(0, 1fr))`,
         gridAutoRows: span === 1 ? `minmax(${rowHeight}px, auto)` : `${rowHeight}px`,
         gap: `${Math.max(0, gap)}px`,
-        ...style
+        ...style,
       }}
     >
       {items.map((item, index) => {
@@ -1040,27 +1069,29 @@ const MagicBento = ({
         const Visual = typeof entry.visual === 'string' ? VISUALS[entry.visual] : null;
         const visual = Visual ? <Visual /> : typeof entry.visual === 'string' ? null : entry.visual;
         const clickable = Boolean(entry.href || entry.onClick || onItemClick);
-        const handleClick = event => {
+        const handleClick = (event) => {
           entry.onClick?.(event);
           onItemClick?.(entry, index);
         };
         const cardProps = {
-          ref: element => {
+          ref: (element) => {
             cardRefs.current[index] = element;
           },
           className: 'magic-bento__card',
           'data-clickable': clickable ? '' : undefined,
           'data-image': entry.image ? '' : undefined,
-          onClick: clickable ? handleClick : undefined
+          onClick: clickable ? handleClick : undefined,
         };
         const body = (
           <>
-            {entry.image && <img className="magic-bento__image" src={entry.image} alt="" draggable={false} />}
+            {entry.image && (
+              <img className="magic-bento__image" src={entry.image} alt="" draggable={false} />
+            )}
             {entry.image && <span className="magic-bento__scrim" />}
             {enableSpotlight && <span className="magic-bento__light" />}
             {enableStars && (
               <canvas
-                ref={element => {
+                ref={(element) => {
                   starRefs.current[index] = element;
                 }}
                 className="magic-bento__stars"
@@ -1084,7 +1115,9 @@ const MagicBento = ({
                   {(entry.title || entry.description) && (
                     <div className="magic-bento__text">
                       {entry.title && <h3 className="magic-bento__title">{entry.title}</h3>}
-                      {entry.description && <p className="magic-bento__description">{entry.description}</p>}
+                      {entry.description && (
+                        <p className="magic-bento__description">{entry.description}</p>
+                      )}
                     </div>
                   )}
                 </>
@@ -1098,13 +1131,13 @@ const MagicBento = ({
         return (
           <div
             key={entry.id ?? index}
-            ref={element => {
+            ref={(element) => {
               cellRefs.current[index] = element;
             }}
             className="magic-bento__cell"
             style={{
               gridColumn: `span ${Math.min(span, Math.max(1, Math.round(entry.colSpan ?? 1)))}`,
-              gridRow: `span ${Math.max(1, Math.round(entry.rowSpan ?? 1))}`
+              gridRow: `span ${Math.max(1, Math.round(entry.rowSpan ?? 1))}`,
             }}
           >
             {entry.href ? (

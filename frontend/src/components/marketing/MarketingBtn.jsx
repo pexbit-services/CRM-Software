@@ -27,8 +27,18 @@ export default function MarketingBtn({
       onClick,
       ...rest,
     };
-    if (to) return <Link to={to} {...shared}>{children}</Link>;
-    if (href) return <a href={href} {...shared}>{children}</a>;
+    if (to)
+      return (
+        <Link to={to} {...shared}>
+          {children}
+        </Link>
+      );
+    if (href)
+      return (
+        <a href={href} {...shared}>
+          {children}
+        </a>
+      );
     return (
       <button type={type} {...shared}>
         {children}
@@ -39,7 +49,11 @@ export default function MarketingBtn({
   const shell = (
     <span className={cn('mkt-btn-motion', showTrail && 'mkt-btn-motion--trail')}>
       {showTrail ? (
-        <BorderTrail size={36} className="mkt-btn-motion__trail" transition={{ repeat: Infinity, duration: 4.5, ease: 'linear' }} />
+        <BorderTrail
+          size={36}
+          className="mkt-btn-motion__trail"
+          transition={{ repeat: Infinity, duration: 4.5, ease: 'linear' }}
+        />
       ) : null}
       {inner}
     </span>

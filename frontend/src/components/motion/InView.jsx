@@ -26,8 +26,7 @@ export function InView({
   const isInView = useInView(ref, viewOptions);
   const [isViewed, setIsViewed] = useState(false);
   const reduce =
-    typeof window !== 'undefined' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const MotionComponent = motion[as] || motion.div;
 

@@ -6,7 +6,8 @@
   gap: var(--glass-icons-row-gap) var(--glass-icons-gap);
   box-sizing: border-box;
   max-width: calc(
-    var(--glass-icons-columns) * var(--glass-icons-size) + (var(--glass-icons-columns) - 1) * var(--glass-icons-gap)
+    var(--glass-icons-columns) * var(--glass-icons-size) + (var(--glass-icons-columns) - 1) *
+      var(--glass-icons-gap)
   );
   margin: 0 auto;
   isolation: isolate;
@@ -58,13 +59,19 @@
 }
 
 .glass-icon-plate--offset {
-  transform: translate(calc(var(--glass-icons-spread) * 26%), calc(var(--glass-icons-spread) * -26%));
+  transform: translate(
+    calc(var(--glass-icons-spread) * 26%),
+    calc(var(--glass-icons-spread) * -26%)
+  );
 }
 
 .glass-icon-plate--circle {
   inset: 9%;
   border-radius: 50%;
-  transform: translate(calc(var(--glass-icons-spread) * 29%), calc(var(--glass-icons-spread) * -29%));
+  transform: translate(
+    calc(var(--glass-icons-spread) * 29%),
+    calc(var(--glass-icons-spread) * -29%)
+  );
 }
 
 .glass-icon-glass {

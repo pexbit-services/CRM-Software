@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 import './CircularGallery.css';
 
 const DEFAULT_FONT = 'bold 30px Figtree';
-const DEFAULT_FONT_URL = 'https://fonts.googleapis.com/css2?family=Figtree:wght@400;700&display=swap';
+const DEFAULT_FONT_URL =
+  'https://fonts.googleapis.com/css2?family=Figtree:wght@400;700&display=swap';
 const SEGMENTS_X = 32;
 const SEGMENTS_Y = 24;
 const INTRO_SECONDS = 1.4;
@@ -17,7 +18,7 @@ const CLASSES = {
   caption: 'circular-gallery-caption',
   captionText: 'circular-gallery-caption-text',
   close: 'circular-gallery-close',
-  hidden: 'circular-gallery-hidden'
+  hidden: 'circular-gallery-hidden',
 };
 const STEPS = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
 const DEFAULT_ITEMS = [
@@ -32,7 +33,7 @@ const DEFAULT_ITEMS = [
   { image: 'https://picsum.photos/seed/9/800/600', text: 'New York' },
   { image: 'https://picsum.photos/seed/10/800/600', text: 'Good Boy' },
   { image: 'https://picsum.photos/seed/21/800/600', text: 'Coastline' },
-  { image: 'https://picsum.photos/seed/12/800/600', text: 'Palm Trees' }
+  { image: 'https://picsum.photos/seed/12/800/600', text: 'Palm Trees' },
 ];
 
 const VERTEX = `#version 300 es
@@ -125,7 +126,7 @@ void main() {
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const mix = (a, b, t) => a + (b - a) * t;
-const ease = value => value * value * (3 - 2 * value);
+const ease = (value) => value * value * (3 - 2 * value);
 const wrap = (value, length) => ((value % length) + length) % length;
 
 function deriveFontFamilyFromUrl(url) {
@@ -157,7 +158,7 @@ async function loadFontFromStylesheet(url) {
   }
   if (!family) throw new Error('No @font-face rule found in the stylesheet');
   await Promise.allSettled(
-    fontFaces.map(async face => {
+    fontFaces.map(async (face) => {
       await face.load();
       document.fonts.add(face);
     })
@@ -186,7 +187,7 @@ async function resolveFont(font, fontUrl) {
   }
 }
 
-const fontScale = font => {
+const fontScale = (font) => {
   const match = String(font).match(/(\d+(?:\.\d+)?)px/);
   return match ? parseFloat(match[1]) / 30 : 1;
 };
@@ -201,7 +202,7 @@ const compile = (gl, type, source) => {
   return null;
 };
 
-const link = gl => {
+const link = (gl) => {
   const vertex = compile(gl, gl.VERTEX_SHADER, VERTEX);
   const fragment = compile(gl, gl.FRAGMENT_SHADER, FRAGMENT);
   const program = gl.createProgram();
@@ -284,7 +285,7 @@ const CircularGallery = ({
     intro,
     onItemClick,
     onActiveChange,
-    dpr
+    dpr,
   };
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
@@ -292,7 +293,7 @@ const CircularGallery = ({
   useEffect(() => {
     let alive = true;
     fontRef.current = font;
-    resolveFont(font, fontUrl).then(resolved => {
+    resolveFont(font, fontUrl).then((resolved) => {
       if (!alive) return;
       fontRef.current = resolved;
       engineRef.current?.wake();
@@ -312,7 +313,7 @@ const CircularGallery = ({
       premultipliedAlpha: true,
       antialias: false,
       depth: false,
-      stencil: false
+      stencil: false,
     });
     if (!container || !canvas || !labelLayer || !caption || !gl) return undefined;
 
@@ -322,7 +323,8 @@ const CircularGallery = ({
 
     const vertices = [];
     for (let y = 0; y <= SEGMENTS_Y; y++) {
-      for (let x = 0; x <= SEGMENTS_X; x++) vertices.push(x / SEGMENTS_X - 0.5, y / SEGMENTS_Y - 0.5);
+      for (let x = 0; x <= SEGMENTS_X; x++)
+        vertices.push(x / SEGMENTS_X - 0.5, y / SEGMENTS_Y - 0.5);
     }
     const indices = [];
     for (let y = 0; y < SEGMENTS_Y; y++) {
@@ -348,11 +350,21 @@ const CircularGallery = ({
     const anisotropy = gl.getExtension('EXT_texture_filter_anisotropic');
     const blank = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, blank);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 0]));
+    gl.texImage2D(
+      gl.TEXTURE_2D,
+      0,
+      gl.RGBA,
+      1,
+      1,
+      0,
+      gl.RGBA,
+      gl.UNSIGNED_BYTE,
+      new Uint8Array([0, 0, 0, 0])
+    );
 
     const probe = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
     const colorCache = new Map();
-    const parse = value => {
+    const parse = (value) => {
       const key = String(value);
       if (colorCache.has(key)) return colorCache.get(key);
       let rgb = [1, 1, 1];
@@ -387,7 +399,7 @@ const CircularGallery = ({
       drag: null,
       lastInput: 0,
       active: 0,
-      spacing: 1
+      spacing: 1,
     };
     let cards = [];
     let pool = [];
@@ -398,7 +410,7 @@ const CircularGallery = ({
     let lastItems = null;
     let typing = false;
 
-    const textureFor = url => {
+    const textureFor = (url) => {
       const existing = textures.get(url);
       if (existing) return existing;
       const entry = { texture: null, aspect: 1, ready: 0, loaded: false };
@@ -431,8 +443,8 @@ const CircularGallery = ({
       return entry;
     };
 
-    const prune = list => {
-      const keep = new Set(list.map(item => item.image));
+    const prune = (list) => {
+      const keep = new Set(list.map((item) => item.image));
       textures.forEach((entry, url) => {
         if (keep.has(url)) return;
         if (entry.texture) gl.deleteTexture(entry.texture);
@@ -448,7 +460,7 @@ const CircularGallery = ({
       return { w: width * scale, h: height * scale, spacing: width * scale * (1 + s.gap) };
     };
 
-    const arcOf = x => {
+    const arcOf = (x) => {
       const s = settingsRef.current;
       if (!s.bend) return { y: 0, angle: 0 };
       const depth = (Math.abs(s.bend) * view.height) / WORLD_HEIGHT;
@@ -462,7 +474,7 @@ const CircularGallery = ({
 
     const captionSize = () => clamp(view.height * 0.045, 15, 22);
 
-    const ensurePool = spacing => {
+    const ensurePool = (spacing) => {
       const size = Math.ceil(view.width / Math.max(spacing, 1)) + 8;
       if (pool.length === size) return;
       labelLayer.replaceChildren();
@@ -485,11 +497,14 @@ const CircularGallery = ({
       const scroll = state.scroll + (1 - introEase) * spacing * 1.6;
       const margin = Math.max(20, Math.min(view.width, view.height) * 0.06);
       const baseLabel = h * 0.072 * fontScale(fontRef.current);
-      const openFrame = item => {
+      const openFrame = (item) => {
         const aspect = textureFor(item.image).aspect || w / h;
         const titleSpace = item.text && s.showTitles ? captionSize() * 2.4 : 0;
         const captionSpace = titleSpace + (item.description ? 52 : 0);
-        const width = Math.min(view.width - margin * 2, (view.height - margin * 2 - captionSpace) * aspect);
+        const width = Math.min(
+          view.width - margin * 2,
+          (view.height - margin * 2 - captionSpace) * aspect
+        );
         return { width, height: width / aspect, y: captionSpace / 2, titleSpace };
       };
       const activeFrame = openFrame(list[wrap(state.active, count)]);
@@ -525,11 +540,13 @@ const CircularGallery = ({
           radius: s.borderRadius * Math.min(w, h),
           alpha: shown * mix(1, 0.12, state.open * (1 - focus)),
           dim: state.open * (1 - focus) * 0.4,
-          gray: s.grayscale ? 1 - Math.max(hover, focus, slot === state.active ? state.ring : 0) : 0,
+          gray: s.grayscale
+            ? 1 - Math.max(hover, focus, slot === state.active ? state.ring : 0)
+            : 0,
           focus,
           labelAlpha: mix(1 - state.open, 1, focus),
           labelSize: mix(baseLabel, captionSize(), focus),
-          frame
+          frame,
         };
         if (!lead || focus > lead.focus) lead = card;
         next.push(card);
@@ -540,7 +557,7 @@ const CircularGallery = ({
       return { w, h, spacing, openH: frame.height, openY: frame.y, titleSpace: frame.titleSpace };
     };
 
-    const draw = metrics => {
+    const draw = (metrics) => {
       const s = settingsRef.current;
       const ratio = view.ratio;
       const speed = Math.min(Math.abs(state.velocity) / Math.max(metrics.spacing * 4, 1), 1);
@@ -564,7 +581,7 @@ const CircularGallery = ({
       gl.uniform1i(u.uTexture, 0);
       const count = SEGMENTS_X * SEGMENTS_Y * 6;
       const blur = Math.max(10, metrics.h * 0.09) * ratio;
-      const place = card => {
+      const place = (card) => {
         gl.uniform2f(u.uCenter, card.x * ratio, card.y * ratio);
         gl.uniform2f(u.uSize, card.w * ratio, card.h * ratio);
         gl.uniform1f(u.uAngle, card.angle);
@@ -578,14 +595,14 @@ const CircularGallery = ({
         gl.uniform2f(u.uShadowOffset, 0, -blur * 0.45);
         gl.uniform1f(u.uPad, blur * 1.6);
         gl.bindTexture(gl.TEXTURE_2D, blank);
-        cards.forEach(card => {
+        cards.forEach((card) => {
           place(card);
           gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0);
         });
       }
       gl.uniform1f(u.uShadow, 0);
       gl.uniform1f(u.uPad, 10 * ratio);
-      cards.forEach(card => {
+      cards.forEach((card) => {
         place(card);
         const entry = card.entry;
         gl.bindTexture(gl.TEXTURE_2D, entry.texture || blank);
@@ -598,18 +615,18 @@ const CircularGallery = ({
       });
     };
 
-    const placeLabels = metrics => {
+    const placeLabels = (metrics) => {
       const s = settingsRef.current;
       ensurePool(metrics.spacing);
       const used = new Set();
       const font = fontRef.current;
-      const fade = value => {
+      const fade = (value) => {
         if (s.fadeEdges <= 0) return 1;
         const t = clamp(value / s.fadeEdges, 0, 1);
         return t * t * t * (t * (t * 6 - 15) + 10);
       };
       if (s.showTitles) {
-        cards.forEach(card => {
+        cards.forEach((card) => {
           if (!card.item.text) return;
           const entry = pool[wrap(card.slot, pool.length)];
           used.add(entry);
@@ -635,7 +652,7 @@ const CircularGallery = ({
           entry.el.style.opacity = String(card.alpha * card.labelAlpha * mix(edge, 1, card.focus));
         });
       }
-      pool.forEach(entry => {
+      pool.forEach((entry) => {
         if (used.has(entry)) return;
         if (entry.el.style.opacity !== '0') entry.el.style.opacity = '0';
       });
@@ -665,7 +682,7 @@ const CircularGallery = ({
       wake();
     };
 
-    const openSlot = slot => {
+    const openSlot = (slot) => {
       setSlot(slot);
       state.openTarget = 1;
       setOpen(true);
@@ -678,7 +695,7 @@ const CircularGallery = ({
       wake();
     };
 
-    const frame = now => {
+    const frame = (now) => {
       raf = 0;
       if (resizePending) {
         resizePending = false;
@@ -691,7 +708,7 @@ const CircularGallery = ({
       if (s.items !== lastItems) {
         lastItems = s.items;
         prune(s.items);
-        s.items.forEach(item => textureFor(item.image));
+        s.items.forEach((item) => textureFor(item.image));
       }
       const idle = now - state.lastInput > 1800;
       const auto =
@@ -715,7 +732,8 @@ const CircularGallery = ({
       state.open += (state.openTarget - state.open) * openFollow;
       if (Math.abs(state.openTarget - state.open) < 0.001) state.open = state.openTarget;
       state.ring += ((state.keyboard ? 1 : 0) - state.ring) * (1 - Math.exp(-dt / 0.1));
-      if (Math.abs((state.keyboard ? 1 : 0) - state.ring) < 0.002) state.ring = state.keyboard ? 1 : 0;
+      if (Math.abs((state.keyboard ? 1 : 0) - state.ring) < 0.002)
+        state.ring = state.keyboard ? 1 : 0;
       if (state.intro < 1) state.intro = Math.min(1, state.intro + dt / INTRO_SECONDS);
       let settling = false;
       state.hover.forEach((value, slot) => {
@@ -741,7 +759,7 @@ const CircularGallery = ({
           settling = true;
         }
       });
-      textures.forEach(entry => {
+      textures.forEach((entry) => {
         if (!entry.loaded || entry.ready >= 1) return;
         entry.ready = reduce ? 1 : Math.min(1, entry.ready + dt / 0.45);
         settling = true;
@@ -794,9 +812,12 @@ const CircularGallery = ({
       wake();
     };
 
-    const point = event => {
+    const point = (event) => {
       const rect = container.getBoundingClientRect();
-      return { x: event.clientX - rect.left - rect.width / 2, y: rect.height / 2 - (event.clientY - rect.top) };
+      return {
+        x: event.clientX - rect.left - rect.width / 2,
+        y: rect.height / 2 - (event.clientY - rect.top),
+      };
     };
 
     const hit = ({ x, y }) => {
@@ -814,7 +835,7 @@ const CircularGallery = ({
       return null;
     };
 
-    const setPointer = card => {
+    const setPointer = (card) => {
       const slot = card ? card.slot : null;
       if (slot !== state.hovered) {
         state.hovered = slot;
@@ -831,7 +852,7 @@ const CircularGallery = ({
       setSlot(nearest());
     };
 
-    const onPointerDown = event => {
+    const onPointerDown = (event) => {
       if (event.button !== 0 || event.target.closest('[data-gallery-close]')) return;
       const p = point(event);
       state.drag = {
@@ -841,13 +862,13 @@ const CircularGallery = ({
         start: state.target,
         moved: false,
         samples: [],
-        p
+        p,
       };
       state.lastInput = performance.now();
       wake();
     };
 
-    const onPointerMove = event => {
+    const onPointerMove = (event) => {
       const drag = state.drag;
       if (drag && drag.id === event.pointerId) {
         const dx = event.clientX - drag.x0;
@@ -874,12 +895,13 @@ const CircularGallery = ({
       if (event.pointerType === 'mouse') setPointer(hit(point(event)));
     };
 
-    const onPointerUp = event => {
+    const onPointerUp = (event) => {
       const drag = state.drag;
       if (!drag || drag.id !== event.pointerId) return;
       state.drag = null;
       container.removeAttribute('data-dragging');
-      if (container.hasPointerCapture?.(event.pointerId)) container.releasePointerCapture(event.pointerId);
+      if (container.hasPointerCapture?.(event.pointerId))
+        container.releasePointerCapture(event.pointerId);
       if (drag.moved) {
         const samples = drag.samples;
         if (samples.length > 1) {
@@ -907,7 +929,7 @@ const CircularGallery = ({
       else openSlot(card.slot);
     };
 
-    const onPointerCancel = event => {
+    const onPointerCancel = (event) => {
       if (state.drag && state.drag.id === event.pointerId) {
         state.drag = null;
         container.removeAttribute('data-dragging');
@@ -919,7 +941,7 @@ const CircularGallery = ({
       setPointer(null);
     };
 
-    const onWheel = event => {
+    const onWheel = (event) => {
       const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? view.height : 1;
       const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
       if (!delta) return;
@@ -931,16 +953,18 @@ const CircularGallery = ({
       wake();
     };
 
-    const onKeyDown = event => {
+    const onKeyDown = (event) => {
       const s = settingsRef.current;
       const step = STEPS[event.key];
       state.lastInput = performance.now();
       if (step) {
         event.preventDefault();
-        if (container.contains(document.activeElement) && document.activeElement !== container) state.keyboard = true;
+        if (container.contains(document.activeElement) && document.activeElement !== container)
+          state.keyboard = true;
         setSlot(nearest() + step);
         const index = wrap(state.active, s.items.length);
-        if (container.contains(document.activeElement)) buttonsRef.current[index]?.focus({ preventScroll: true });
+        if (container.contains(document.activeElement))
+          buttonsRef.current[index]?.focus({ preventScroll: true });
         return;
       }
       if (event.key === 'Home' || event.key === 'End') {
@@ -955,13 +979,13 @@ const CircularGallery = ({
       }
     };
 
-    const onFocusIn = event => {
+    const onFocusIn = (event) => {
       if (!event.target.closest('[data-gallery-list]')) return;
       state.keyboard = typing || event.target.matches(':focus-visible');
       wake();
     };
 
-    const onAnyKey = event => {
+    const onAnyKey = (event) => {
       if (event.key === 'Tab' || event.key.startsWith('Arrow')) typing = true;
     };
 
@@ -969,7 +993,7 @@ const CircularGallery = ({
       typing = false;
     };
 
-    const onFocusOut = event => {
+    const onFocusOut = (event) => {
       if (container.contains(event.relatedTarget)) return;
       state.keyboard = false;
       wake();
@@ -982,8 +1006,8 @@ const CircularGallery = ({
 
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(container);
-    const intersection = new IntersectionObserver(entries => {
-      visible = entries.some(entry => entry.isIntersecting);
+    const intersection = new IntersectionObserver((entries) => {
+      visible = entries.some((entry) => entry.isIntersecting);
       if (visible) {
         last = 0;
         wake();
@@ -1003,10 +1027,10 @@ const CircularGallery = ({
     document.addEventListener('keydown', onAnyKey, true);
     document.addEventListener('pointerdown', onAnyPointer, true);
     lastItems = settingsRef.current.items;
-    lastItems.forEach(item => textureFor(item.image));
+    lastItems.forEach((item) => textureFor(item.image));
     resize();
 
-    const slotFor = index => {
+    const slotFor = (index) => {
       const count = settingsRef.current.items.length;
       const slot = nearest();
       const base = slot - wrap(slot, count) + index;
@@ -1017,9 +1041,9 @@ const CircularGallery = ({
 
     engineRef.current = {
       wake,
-      open: index => openSlot(slotFor(index)),
-      focus: index => setSlot(slotFor(index), false),
-      close
+      open: (index) => openSlot(slotFor(index)),
+      focus: (index) => setSlot(slotFor(index), false),
+      close,
     };
 
     return () => {
@@ -1041,7 +1065,7 @@ const CircularGallery = ({
       document.removeEventListener('keydown', onAnyKey, true);
       document.removeEventListener('pointerdown', onAnyPointer, true);
       labelLayer.replaceChildren();
-      textures.forEach(entry => entry.texture && gl.deleteTexture(entry.texture));
+      textures.forEach((entry) => entry.texture && gl.deleteTexture(entry.texture));
       gl.deleteTexture(blank);
       gl.deleteProgram(program.program);
       gl.deleteBuffer(vertexBuffer);
@@ -1083,7 +1107,12 @@ const CircularGallery = ({
         onClick={() => engineRef.current?.close()}
       >
         <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-          <path d="M4 4l10 10M14 4L4 14" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+          <path
+            d="M4 4l10 10M14 4L4 14"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+          />
         </svg>
       </button>
       <ul className={CLASSES.hidden} data-gallery-list="">
@@ -1091,7 +1120,7 @@ const CircularGallery = ({
           <li key={`${item.image}-${index}`}>
             <button
               type="button"
-              ref={el => {
+              ref={(el) => {
                 buttonsRef.current[index] = el;
               }}
               tabIndex={index === active ? 0 : -1}

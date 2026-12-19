@@ -406,7 +406,10 @@ export function extractSearchName(question) {
     const m = q.match(re);
     if (m?.[1]) {
       const name = m[1]
-        .replace(/\b(hai|ya|nahi|kya|koi|the|a|an|customer|lead|leads|employee|name|naam|named|ke|ka|ki)\b/gi, ' ')
+        .replace(
+          /\b(hai|ya|nahi|kya|koi|the|a|an|customer|lead|leads|employee|name|naam|named|ke|ka|ki)\b/gi,
+          ' '
+        )
         .replace(/\s+/g, ' ')
         .trim();
       if (name.length >= 2) return name;
@@ -444,8 +447,9 @@ export async function runAdvisorWithTools({ companyId, question, history = [], c
   );
   const wantsMeetings = /meeting|calendar|schedule|appointment|baithak|meet /.test(lower);
   const wantsTeam = /(?:\bteam\b|all employees|sales team|staff list)/.test(lower);
-  const wantsReport =
-    /report|conversion|performance|summary|dashboard|overview|kitna convert/.test(lower);
+  const wantsReport = /report|conversion|performance|summary|dashboard|overview|kitna convert/.test(
+    lower
+  );
 
   // Person-first: name search before generic pipeline dump.
   if (wantsPersonLookup && searchName) {

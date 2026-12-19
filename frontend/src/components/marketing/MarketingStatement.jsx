@@ -83,11 +83,7 @@ export default function MarketingStatement() {
       const items = sideEl.querySelectorAll('li, .mkt-statement-pin__shot');
       if (items.length) {
         gsap.set(items, { opacity: 0.45, y: 10 });
-        tl.to(
-          items,
-          { opacity: 1, y: 0, stagger: 0.08, ease: 'none', duration: 0.45 },
-          0.15
-        );
+        tl.to(items, { opacity: 1, y: 0, stagger: 0.08, ease: 'none', duration: 0.45 }, 0.15);
       }
     }
 

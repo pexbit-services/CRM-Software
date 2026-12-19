@@ -38,8 +38,8 @@ export async function providerChat(_messages, _opts = {}) {
       code: 'AI_PROVIDER_UNAVAILABLE',
     });
   }
-  throw Object.assign(
-    new Error(`Provider "${provider}" chat is not enabled in Phase 1`),
-    { statusCode: 501, code: 'AI_PROVIDER_NOT_IMPLEMENTED' }
-  );
+  throw Object.assign(new Error(`Provider "${provider}" chat is not enabled in Phase 1`), {
+    statusCode: 501,
+    code: 'AI_PROVIDER_NOT_IMPLEMENTED',
+  });
 }

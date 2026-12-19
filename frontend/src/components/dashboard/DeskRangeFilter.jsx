@@ -174,9 +174,7 @@ export default function DeskRangeFilter({ variant = 'topbar' }) {
                       <button
                         key={p.id}
                         type="button"
-                        className={`desk-filter-chip${
-                          draft.preset === p.id ? ' is-active' : ''
-                        }`}
+                        className={`desk-filter-chip${draft.preset === p.id ? ' is-active' : ''}`}
                         onClick={() => {
                           const r = resolvePreset(p.id);
                           patchDraft({

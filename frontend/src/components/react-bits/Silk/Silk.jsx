@@ -171,12 +171,12 @@ const LIGHT_TILT = Math.hypot(DEFAULT_LIGHT[0], DEFAULT_LIGHT[1]);
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
-const ease = t => t * t * t * (t * (t * 6 - 15) + 10);
+const ease = (t) => t * t * t * (t * (t * 6 - 15) + 10);
 
-const variationShift = variation => {
+const variationShift = (variation) => {
   const n = Number(variation) || 0;
   if (!n) return [0, 0];
-  const wave = k => {
+  const wave = (k) => {
     const v = Math.sin(n * 12.9898 + k * 78.233) * 43758.5453;
     return v - Math.floor(v) - 0.5;
   };
@@ -239,7 +239,7 @@ const Silk = ({
   paused = false,
   dpr,
   className = '',
-  style
+  style,
 }) => {
   const containerRef = useRef(null);
   const canvasRef = useRef(null);
@@ -265,7 +265,7 @@ const Silk = ({
     fade: clamp(fade, 0, 1),
     lightMode,
     paused,
-    dpr
+    dpr,
   };
 
   useEffect(() => {
@@ -277,7 +277,7 @@ const Silk = ({
       antialias: false,
       depth: false,
       stencil: false,
-      powerPreference: 'high-performance'
+      powerPreference: 'high-performance',
     });
     if (!container || !canvas || !gl) return undefined;
 
@@ -312,7 +312,7 @@ const Silk = ({
 
     const probe = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
     const colorCache = new Map();
-    const toRgb = value => {
+    const toRgb = (value) => {
       if (colorCache.has(value)) return colorCache.get(value);
       let rgb = [1, 1, 1];
       if (probe) {
@@ -341,7 +341,7 @@ const Silk = ({
       dragX: 0,
       dragY: 0,
       lightX: DEFAULT_LIGHT[0],
-      lightY: DEFAULT_LIGHT[1]
+      lightY: DEFAULT_LIGHT[1],
     };
     let raf = 0;
     let last = 0;
@@ -376,11 +376,17 @@ const Silk = ({
 
       waveData.fill(0);
       waves.slice(-4).forEach((item, index) => {
-        waveData.set([item.x, item.y, item.age * 0.6, Math.exp(-item.age / (WAVE_LIFE * 0.45))], index * 4);
+        waveData.set(
+          [item.x, item.y, item.age * 0.6, Math.exp(-item.age / (WAVE_LIFE * 0.45))],
+          index * 4
+        );
       });
 
       if (s.glow > 0) {
-        sizeTarget(Math.max(1, Math.round(canvas.width / 4)), Math.max(1, Math.round(canvas.height / 4)));
+        sizeTarget(
+          Math.max(1, Math.round(canvas.width / 4)),
+          Math.max(1, Math.round(canvas.height / 4))
+        );
         gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
         gl.viewport(0, 0, target.width, target.height);
         gl.useProgram(fieldProgram.program);
@@ -412,7 +418,7 @@ const Silk = ({
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
 
-    const frame = now => {
+    const frame = (now) => {
       raf = 0;
       if (!visible || document.hidden) return;
       const s = settingsRef.current;
@@ -438,7 +444,8 @@ const Silk = ({
       const dragBlend = 1 - Math.exp(-dt * 4);
       state.dragX += (clamp(velX * 0.03, -0.06, 0.06) - state.dragX) * dragBlend;
       state.dragY += (clamp(-velY * 0.03, -0.06, 0.06) - state.dragY) * dragBlend;
-      state.touch += ((engaged ? 1 : 0) - state.touch) * (1 - Math.exp(-dt * (engaged ? 3.5 : 1.4)));
+      state.touch +=
+        ((engaged ? 1 : 0) - state.touch) * (1 - Math.exp(-dt * (engaged ? 3.5 : 1.4)));
 
       let lightGoalX = DEFAULT_LIGHT[0];
       let lightGoalY = DEFAULT_LIGHT[1];
@@ -494,14 +501,14 @@ const Silk = ({
       wake();
     };
 
-    const locate = event => {
+    const locate = (event) => {
       const rect = container.getBoundingClientRect();
       const x = event.clientX - rect.left;
       const y = event.clientY - rect.top;
       return { x, y, inside: x >= 0 && y >= 0 && x <= rect.width && y <= rect.height };
     };
 
-    const onPointerMove = event => {
+    const onPointerMove = (event) => {
       const point = locate(event);
       pointer.x = point.x;
       pointer.y = point.y;
@@ -509,7 +516,7 @@ const Silk = ({
       wake();
     };
 
-    const onPointerDown = event => {
+    const onPointerDown = (event) => {
       const s = settingsRef.current;
       if (!s.clickRipple || reduce) return;
       const point = locate(event);
@@ -531,8 +538,8 @@ const Silk = ({
 
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(container);
-    const intersection = new IntersectionObserver(entries => {
-      visible = entries.some(entry => entry.isIntersecting);
+    const intersection = new IntersectionObserver((entries) => {
+      visible = entries.some((entry) => entry.isIntersecting);
       if (visible) {
         last = 0;
         wake();
@@ -581,7 +588,11 @@ const Silk = ({
   });
 
   return (
-    <div ref={containerRef} className={`silk-container${className ? ` ${className}` : ''}`} style={style}>
+    <div
+      ref={containerRef}
+      className={`silk-container${className ? ` ${className}` : ''}`}
+      style={style}
+    >
       <canvas ref={canvasRef} className="silk-canvas" aria-hidden="true" />
     </div>
   );

@@ -9,7 +9,9 @@ import { langchainConfigured } from './langchain.js';
 import { AI_ASSISTANT_NAME } from '../constants/ai.js';
 
 function titleFromQuestion(question) {
-  const t = String(question || '').trim().replace(/\s+/g, ' ');
+  const t = String(question || '')
+    .trim()
+    .replace(/\s+/g, ' ');
   if (!t) return 'New chat';
   return t.length > 48 ? `${t.slice(0, 48)}…` : t;
 }
@@ -37,7 +39,10 @@ function formatCustomerCard(c) {
   if (calls.length) {
     bits.push(
       `recent calls: ${calls
-        .map((x) => `${x.status || x.type || 'call'}${x.when ? ` ${new Date(x.when).toLocaleDateString('en-IN')}` : ''}`)
+        .map(
+          (x) =>
+            `${x.status || x.type || 'call'}${x.when ? ` ${new Date(x.when).toLocaleDateString('en-IN')}` : ''}`
+        )
         .join('; ')}`
     );
   }
@@ -89,9 +94,7 @@ function replyFromToolContext(question, contextText) {
           if (cust.length) {
             line +=
               '\n  customers: ' +
-              cust
-                .map((c) => `${c.name}${c.status ? ` (${c.status})` : ''}`)
-                .join(', ');
+              cust.map((c) => `${c.name}${c.status ? ` (${c.status})` : ''}`).join(', ');
           }
           return line;
         });
@@ -127,7 +130,11 @@ function replyFromToolContext(question, contextText) {
           `Upcoming meetings: ${block.upcomingMeetings ?? 0}`,
         ].join('\n');
       }
-      if (block.leads != null && /lead|pipeline|kitne/.test(q) && !/customer.*hai|naam|name/.test(q)) {
+      if (
+        block.leads != null &&
+        /lead|pipeline|kitne/.test(q) &&
+        !/customer.*hai|naam|name/.test(q)
+      ) {
         const n = block.count ?? block.leads?.length ?? 0;
         return `Pipeline me ${n} lead${n === 1 ? '' : 's'} dikh rahe hain.`;
       }

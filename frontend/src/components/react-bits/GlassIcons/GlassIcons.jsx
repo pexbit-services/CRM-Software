@@ -16,7 +16,7 @@ const GRADIENTS = {
   teal: 'linear-gradient(135deg, hsl(184, 80%, 56%), hsl(196, 84%, 40%))',
   pink: 'linear-gradient(135deg, hsl(326, 92%, 74%), hsl(314, 70%, 54%))',
   graphite: 'linear-gradient(135deg, hsl(250, 6%, 46%), hsl(250, 8%, 22%))',
-  silver: 'linear-gradient(135deg, hsl(240, 6%, 92%), hsl(240, 5%, 70%))'
+  silver: 'linear-gradient(135deg, hsl(240, 6%, 92%), hsl(240, 5%, 70%))',
 };
 
 const THEMES = {
@@ -25,15 +25,15 @@ const THEMES = {
     '--glass-icons-edge': 'rgba(255, 255, 255, 0.16)',
     '--glass-icons-fallback': 'rgba(255, 255, 255, 0.1)',
     '--glass-icons-drop': 'rgba(0, 0, 0, 0.45)',
-    '--glass-icons-shade': '0.35'
+    '--glass-icons-shade': '0.35',
   },
   light: {
     '--glass-icons-label': 'rgba(24, 24, 27, 0.78)',
     '--glass-icons-edge': 'rgba(24, 24, 27, 0.08)',
     '--glass-icons-fallback': 'rgba(255, 255, 255, 0.32)',
     '--glass-icons-drop': 'rgba(24, 24, 27, 0.28)',
-    '--glass-icons-shade': '0.22'
-  }
+    '--glass-icons-shade': '0.22',
+  },
 };
 
 const PLATES = ['tilt', 'offset', 'circle', 'none'];
@@ -177,11 +177,11 @@ const UNIFORMS = [
   'uGlassScale',
   'uGlassAlpha',
   'uPlateAlpha',
-  'uPixel'
+  'uPixel',
 ];
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
-const ease = t => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
+const ease = (t) => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
 const fade = (from, to, t) => {
   const x = clamp((t - from) / (to - from), 0, 1);
   return x * x * (3 - 2 * x);
@@ -192,15 +192,15 @@ const drive = (value, velocity, target, stiffness, damping, dt) => {
   return [value + next * dt, next];
 };
 
-const isDark = color => {
+const isDark = (color) => {
   const hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(String(color).trim())?.[1];
   if (!hex) return false;
-  const full = hex.length === 3 ? [...hex].map(c => c + c).join('') : hex;
-  const [r, g, b] = [0, 2, 4].map(i => parseInt(full.slice(i, i + 2), 16) / 255);
+  const full = hex.length === 3 ? [...hex].map((c) => c + c).join('') : hex;
+  const [r, g, b] = [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16) / 255);
   return 0.2126 * r + 0.7152 * g + 0.0722 * b < 0.5;
 };
 
-const splitTopLevel = text => {
+const splitTopLevel = (text) => {
   const parts = [];
   let depth = 0;
   let start = 0;
@@ -216,7 +216,7 @@ const splitTopLevel = text => {
   return parts;
 };
 
-const parseGradient = value => {
+const parseGradient = (value) => {
   const text = String(value).trim();
   const match = /^linear-gradient\((.*)\)$/is.exec(text);
   if (!match) {
@@ -224,8 +224,8 @@ const parseGradient = value => {
       angle: 180,
       stops: [
         [0, text],
-        [1, text]
-      ]
+        [1, text],
+      ],
     };
   }
   const parts = splitTopLevel(match[1]);
@@ -242,10 +242,13 @@ const parseGradient = value => {
     const sides = head.slice(3).split(/\s+/);
     const vertical = sides.includes('top') ? -1 : sides.includes('bottom') ? 1 : 0;
     const horizontal = sides.includes('left') ? -1 : sides.includes('right') ? 1 : 0;
-    angle = sides.length === 1 ? (SIDES[sides[0]] ?? 180) : (Math.atan2(horizontal, -vertical) * 180) / Math.PI;
+    angle =
+      sides.length === 1
+        ? (SIDES[sides[0]] ?? 180)
+        : (Math.atan2(horizontal, -vertical) * 180) / Math.PI;
     parts.shift();
   }
-  const stops = parts.map(part => {
+  const stops = parts.map((part) => {
     const stop = /^(.*?)\s+(-?[\d.]+)%$/.exec(part);
     return stop ? [Number(stop[2]) / 100, stop[1].trim()] : [null, part];
   });
@@ -397,7 +400,7 @@ const poseOf = (state, s) => {
     offset,
     bend: 1 + 1.2 * (1 - ease(enter)),
     glow: 1 + (clear ? 0.6 : 0.25) * hover,
-    light: [light[0] / length, light[1] / length]
+    light: [light[0] / length, light[1] / length],
   };
 };
 
@@ -424,7 +427,7 @@ const GlassIcons = ({
   intro = true,
   theme = 'dark',
   className = '',
-  style
+  style,
 }) => {
   const filterId = `glass-icons-${useId().replace(/[^a-zA-Z0-9-]/g, '')}`;
   const rootRef = useRef(null);
@@ -444,7 +447,7 @@ const GlassIcons = ({
   const hoverMode = HOVERS.includes(hover) ? hover : 'lift';
   const labelMode = LABELS.includes(labels) ? labels : 'hover';
   const ink = iconColor ?? (theme === 'light' && plateMode === 'none' ? '#27272a' : '#ffffff');
-  const colors = items.map(item => GRADIENTS[item.color] ?? item.color ?? GRADIENTS.blue);
+  const colors = items.map((item) => GRADIENTS[item.color] ?? item.color ?? GRADIENTS.blue);
   const settings = {
     count: items.length,
     tile,
@@ -465,7 +468,7 @@ const GlassIcons = ({
     parallax: clamp(parallax, 0, 1),
     intro,
     colors,
-    colorKey: colors.join('|')
+    colorKey: colors.join('|'),
   };
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
@@ -487,7 +490,11 @@ const GlassIcons = ({
     const layout = { width: 1, height: 1, margin: 0, dpr: 1, centers: [] };
     const paint = document.createElement('canvas');
     const paintContext = paint.getContext('2d');
-    let gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false });
+    let gl = canvas.getContext('webgl2', {
+      alpha: true,
+      premultipliedAlpha: true,
+      antialias: false,
+    });
     let program = null;
     let buffer = null;
     let texture = null;
@@ -518,7 +525,11 @@ const GlassIcons = ({
         gl.useProgram(program);
         buffer = gl.createBuffer();
         gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+        gl.bufferData(
+          gl.ARRAY_BUFFER,
+          new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]),
+          gl.STATIC_DRAW
+        );
         const corner = gl.getAttribLocation(program, 'aCorner');
         gl.enableVertexAttribArray(corner);
         gl.vertexAttribPointer(corner, 2, gl.FLOAT, false, 0, 0);
@@ -537,7 +548,7 @@ const GlassIcons = ({
     }
     setGpu(Boolean(gl));
 
-    const stateOf = index => {
+    const stateOf = (index) => {
       while (states.length <= index) {
         const start = settingsRef.current.intro && !reduce ? 0 : 1;
         states.push({
@@ -556,7 +567,7 @@ const GlassIcons = ({
           e: start,
           ev: 0,
           et: start,
-          at: 0
+          at: 0,
         });
       }
       return states[index];
@@ -611,9 +622,9 @@ const GlassIcons = ({
       const height = Math.round(layout.height * layout.dpr);
       if (canvas.width !== width) canvas.width = width;
       if (canvas.height !== height) canvas.height = height;
-      layout.centers = Array.from(root.querySelectorAll('[data-glass-icon]')).map(icon => [
+      layout.centers = Array.from(root.querySelectorAll('[data-glass-icon]')).map((icon) => [
         icon.offsetLeft + icon.offsetWidth / 2 + margin,
-        icon.offsetTop + icon.offsetHeight / 2 + margin
+        icon.offsetTop + icon.offsetHeight / 2 + margin,
       ]);
     };
 
@@ -680,7 +691,12 @@ const GlassIcons = ({
         gl.uniform1f(uniforms.uSplit, s.split * pose.bend);
         gl.uniform1f(uniforms.uShine, s.shine * pose.glow);
         gl.uniform2f(uniforms.uLight, pose.light[0], pose.light[1]);
-        gl.uniformMatrix2fv(uniforms.uTurn, false, [Math.cos(turn), Math.sin(turn), -Math.sin(turn), Math.cos(turn)]);
+        gl.uniformMatrix2fv(uniforms.uTurn, false, [
+          Math.cos(turn),
+          Math.sin(turn),
+          -Math.sin(turn),
+          Math.cos(turn),
+        ]);
         gl.uniform2f(uniforms.uShift, pose.shift[0], pose.shift[1]);
         gl.uniform2f(uniforms.uOffset, pose.offset[0], pose.offset[1]);
         gl.uniform1f(uniforms.uScale, pose.plateScale);
@@ -695,7 +711,7 @@ const GlassIcons = ({
       }
     };
 
-    const tick = now => {
+    const tick = (now) => {
       raf = 0;
       if (!alive) return;
       const s = settingsRef.current;
@@ -731,10 +747,13 @@ const GlassIcons = ({
           ['p', 'pv', 'pt'],
           ['x', 'xv', 'xt'],
           ['y', 'yv', 'yt'],
-          ['e', 'ev', 'et']
+          ['e', 'ev', 'et'],
         ];
         for (const [value, velocity, target] of pairs) {
-          if (Math.abs(state[target] - state[value]) < 0.0005 && Math.abs(state[velocity]) < 0.001) {
+          if (
+            Math.abs(state[target] - state[value]) < 0.0005 &&
+            Math.abs(state[velocity]) < 0.001
+          ) {
             state[value] = state[target];
             state[velocity] = 0;
           } else {
@@ -753,8 +772,8 @@ const GlassIcons = ({
     };
 
     const visibility = new IntersectionObserver(
-      entries => {
-        if (entered || !entries.some(entry => entry.isIntersecting)) return;
+      (entries) => {
+        if (entered || !entries.some((entry) => entry.isIntersecting)) return;
         entered = true;
         const time = performance.now() / 1000;
         for (let i = 0; i < settingsRef.current.count; i++) stateOf(i).at = time + i * STAGGER;
@@ -771,7 +790,7 @@ const GlassIcons = ({
     });
     resizeObserver.observe(root);
 
-    const onContextLost = event => {
+    const onContextLost = (event) => {
       event.preventDefault();
       gl = null;
       setGpu(false);
@@ -804,7 +823,7 @@ const GlassIcons = ({
         applyDom();
         draw();
         wake();
-      }
+      },
     };
     engineRef.current.sync();
 
@@ -837,7 +856,7 @@ const GlassIcons = ({
     engineRef.current?.aim(index, clamp(x, -1, 1), clamp(y, -1, 1));
   };
 
-  const focusVisible = element => {
+  const focusVisible = (element) => {
     try {
       return element.matches(':focus-visible');
     } catch {
@@ -865,16 +884,25 @@ const GlassIcons = ({
         '--glass-icons-columns': columns > 0 ? Math.round(columns) : Math.max(1, items.length),
         '--glass-icons-tint': `color-mix(in srgb, ${tint} ${Math.round(clamp(tintOpacity, 0, 1) * 100)}%, transparent)`,
         '--glass-icons-ink': ink,
-        '--glass-icons-glyph-shadow': isDark(ink) ? 'rgba(255, 255, 255, 0.35)' : 'rgba(0, 0, 0, 0.28)',
+        '--glass-icons-glyph-shadow': isDark(ink)
+          ? 'rgba(255, 255, 255, 0.35)'
+          : 'rgba(0, 0, 0, 0.28)',
         '--glass-icons-tilt': `${tilt}deg`,
         '--glass-icons-spread': clamp(spread, 0, 1),
         '--glass-icons-shine': clamp(shine, 0, 1),
-        ...style
+        ...style,
       }}
     >
       {clearGlass && liquid && maps && (
         <svg className="glass-icons-defs" aria-hidden="true" focusable="false">
-          <filter id={filterId} colorInterpolationFilters="sRGB" x="0" y="0" width="100%" height="100%">
+          <filter
+            id={filterId}
+            colorInterpolationFilters="sRGB"
+            x="0"
+            y="0"
+            width="100%"
+            height="100%"
+          >
             <feImage
               href={maps.refractionUrl}
               x="0"
@@ -944,25 +972,29 @@ const GlassIcons = ({
             data-glass-icon=""
             aria-label={item.label}
             {...(item.href
-              ? { href: item.href, target: item.target, rel: item.target === '_blank' ? 'noreferrer' : undefined }
+              ? {
+                  href: item.href,
+                  target: item.target,
+                  rel: item.target === '_blank' ? 'noreferrer' : undefined,
+                }
               : { type: 'button' })}
             onClick={item.onClick}
-            onPointerEnter={event => {
+            onPointerEnter={(event) => {
               if (event.pointerType !== 'touch') engineRef.current?.hover(index, true);
             }}
-            onPointerMove={event => point(index, event)}
+            onPointerMove={(event) => point(index, event)}
             onPointerLeave={() => engineRef.current?.hover(index, false)}
             onPointerDown={() => engineRef.current?.press(index, true)}
             onPointerUp={() => engineRef.current?.press(index, false)}
             onPointerCancel={() => engineRef.current?.press(index, false)}
-            onFocus={event => {
+            onFocus={(event) => {
               if (focusVisible(event.currentTarget)) engineRef.current?.hover(index, true);
             }}
             onBlur={() => engineRef.current?.hover(index, false)}
           >
             {!gpu && plateMode !== 'none' && (
               <span
-                ref={element => {
+                ref={(element) => {
                   plateRefs.current[index] = element;
                 }}
                 className={`glass-icon-plate glass-icon-plate--${plateMode}`}
@@ -970,21 +1002,27 @@ const GlassIcons = ({
               />
             )}
             <span
-              ref={element => {
+              ref={(element) => {
                 glassRefs.current[index] = element;
               }}
               className="glass-icon-glass"
               style={{ backdropFilter: glassFilter, WebkitBackdropFilter: glassFilter }}
             >
               {!gpu && maps && (
-                <span className="glass-icon-shade" style={{ backgroundImage: `url(${maps.shadeUrl})` }} />
+                <span
+                  className="glass-icon-shade"
+                  style={{ backgroundImage: `url(${maps.shadeUrl})` }}
+                />
               )}
               {!gpu && maps && (
-                <span className="glass-icon-shine" style={{ backgroundImage: `url(${maps.shineUrl})` }} />
+                <span
+                  className="glass-icon-shine"
+                  style={{ backgroundImage: `url(${maps.shineUrl})` }}
+                />
               )}
             </span>
             <span
-              ref={element => {
+              ref={(element) => {
                 faceRefs.current[index] = element;
               }}
               className="glass-icon-face"
@@ -995,7 +1033,7 @@ const GlassIcons = ({
             </span>
             {labelMode !== 'none' && item.label && (
               <span
-                ref={element => {
+                ref={(element) => {
                   labelRefs.current[index] = element;
                 }}
                 className="glass-icon-label"

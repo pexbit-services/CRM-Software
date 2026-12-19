@@ -27,12 +27,17 @@ export default function PexAiPlanCard() {
             Hinglish.
           </p>
         </div>
-        <span className={`profile-verified-badge ${entitled ? '' : 'profile-verified-badge--warn'}`}>
+        <span
+          className={`profile-verified-badge ${entitled ? '' : 'profile-verified-badge--warn'}`}
+        >
           {entitled ? 'Unlocked' : 'Locked'}
         </span>
       </div>
 
-      <ul className="text-sm text-muted mb-4 space-y-1" style={{ listStyle: 'disc', paddingLeft: '1.1rem' }}>
+      <ul
+        className="text-sm text-muted mb-4 space-y-1"
+        style={{ listStyle: 'disc', paddingLeft: '1.1rem' }}
+      >
         {SCOPE_LINES.map((line) => (
           <li key={line}>{line}</li>
         ))}

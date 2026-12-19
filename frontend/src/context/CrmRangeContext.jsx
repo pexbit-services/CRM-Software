@@ -113,10 +113,10 @@ export function CrmRangeProvider({ children }) {
   // Shared links: if any desk param is on the URL, do not fill gaps from this browser's storage.
   const urlHasDesk = Boolean(
     searchParams.has('from') ||
-      searchParams.has('to') ||
-      searchParams.has('employeeId') ||
-      searchParams.has('teamId') ||
-      searchParams.has('focus')
+    searchParams.has('to') ||
+    searchParams.has('employeeId') ||
+    searchParams.has('teamId') ||
+    searchParams.has('focus')
   );
   const stored = urlHasDesk ? null : readStored();
 
@@ -127,13 +127,13 @@ export function CrmRangeProvider({ children }) {
   const [customFrom, setCustomFrom] = useState(
     () => urlFrom || stored?.customFrom || toYmd(new Date())
   );
-  const [customTo, setCustomTo] = useState(
-    () => urlTo || stored?.customTo || toYmd(new Date())
-  );
+  const [customTo, setCustomTo] = useState(() => urlTo || stored?.customTo || toYmd(new Date()));
   const [active, setActive] = useState(() =>
     Boolean(urlFrom || urlTo || urlEmployee || urlTeam || urlFocus || stored?.active)
   );
-  const [teamId, setTeamId] = useState(() => (urlHasDesk ? urlTeam : urlTeam || stored?.teamId || ''));
+  const [teamId, setTeamId] = useState(() =>
+    urlHasDesk ? urlTeam : urlTeam || stored?.teamId || ''
+  );
   const [employeeId, setEmployeeId] = useState(() =>
     urlHasDesk ? urlEmployee : urlEmployee || stored?.employeeId || ''
   );
@@ -148,9 +148,7 @@ export function CrmRangeProvider({ children }) {
     const resolved = resolvePreset(preset, customFrom, customTo);
     const presetMeta = RANGE_PRESETS.find((p) => p.id === preset);
     const label =
-      preset === 'custom'
-        ? `${resolved.from} → ${resolved.to}`
-        : presetMeta?.label || 'Range';
+      preset === 'custom' ? `${resolved.from} → ${resolved.to}` : presetMeta?.label || 'Range';
     return { ...resolved, label, preset };
   }, [active, preset, customFrom, customTo]);
 

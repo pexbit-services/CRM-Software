@@ -24,7 +24,8 @@
   --pixel-card-edge: rgba(24, 24, 27, 0.08);
   --pixel-card-edge-active: rgba(24, 24, 27, 0.16);
   --pixel-card-highlight: rgba(255, 255, 255, 1);
-  --pixel-card-shadow: 0 24px 48px -26px rgba(24, 24, 27, 0.32), 0 8px 18px -12px rgba(24, 24, 27, 0.18);
+  --pixel-card-shadow:
+    0 24px 48px -26px rgba(24, 24, 27, 0.32), 0 8px 18px -12px rgba(24, 24, 27, 0.18);
 }
 
 .pixel-card::after {

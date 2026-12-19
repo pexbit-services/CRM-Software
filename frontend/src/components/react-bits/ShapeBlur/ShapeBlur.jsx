@@ -256,7 +256,7 @@ const distanceTransform = (grid, size) => {
   for (let y = 0; y < size; y++) sweep(grid, y * size, 1, size, f, v, z);
 };
 
-const buildField = image => {
+const buildField = (image) => {
   const raster = document.createElement('canvas');
   raster.width = FIELD;
   raster.height = FIELD;
@@ -265,7 +265,13 @@ const buildField = image => {
   const width = image.naturalWidth || FIELD;
   const height = image.naturalHeight || FIELD;
   const scale = FIELD / (1 + PAD) / Math.max(width, height);
-  ctx.drawImage(image, (FIELD - width * scale) / 2, (FIELD - height * scale) / 2, width * scale, height * scale);
+  ctx.drawImage(
+    image,
+    (FIELD - width * scale) / 2,
+    (FIELD - height * scale) / 2,
+    width * scale,
+    height * scale
+  );
   const pixels = ctx.getImageData(0, 0, FIELD, FIELD).data;
   const outside = new Float64Array(FIELD * FIELD);
   const inside = new Float64Array(FIELD * FIELD);
@@ -303,7 +309,7 @@ const ShapeBlur = ({
   idle = true,
   children,
   className = '',
-  style
+  style,
 }) => {
   const rootRef = useRef(null);
   const canvasRef = useRef(null);
@@ -326,7 +332,7 @@ const ShapeBlur = ({
     chroma: clamp(chroma, 0, 1),
     rotation,
     spin,
-    idle
+    idle,
   };
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
@@ -334,7 +340,11 @@ const ShapeBlur = ({
   useEffect(() => {
     const root = rootRef.current;
     const canvas = canvasRef.current;
-    const gl = canvas?.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false });
+    const gl = canvas?.getContext('webgl2', {
+      alpha: true,
+      premultipliedAlpha: true,
+      antialias: false,
+    });
     if (!root || !canvas || !gl) return undefined;
 
     const vertex = compile(gl, gl.VERTEX_SHADER, VERTEX);
@@ -358,7 +368,7 @@ const ShapeBlur = ({
       'uFill',
       'uEchoes',
       'uSpacing',
-      'uAngle'
+      'uAngle',
     ]);
     const blurUniforms = locate(gl, blurProgram, ['uSource', 'uLod', 'uStep', 'uScale']);
     const compositeUniforms = locate(gl, compositeProgram, [
@@ -376,7 +386,7 @@ const ShapeBlur = ({
       'uLens',
       'uLensShape',
       'uFocus',
-      'uChroma'
+      'uChroma',
     ]);
 
     const vao = gl.createVertexArray();
@@ -418,7 +428,7 @@ const ShapeBlur = ({
       backdrop: 0,
       colorKey: '',
       image: 'none',
-      request: 0
+      request: 0,
     };
     let raf = 0;
     let last = 0;
@@ -427,7 +437,7 @@ const ShapeBlur = ({
 
     const allocate = () => {
       if (pyramid.texture) gl.deleteTexture(pyramid.texture);
-      pyramid.temps.forEach(texture => gl.deleteTexture(texture));
+      pyramid.temps.forEach((texture) => gl.deleteTexture(texture));
       const width = canvas.width;
       const height = canvas.height;
       pyramid.levels = Math.min(10, Math.floor(Math.log2(Math.max(width, height))) + 1);
@@ -458,7 +468,7 @@ const ShapeBlur = ({
       pyramid.key = '';
     };
 
-    const resolveColor = value => {
+    const resolveColor = (value) => {
       if (value === state.colorKey) return;
       state.colorKey = value;
       canvas.style.color = value;
@@ -470,10 +480,11 @@ const ShapeBlur = ({
       probeCtx.fillRect(0, 0, 1, 1);
       const [r, g, b] = probeCtx.getImageData(0, 0, 1, 1).data;
       state.color = [r / 255, g / 255, b / 255];
-      state.backdrop = 0.2126 * state.color[0] + 0.7152 * state.color[1] + 0.0722 * state.color[2] < 0.5 ? 1 : 0;
+      state.backdrop =
+        0.2126 * state.color[0] + 0.7152 * state.color[1] + 0.0722 * state.color[2] < 0.5 ? 1 : 0;
     };
 
-    const wander = t => {
+    const wander = (t) => {
       const s = settingsRef.current;
       const minHalf = Math.min(state.width, state.height) / 2;
       const inset = (1 - s.size) * minHalf;
@@ -481,11 +492,11 @@ const ShapeBlur = ({
       const reachY = s.shape === 0 && !s.src ? state.height / 2 - inset : s.size * minHalf;
       return [
         reachX * (0.75 * Math.sin(t * 0.37) + 0.2 * Math.sin(t * 1.13 + 1.7)),
-        reachY * (0.7 * Math.sin(t * 0.53 + 0.9) + 0.2 * Math.cos(t * 0.91 + 0.4))
+        reachY * (0.7 * Math.sin(t * 0.53 + 0.9) + 0.2 * Math.cos(t * 0.91 + 0.4)),
       ];
     };
 
-    const drawShape = s => {
+    const drawShape = (s) => {
       const { width, height } = state;
       const minHalf = Math.min(width, height) / 2;
       const inset = (1 - s.size) * minHalf;
@@ -513,13 +524,19 @@ const ShapeBlur = ({
         s.fill,
         s.echoes,
         s.spacing,
-        angle.toFixed(5)
+        angle.toFixed(5),
       ].join('|');
       if (key === pyramid.key) return;
       pyramid.key = key;
 
       gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
-      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, pyramid.texture, 0);
+      gl.framebufferTexture2D(
+        gl.FRAMEBUFFER,
+        gl.COLOR_ATTACHMENT0,
+        gl.TEXTURE_2D,
+        pyramid.texture,
+        0
+      );
       gl.viewport(0, 0, pyramid.sizes[0][0], pyramid.sizes[0][1]);
       gl.useProgram(shapeProgram);
       gl.activeTexture(gl.TEXTURE0);
@@ -543,7 +560,13 @@ const ShapeBlur = ({
       gl.useProgram(blurProgram);
       gl.uniform1i(blurUniforms.uSource, 0);
       for (let k = 1; k < pyramid.levels; k++) {
-        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, pyramid.temps[k], 0);
+        gl.framebufferTexture2D(
+          gl.FRAMEBUFFER,
+          gl.COLOR_ATTACHMENT0,
+          gl.TEXTURE_2D,
+          pyramid.temps[k],
+          0
+        );
         gl.viewport(0, 0, pyramid.sizes[k][0], pyramid.sizes[k - 1][1]);
         gl.bindTexture(gl.TEXTURE_2D, pyramid.texture);
         gl.uniform1f(blurUniforms.uLod, k - 1);
@@ -551,7 +574,13 @@ const ShapeBlur = ({
         gl.uniform2f(blurUniforms.uScale, 2, 1);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
 
-        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, pyramid.texture, k);
+        gl.framebufferTexture2D(
+          gl.FRAMEBUFFER,
+          gl.COLOR_ATTACHMENT0,
+          gl.TEXTURE_2D,
+          pyramid.texture,
+          k
+        );
         gl.viewport(0, 0, pyramid.sizes[k][0], pyramid.sizes[k][1]);
         gl.bindTexture(gl.TEXTURE_2D, pyramid.temps[k]);
         gl.uniform1f(blurUniforms.uLod, 0);
@@ -587,7 +616,11 @@ const ShapeBlur = ({
       gl.uniform1f(compositeUniforms.uBackdrop, state.backdrop);
       gl.uniform1f(compositeUniforms.uBlur, s.blur);
       gl.uniform3f(compositeUniforms.uLens, lens.x, lens.y, lens.power);
-      gl.uniform2f(compositeUniforms.uLensShape, s.lensSize * Math.min(width, height), s.lensSoftness);
+      gl.uniform2f(
+        compositeUniforms.uLensShape,
+        s.lensSize * Math.min(width, height),
+        s.lensSoftness
+      );
       gl.uniform1f(compositeUniforms.uFocus, s.focus ? 1 : 0);
       gl.uniform1f(compositeUniforms.uChroma, s.chroma);
       gl.clearColor(0, 0, 0, 0);
@@ -595,7 +628,7 @@ const ShapeBlur = ({
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
 
-    const frame = now => {
+    const frame = (now) => {
       raf = 0;
       if (!alive || !visible) return;
       const s = settingsRef.current;
@@ -641,7 +674,7 @@ const ShapeBlur = ({
       raf = requestAnimationFrame(frame);
     };
 
-    const load = value => {
+    const load = (value) => {
       const request = ++state.request;
       state.image = value ? 'loading' : 'none';
       wake();
@@ -675,12 +708,13 @@ const ShapeBlur = ({
       image.src = value;
     };
 
-    const onPointerMove = event => {
+    const onPointerMove = (event) => {
       const rect = root.getBoundingClientRect();
       const margin = settingsRef.current.lensSize * Math.min(rect.width, rect.height);
       const x = event.clientX - rect.left;
       const y = event.clientY - rect.top;
-      pointer.active = x > -margin && y > -margin && x < rect.width + margin && y < rect.height + margin;
+      pointer.active =
+        x > -margin && y > -margin && x < rect.width + margin && y < rect.height + margin;
       pointer.x = x - rect.width / 2;
       pointer.y = rect.height / 2 - y;
       wake();
@@ -706,8 +740,8 @@ const ShapeBlur = ({
 
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(root);
-    const visibility = new IntersectionObserver(entries => {
-      visible = entries.some(entry => entry.isIntersecting);
+    const visibility = new IntersectionObserver((entries) => {
+      visible = entries.some((entry) => entry.isIntersecting);
       if (visible) {
         last = 0;
         wake();
@@ -727,7 +761,7 @@ const ShapeBlur = ({
       window.removeEventListener('pointermove', onPointerMove);
       document.documentElement.removeEventListener('pointerleave', onPointerLeave);
       if (pyramid.texture) gl.deleteTexture(pyramid.texture);
-      pyramid.temps.forEach(texture => gl.deleteTexture(texture));
+      pyramid.temps.forEach((texture) => gl.deleteTexture(texture));
       gl.deleteTexture(fieldTexture);
       gl.deleteFramebuffer(framebuffer);
       gl.deleteBuffer(buffer);

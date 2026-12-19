@@ -5,8 +5,7 @@ import { motion } from 'motion/react';
  */
 export function HoverCard({ children, className, as = 'div', style, ...rest }) {
   const reduce =
-    typeof window !== 'undefined' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   if (reduce) {
     const Tag = as;

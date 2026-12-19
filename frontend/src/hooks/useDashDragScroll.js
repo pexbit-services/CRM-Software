@@ -67,10 +67,7 @@ export function useDashDragScroll(active) {
             if (node instanceof HTMLElement) {
               const style = window.getComputedStyle(node);
               const oy = style.overflowY;
-              if (
-                (oy === 'auto' || oy === 'scroll') &&
-                node.scrollHeight > node.clientHeight + 4
-              ) {
+              if ((oy === 'auto' || oy === 'scroll') && node.scrollHeight > node.clientHeight + 4) {
                 node.scrollTop += dy;
                 break;
               }

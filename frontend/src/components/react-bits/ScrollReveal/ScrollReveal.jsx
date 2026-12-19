@@ -13,17 +13,18 @@ const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffec
 const SCRUB_SPAN = 0.5;
 const RISE_MASK = 'inset(-1em -1em -0.15em -1em)';
 
-const clampToScroll = position =>
+const clampToScroll = (position) =>
   typeof position === 'string' && !position.startsWith('clamp(') ? `clamp(${position})` : position;
 
-const clamp01 = value => Math.min(Math.max(value, 0), 1);
-const smooth = value => value * value * (3 - 2 * value);
-const easeOut = value => 1 - Math.pow(1 - value, 3);
+const clamp01 = (value) => Math.min(Math.max(value, 0), 1);
+const smooth = (value) => value * value * (3 - 2 * value);
+const easeOut = (value) => 1 - Math.pow(1 - value, 3);
 const easeBack = (value, overshoot) => {
   const shifted = value - 1;
   return 1 + (overshoot + 1) * shifted * shifted * shifted + overshoot * shifted * shifted;
 };
-const glowAt = t => (t <= 0 || t >= 1 ? 0 : t < 0.35 ? smooth(t / 0.35) : 1 - smooth((t - 0.35) / 0.65));
+const glowAt = (t) =>
+  t <= 0 || t >= 1 ? 0 : t < 0.35 ? smooth(t / 0.35) : 1 - smooth((t - 0.35) / 0.65);
 
 const paintPiece = (piece, t, look) => {
   let reveal = t;
@@ -49,13 +50,19 @@ const paintPiece = (piece, t, look) => {
   if (look.highlightColor) fadeIn = Math.max(fadeIn, clamp01(t / 0.35));
   const settle = clamp01(reveal);
   const lift = look.offset * (1 - settle);
-  piece.style.opacity = t >= 1 ? '' : (look.baseOpacity + (1 - look.baseOpacity) * fadeIn).toFixed(3);
-  piece.style.transform = [lift ? `translateY(${lift.toFixed(2)}px)` : '', motion].filter(Boolean).join(' ');
-  piece.style.filter = look.blur && settle < 1 ? `blur(${(look.blur * (1 - settle)).toFixed(2)}px)` : '';
+  piece.style.opacity =
+    t >= 1 ? '' : (look.baseOpacity + (1 - look.baseOpacity) * fadeIn).toFixed(3);
+  piece.style.transform = [lift ? `translateY(${lift.toFixed(2)}px)` : '', motion]
+    .filter(Boolean)
+    .join(' ');
+  piece.style.filter =
+    look.blur && settle < 1 ? `blur(${(look.blur * (1 - settle)).toFixed(2)}px)` : '';
   if (look.highlightColor) {
     const glow = glowAt(t);
     piece.style.color =
-      glow > 0.002 ? `color-mix(in srgb, ${look.highlightColor} ${(glow * 100).toFixed(1)}%, currentColor)` : '';
+      glow > 0.002
+        ? `color-mix(in srgb, ${look.highlightColor} ${(glow * 100).toFixed(1)}%, currentColor)`
+        : '';
   }
 };
 
@@ -77,14 +84,16 @@ const ScrollReveal = ({
   containerClassName = '',
   textClassName = '',
   rotationEnd = 'bottom bottom',
-  wordAnimationEnd = 'bottom bottom'
+  wordAnimationEnd = 'bottom bottom',
 }) => {
   const containerRef = useRef(null);
   const textRef = useRef(null);
 
   const text = useMemo(() => {
     const parts = Children.toArray(children);
-    return parts.every(part => typeof part === 'string' || typeof part === 'number') ? parts.join('') : null;
+    return parts.every((part) => typeof part === 'string' || typeof part === 'number')
+      ? parts.join('')
+      : null;
   }, [children]);
 
   const splitText = useMemo(() => {
@@ -120,8 +129,11 @@ const ScrollReveal = ({
 
     const scroller = scrollContainerRef?.current || window;
     const wrappers = Array.from(el.querySelectorAll('.scroll-reveal-word'));
-    const pieces = wrappers.length ? Array.from(el.querySelectorAll('.scroll-reveal-piece')) : [textEl];
-    const viewportHeight = () => (scroller instanceof HTMLElement ? scroller.clientHeight : window.innerHeight);
+    const pieces = wrappers.length
+      ? Array.from(el.querySelectorAll('.scroll-reveal-piece'))
+      : [textEl];
+    const viewportHeight = () =>
+      scroller instanceof HTMLElement ? scroller.clientHeight : window.innerHeight;
     const scrub = smoothing > 0 ? smoothing : true;
     const span = mode === 'enter' ? Math.max(0.05, duration) : SCRUB_SPAN;
     const gap = Math.max(0, stagger);
@@ -131,7 +143,7 @@ const ScrollReveal = ({
       baseOpacity,
       blur: enableBlur ? blurStrength : 0,
       offset: baseOffset,
-      highlightColor
+      highlightColor,
     };
     const mm = gsap.matchMedia();
 
@@ -169,13 +181,17 @@ const ScrollReveal = ({
       };
 
       measure();
-      pieces.forEach(piece => {
+      pieces.forEach((piece) => {
         piece.style.willChange =
-          pieces.length > 80 ? '' : effect === 'fade' && !baseOffset ? 'opacity' : 'opacity, transform';
+          pieces.length > 80
+            ? ''
+            : effect === 'fade' && !baseOffset
+              ? 'opacity'
+              : 'opacity, transform';
         piece.style.transformOrigin = effect === 'flip' ? '50% 100%' : '';
       });
       if (look.masked) {
-        wrappers.forEach(wrapper => {
+        wrappers.forEach((wrapper) => {
           wrapper.style.clipPath = RISE_MASK;
         });
       }
@@ -187,7 +203,8 @@ const ScrollReveal = ({
           if (played) return;
           played = true;
           gsap.to(state, { p: 1, duration: total(), ease: 'none', onUpdate: render });
-          if (baseRotation) gsap.to(el, { rotate: 0, duration: Math.min(total(), 1.4), ease: 'power3.out' });
+          if (baseRotation)
+            gsap.to(el, { rotate: 0, duration: Math.min(total(), 1.4), ease: 'power3.out' });
         };
         const startAt = () => {
           const view = viewportHeight();
@@ -206,9 +223,9 @@ const ScrollReveal = ({
           start: startAt,
           onEnter: play,
           onLeave: play,
-          onRefresh: self => {
+          onRefresh: (self) => {
             if (self.progress > 0) play();
-          }
+          },
         });
       } else {
         if (baseRotation) {
@@ -223,8 +240,8 @@ const ScrollReveal = ({
                 scroller,
                 start: 'top bottom',
                 end: clampToScroll(rotationEnd),
-                scrub
-              }
+                scrub,
+              },
             }
           );
         }
@@ -237,8 +254,8 @@ const ScrollReveal = ({
             scroller,
             start: () => `top bottom-=${0.2 * Math.min(el.offsetHeight, viewportHeight())}`,
             end: clampToScroll(wordAnimationEnd),
-            scrub
-          }
+            scrub,
+          },
         });
       }
 
@@ -254,7 +271,7 @@ const ScrollReveal = ({
 
       return () => {
         resizeObserver?.disconnect();
-        pieces.forEach(piece => {
+        pieces.forEach((piece) => {
           piece.style.opacity = '';
           piece.style.transform = '';
           piece.style.transformOrigin = '';
@@ -262,7 +279,7 @@ const ScrollReveal = ({
           piece.style.color = '';
           piece.style.willChange = '';
         });
-        wrappers.forEach(wrapper => {
+        wrappers.forEach((wrapper) => {
           wrapper.style.clipPath = '';
         });
       };
@@ -286,11 +303,15 @@ const ScrollReveal = ({
     stagger,
     smoothing,
     rotationEnd,
-    wordAnimationEnd
+    wordAnimationEnd,
   ]);
 
   return (
-    <h2 ref={containerRef} className={`scroll-reveal ${containerClassName}`} aria-label={text ?? undefined}>
+    <h2
+      ref={containerRef}
+      className={`scroll-reveal ${containerClassName}`}
+      aria-label={text ?? undefined}
+    >
       <span
         ref={textRef}
         className={`scroll-reveal-text ${textClassName}`}

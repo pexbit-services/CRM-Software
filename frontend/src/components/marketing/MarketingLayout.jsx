@@ -37,7 +37,11 @@ export default function MarketingLayout({ seo, children, jsonLd, showTrialCta = 
   // Marketing is light-only — keep html.light so dark-theme white text never wins
   useEffect(() => {
     const root = document.documentElement;
-    const prev = root.classList.contains('dark') ? 'dark' : root.classList.contains('light') ? 'light' : null;
+    const prev = root.classList.contains('dark')
+      ? 'dark'
+      : root.classList.contains('light')
+        ? 'light'
+        : null;
     root.classList.remove('dark');
     root.classList.add('light');
     root.dataset.mktLightLock = '1';
@@ -97,7 +101,12 @@ export function MarketingPageHero({ kicker, title, subtitle, children, loopPhras
         </p>
         {subtitle && (
           <p className="mkt-page-hero__sub">
-            <GradientText colors={MKT_GRADIENT_TEXT} animationSpeed={7} variant="flow" className="mkt-bits-grad">
+            <GradientText
+              colors={MKT_GRADIENT_TEXT}
+              animationSpeed={7}
+              variant="flow"
+              className="mkt-bits-grad"
+            >
               {subtitle}
             </GradientText>
           </p>
@@ -136,7 +145,12 @@ export function MarketingCtaBand({
                 </MarketingBtn>
               </Magnet>
               <Magnet padding={55} magnetStrength={1.8} wrapperClassName="mkt-bits-magnet">
-                <MarketingBtn to={secTo} className="mkt-btn mkt-btn--ghost" trail={false} intensity={0.22}>
+                <MarketingBtn
+                  to={secTo}
+                  className="mkt-btn mkt-btn--ghost"
+                  trail={false}
+                  intensity={0.22}
+                >
                   {secLabel}
                 </MarketingBtn>
               </Magnet>

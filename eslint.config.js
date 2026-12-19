@@ -1,5 +1,6 @@
 import js from '@eslint/js';
 import globals from 'globals';
+import react from 'eslint-plugin-react';
 import reactHooks from 'eslint-plugin-react-hooks';
 import reactRefresh from 'eslint-plugin-react-refresh';
 
@@ -38,18 +39,22 @@ export default [
       parserOptions: { ecmaFeatures: { jsx: true } },
     },
     plugins: {
+      react,
       'react-hooks': reactHooks,
       'react-refresh': reactRefresh,
     },
+    settings: {
+      react: { version: 'detect' },
+    },
     rules: {
       ...reactHooks.configs.recommended.rules,
+      // Mark identifiers used only in JSX as used (e.g. `motion`, `LinkComponent`)
+      'react/jsx-uses-vars': 'error',
       'react-refresh/only-export-components': 'off',
       'no-unused-vars': [
         'warn',
         { argsIgnorePattern: '^_', varsIgnorePattern: '^[A-Z_]', caughtErrorsIgnorePattern: '^_|.*' },
       ],
-      // Component variables used only in JSX are still referenced
-      'react-refresh/only-export-components': 'off',
       'no-console': 'off',
     },
   },

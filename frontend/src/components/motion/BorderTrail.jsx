@@ -5,16 +5,9 @@ import { cn } from '../../lib/cn';
  * Motion-Primitives Border Trail — animated edge highlight.
  * @see https://motion-primitives.com/docs/border-trail
  */
-export function BorderTrail({
-  className,
-  size = 48,
-  transition,
-  onAnimationComplete,
-  style,
-}) {
+export function BorderTrail({ className, size = 48, transition, onAnimationComplete, style }) {
   const reduce =
-    typeof window !== 'undefined' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   if (reduce) return null;
 

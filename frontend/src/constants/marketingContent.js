@@ -746,7 +746,12 @@ export const LANDING_PRICING_PLANS = [
     tag: 'Most teams',
     popular: true,
     blurb: 'Full CRM desk with IVR calling on the lead.',
-    items: ['Everything in Starter', 'IVR click-to-call & recordings', 'Insight Studio reports', 'Automation alerts'],
+    items: [
+      'Everything in Starter',
+      'IVR click-to-call & recordings',
+      'Insight Studio reports',
+      'Automation alerts',
+    ],
   },
   {
     id: 'ENTERPRISE',
@@ -754,7 +759,12 @@ export const LANDING_PRICING_PLANS = [
     price: 'Contact for pricing',
     tag: 'Scale',
     blurb: 'Larger floors, priority support, and advanced needs.',
-    items: ['Unlimited seats (confirm)', 'Priority support', 'Custom fields (confirm)', 'Everything in Professional'],
+    items: [
+      'Unlimited seats (confirm)',
+      'Priority support',
+      'Custom fields (confirm)',
+      'Everything in Professional',
+    ],
   },
 ];
 

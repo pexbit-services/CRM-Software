@@ -15,12 +15,7 @@ export default function PexAiUnlockModal({ open, onClose }) {
       onClick={onClose}
     >
       <div className="pex-ai-modal__card" onClick={(e) => e.stopPropagation()}>
-        <button
-          type="button"
-          className="pex-ai-modal__close"
-          onClick={onClose}
-          aria-label="Close"
-        >
+        <button type="button" className="pex-ai-modal__close" onClick={onClose} aria-label="Close">
           ×
         </button>
 
@@ -50,8 +45,8 @@ export default function PexAiUnlockModal({ open, onClose }) {
           Unlock {AI_ASSISTANT_NAME}
         </h2>
         <p className="pex-ai-modal__body">
-          A private desk assistant that already knows your company records. Super Admin turns it
-          on once and every seat can use it right away.
+          A private desk assistant that already knows your company records. Super Admin turns it on
+          once and every seat can use it right away.
         </p>
         <div className="pex-ai-modal__actions">
           <Link

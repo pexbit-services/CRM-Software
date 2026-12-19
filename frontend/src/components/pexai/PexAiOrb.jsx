@@ -41,18 +41,8 @@ export default function PexAiOrb({ locked = false, active = false, onClick }) {
         <circle cx="16" cy="16" r="14" className="pex-ai-orb__skin" />
         <ellipse cx="11" cy="14" rx="3.2" ry="3.6" className="pex-ai-orb__eye-white" />
         <ellipse cx="21" cy="14" rx="3.2" ry="3.6" className="pex-ai-orb__eye-white" />
-        <circle
-          cx={11 + gaze.x}
-          cy={14 + gaze.y}
-          r="1.45"
-          className="pex-ai-orb__pupil"
-        />
-        <circle
-          cx={21 + gaze.x}
-          cy={14 + gaze.y}
-          r="1.45"
-          className="pex-ai-orb__pupil"
-        />
+        <circle cx={11 + gaze.x} cy={14 + gaze.y} r="1.45" className="pex-ai-orb__pupil" />
+        <circle cx={21 + gaze.x} cy={14 + gaze.y} r="1.45" className="pex-ai-orb__pupil" />
         <path
           d="M12.5 21.5c1.4 1.2 5.6 1.2 7 0"
           className="pex-ai-orb__smile"

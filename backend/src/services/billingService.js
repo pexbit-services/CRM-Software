@@ -358,9 +358,7 @@ export async function getSubscription(companyId) {
   const monthsLeft = remainingPrepaidMonths(sub?.renewsAt);
   const aiEntitled = canAccessAI(company);
   const aiCreditsMonthly =
-    sub?.aiCreditsMonthly > 0
-      ? sub.aiCreditsMonthly
-      : Number(env.aiCreditsMonthlyDefault) || 500;
+    sub?.aiCreditsMonthly > 0 ? sub.aiCreditsMonthly : Number(env.aiCreditsMonthlyDefault) || 500;
   return {
     ...company,
     planDetails: getPlan(company.plan),

@@ -63,7 +63,9 @@ export default function LeadVault3D() {
             <li key={name}>
               <FaceAvatar who={face} className="pfx-vault3d__face" />
               <span className="pfx-vault3d__name">{name}</span>
-              <span className={`pfx-vault3d__badge ${badge === 'Hot' ? 'is-hot' : ''}`}>{badge}</span>
+              <span className={`pfx-vault3d__badge ${badge === 'Hot' ? 'is-hot' : ''}`}>
+                {badge}
+              </span>
               <span className="pfx-vault3d__meta">
                 {owner === 'Unassigned' ? 'Unassigned' : `Owner: ${owner}`}
               </span>

@@ -129,7 +129,9 @@ export default function QuietRadar({ leads = [], withRangePath }) {
         <div className="quiet-radar__action">
           <div className="quiet-radar__target">
             <span className="quiet-radar__target-label">Break with</span>
-            <span className="quiet-radar__target-name">{model.target.customerName || 'Customer'}</span>
+            <span className="quiet-radar__target-name">
+              {model.target.customerName || 'Customer'}
+            </span>
           </div>
           <Link
             to={linkTo(`/leads/${model.target.id}`)}

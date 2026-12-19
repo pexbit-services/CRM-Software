@@ -7,7 +7,7 @@ const AXES = {
   top: ['y', -1],
   bottom: ['y', 1],
   left: ['x', -1],
-  right: ['x', 1]
+  right: ['x', 1],
 };
 
 const EASE_OUT = [0.33, 1, 0.68, 1];
@@ -27,13 +27,13 @@ const SR_ONLY = {
   clip: 'rect(0, 0, 0, 0)',
   whiteSpace: 'nowrap',
   border: 0,
-  userSelect: 'none'
+  userSelect: 'none',
 };
 
 const PIECE_STYLE = { display: 'inline-block', willChange: 'transform, filter, opacity' };
 const WORD_STYLE = { display: 'inline-flex' };
 
-const blurTo = px => `blur(${Math.max(0, px)}px)`;
+const blurTo = (px) => `blur(${Math.max(0, px)}px)`;
 
 const buildEffect = (effect, direction, blur, distance) => {
   const [axis, sign] = AXES[direction] || AXES.top;
@@ -45,14 +45,14 @@ const buildEffect = (effect, direction, blur, distance) => {
       from: { filter: blurTo(b * 1.2), opacity: 0, scale: 1.4, [axis]: sign * d * 0.35 },
       steps: [
         { filter: blurTo(b * 0.2), opacity: 0.9, scale: 0.97, [axis]: -sign * d * 0.03 },
-        { filter: blurTo(0), opacity: 1, scale: 1, [axis]: 0 }
+        { filter: blurTo(0), opacity: 1, scale: 1, [axis]: 0 },
       ],
       exit: { filter: blurTo(b), opacity: 0, scale: 0.82, [axis]: -sign * d * 0.2 },
       times: [0, 0.6, 1],
       fade: EASE_OUT,
       bounce: 0.25,
       settle: 0.5,
-      exitEase: EASE_IN
+      exitEase: EASE_IN,
     };
   }
 
@@ -60,24 +60,39 @@ const buildEffect = (effect, direction, blur, distance) => {
     const rotate = axis === 'y' ? 'rotateX' : 'rotateY';
     const lean = axis === 'y' ? -sign : sign;
     return {
-      from: { filter: blurTo(b), opacity: 0, [rotate]: lean * 55, [axis]: sign * d * 0.5, transformPerspective: 600 },
+      from: {
+        filter: blurTo(b),
+        opacity: 0,
+        [rotate]: lean * 55,
+        [axis]: sign * d * 0.5,
+        transformPerspective: 600,
+      },
       steps: [
         {
           filter: blurTo(b * 0.15),
           opacity: 0.95,
           [rotate]: -lean * 8,
           [axis]: -sign * d * 0.04,
-          transformPerspective: 600
+          transformPerspective: 600,
         },
-        { filter: blurTo(0), opacity: 1, [rotate]: 0, [axis]: 0, transformPerspective: 600 }
+        { filter: blurTo(0), opacity: 1, [rotate]: 0, [axis]: 0, transformPerspective: 600 },
       ],
-      exit: { filter: blurTo(b), opacity: 0, [rotate]: -lean * 40, [axis]: -sign * d * 0.3, transformPerspective: 600 },
+      exit: {
+        filter: blurTo(b),
+        opacity: 0,
+        [rotate]: -lean * 40,
+        [axis]: -sign * d * 0.3,
+        transformPerspective: 600,
+      },
       times: [0, 0.6, 1],
       fade: EASE_OUT,
       bounce: 0.3,
       settle: 0.8,
-      origin: { originX: axis === 'x' ? (sign < 0 ? 0 : 1) : 0.5, originY: axis === 'y' ? (sign < 0 ? 0 : 1) : 0.5 },
-      exitEase: EASE_IN
+      origin: {
+        originX: axis === 'x' ? (sign < 0 ? 0 : 1) : 0.5,
+        originY: axis === 'y' ? (sign < 0 ? 0 : 1) : 0.5,
+      },
+      exitEase: EASE_IN,
     };
   }
 
@@ -87,14 +102,14 @@ const buildEffect = (effect, direction, blur, distance) => {
       from: soft,
       steps: [
         { filter: blurTo(b * 0.1), opacity: 0.95, scale: 0.995 },
-        { filter: blurTo(0), opacity: 1, scale: 1 }
+        { filter: blurTo(0), opacity: 1, scale: 1 },
       ],
       exit: soft,
       times: [0, 0.72, 1],
       fade: EASE_IN_OUT,
       bounce: null,
       settle: 1,
-      exitEase: EASE_IN_OUT
+      exitEase: EASE_IN_OUT,
     };
   }
 
@@ -105,14 +120,14 @@ const buildEffect = (effect, direction, blur, distance) => {
       from: { filter: blurTo(b), opacity: 0, x: h * d * 1.6, y: v * d * 0.3, skewX: h * 28 },
       steps: [
         { filter: blurTo(b * 0.15), opacity: 0.95, x: -h * d * 0.06, y: 0, skewX: -h * 7 },
-        { filter: blurTo(0), opacity: 1, x: 0, y: 0, skewX: 0 }
+        { filter: blurTo(0), opacity: 1, x: 0, y: 0, skewX: 0 },
       ],
       exit: { filter: blurTo(b), opacity: 0, x: -h * d * 1.2, y: -v * d * 0.2, skewX: h * 20 },
       times: [0, 0.62, 1],
       fade: EASE_OUT,
       bounce: 0.3,
       settle: 0.55,
-      exitEase: EASE_IN
+      exitEase: EASE_IN,
     };
   }
 
@@ -120,38 +135,39 @@ const buildEffect = (effect, direction, blur, distance) => {
     from: { filter: blurTo(b), opacity: 0, [axis]: sign * d },
     steps: [
       { filter: blurTo(b / 2), opacity: 0.5, [axis]: (-sign * d) / 10 },
-      { filter: blurTo(0), opacity: 1, [axis]: 0 }
+      { filter: blurTo(0), opacity: 1, [axis]: 0 },
     ],
     exit: { filter: blurTo(b), opacity: 0, [axis]: -sign * d * 0.6 },
     times: [0, 0.5, 1],
     fade: 'linear',
     bounce: 0.35,
     settle: 0.5,
-    exitEase: EASE_IN
+    exitEase: EASE_IN,
   };
 };
 
 const buildKeyframes = (from, steps) => {
-  const keys = new Set([...Object.keys(from), ...steps.flatMap(s => Object.keys(s))]);
+  const keys = new Set([...Object.keys(from), ...steps.flatMap((s) => Object.keys(s))]);
 
   const keyframes = {};
-  keys.forEach(k => {
-    keyframes[k] = [from[k], ...steps.map(s => s[k])];
+  keys.forEach((k) => {
+    keyframes[k] = [from[k], ...steps.map((s) => s[k])];
   });
   return keyframes;
 };
 
 const buildRanks = (count, staggerFrom, seedText) => {
   const ranks = Array.from({ length: count }, (_, i) => i);
-  if (staggerFrom === 'end') return ranks.map(i => count - 1 - i);
+  if (staggerFrom === 'end') return ranks.map((i) => count - 1 - i);
   if (staggerFrom === 'center') {
     const mid = (count - 1) / 2;
     const offset = count % 2 === 0 ? 0.5 : 0;
-    return ranks.map(i => Math.abs(i - mid) - offset);
+    return ranks.map((i) => Math.abs(i - mid) - offset);
   }
   if (staggerFrom === 'random') {
     let seed = 2166136261;
-    for (let i = 0; i < seedText.length; i++) seed = Math.imul(seed ^ seedText.charCodeAt(i), 16777619) >>> 0;
+    for (let i = 0; i < seedText.length; i++)
+      seed = Math.imul(seed ^ seedText.charCodeAt(i), 16777619) >>> 0;
     const next = () => {
       seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
       return seed / 4294967296;
@@ -168,7 +184,7 @@ const buildRanks = (count, staggerFrom, seedText) => {
   return ranks;
 };
 
-const startPhase = trigger =>
+const startPhase = (trigger) =>
   trigger === 'load' ? 'in' : trigger === 'hover' || trigger === 'click' ? 'rest' : 'from';
 
 const BlurText = ({
@@ -193,7 +209,7 @@ const BlurText = ({
   loopDelay = 2,
   color,
   fromColor,
-  focusOnHover = false
+  focusOnHover = false,
 }) => {
   const ref = useRef(null);
   const [phase, setPhase] = useState(() => startPhase(trigger));
@@ -203,7 +219,10 @@ const BlurText = ({
   const completeRef = useRef(onAnimationComplete);
   completeRef.current = onAnimationComplete;
 
-  const fx = useMemo(() => buildEffect(effect, direction, blur, distance), [effect, direction, blur, distance]);
+  const fx = useMemo(
+    () => buildEffect(effect, direction, blur, distance),
+    [effect, direction, blur, distance]
+  );
 
   const custom = Boolean(animationFrom || animationTo || easing);
   const fromSnapshot = animationFrom ?? fx.from;
@@ -234,7 +253,9 @@ const BlurText = ({
         list.push({ word: w, content: isLast ? word : `${word}\u00A0`, key: `word-${w}` });
         return;
       }
-      Array.from(word).forEach((char, c) => list.push({ word: w, content: char, key: `char-${w}-${c}` }));
+      Array.from(word).forEach((char, c) =>
+        list.push({ word: w, content: char, key: `char-${w}-${c}` })
+      );
       if (!isLast) list.push({ word: w, content: '\u00A0', key: `space-${w}` });
     });
     return list;
@@ -246,9 +267,13 @@ const BlurText = ({
     return list;
   }, [words, pieces]);
 
-  const ranks = useMemo(() => buildRanks(pieces.length, staggerFrom, text), [pieces.length, staggerFrom, text]);
+  const ranks = useMemo(
+    () => buildRanks(pieces.length, staggerFrom, text),
+    [pieces.length, staggerFrom, text]
+  );
   const maxRank = ranks.reduce((max, rank) => Math.max(max, rank), 0);
-  const inTotal = (totalDuration * (custom ? 1 : Math.max(1, fx.settle * 2.2)) + maxRank * stagger) * 1000;
+  const inTotal =
+    (totalDuration * (custom ? 1 : Math.max(1, fx.settle * 2.2)) + maxRank * stagger) * 1000;
   const outTotal = (exitDuration + maxRank * exitStagger) * 1000;
 
   useEffect(() => {
@@ -266,7 +291,7 @@ const BlurText = ({
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
-          setPhase(current => (current === 'from' ? 'in' : current));
+          setPhase((current) => (current === 'from' ? 'in' : current));
           observer.disconnect();
         }
       },
@@ -304,25 +329,36 @@ const BlurText = ({
     if (settledRef.current) replay();
   };
 
-  const inTransition = rank => {
+  const inTransition = (rank) => {
     const delayed = rank * stagger;
     if (custom) return { duration: totalDuration, times, delay: delayed, ease: easing ?? 'linear' };
     const transition = { duration: totalDuration, delay: delayed, ease: fx.fade };
     if (fx.bounce === null) return transition;
-    const move = { type: 'spring', visualDuration: totalDuration * fx.settle, bounce: fx.bounce, delay: delayed };
-    MOVE_KEYS.forEach(key => {
+    const move = {
+      type: 'spring',
+      visualDuration: totalDuration * fx.settle,
+      bounce: fx.bounce,
+      delay: delayed,
+    };
+    MOVE_KEYS.forEach((key) => {
       if (key in fromSnapshot) transition[key] = move;
     });
     return transition;
   };
 
   const target =
-    phase === 'in' ? animateKeyframes : phase === 'out' ? exitSnapshot : phase === 'rest' ? restSnapshot : fromSnapshot;
+    phase === 'in'
+      ? animateKeyframes
+      : phase === 'out'
+        ? exitSnapshot
+        : phase === 'rest'
+          ? restSnapshot
+          : fromSnapshot;
   const tinted = Boolean(fromColor) && (phase === 'from' || phase === 'out');
   const dim = Math.min(6, Math.max(2, blur * 0.3));
   const pieceStyle = fx.origin && !custom ? { ...PIECE_STYLE, ...fx.origin } : PIECE_STYLE;
 
-  const renderPiece = index => {
+  const renderPiece = (index) => {
     const piece = pieces[index];
     const rank = ranks[index];
     const transition =
@@ -340,7 +376,7 @@ const BlurText = ({
               ? `color ${totalDuration * 0.9}s ${CSS_EASE} ${rank * stagger}s`
               : phase === 'out'
                 ? `color ${exitDuration}s ${CSS_EASE} ${rank * exitStagger}s`
-                : 'none'
+                : 'none',
         }
       : pieceStyle;
 
@@ -358,14 +394,14 @@ const BlurText = ({
     );
   };
 
-  const wordStyle = w => {
+  const wordStyle = (w) => {
     if (!focusOnHover) return WORD_STYLE;
     const dimmed = focusWord !== -1 && focusWord !== w;
     return {
       ...WORD_STYLE,
       filter: dimmed ? `blur(${dim}px)` : 'blur(0px)',
       opacity: dimmed ? 0.3 : 1,
-      transition: `filter 0.45s ${CSS_EASE}, opacity 0.45s ${CSS_EASE}`
+      transition: `filter 0.45s ${CSS_EASE}, opacity 0.45s ${CSS_EASE}`,
     };
   };
 
@@ -374,7 +410,12 @@ const BlurText = ({
       <p
         ref={ref}
         className={className}
-        style={{ display: 'flex', flexWrap: 'wrap', color, cursor: trigger === 'click' ? 'pointer' : undefined }}
+        style={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          color,
+          cursor: trigger === 'click' ? 'pointer' : undefined,
+        }}
         onPointerEnter={trigger === 'hover' ? handleEnter : undefined}
         onClick={trigger === 'click' ? replay : undefined}
       >

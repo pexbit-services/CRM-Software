@@ -26,12 +26,7 @@ function parseListLimit(raw) {
 export const listLeads = asyncHandler(async (req, res) => {
   const filters = { ...req.query };
   // Desk filter: map employeeId / teamId → assignee scope (skip when unassigned/explicit assignedToId).
-  if (
-    !req.employeeScopeId &&
-    !filters.assignedToId &&
-    !filters.employeeId &&
-    filters.teamId
-  ) {
+  if (!req.employeeScopeId && !filters.assignedToId && !filters.employeeId && filters.teamId) {
     const ids = await getTeamMemberUserIds(req.companyId, String(filters.teamId).trim());
     if (!ids.length) {
       const page = Math.max(1, parseInt(req.query.page || '1', 10) || 1);

@@ -10,29 +10,29 @@ const VARIANTS = {
     speed: 35,
     colors: { dark: ['#f8fafc', '#f1f5f9', '#cbd5e1'], light: ['#18181b', '#52525b', '#a1a1aa'] },
     glow: { dark: '#cbd5e1', light: '#71717a' },
-    noFocus: false
+    noFocus: false,
   },
   blue: {
     gap: 10,
     speed: 25,
     colors: { dark: ['#e0f2fe', '#7dd3fc', '#0ea5e9'], light: ['#0c4a6e', '#0369a1', '#0284c7'] },
     glow: { dark: '#0ea5e9', light: '#0284c7' },
-    noFocus: false
+    noFocus: false,
   },
   yellow: {
     gap: 3,
     speed: 20,
     colors: { dark: ['#fef08a', '#fde047', '#eab308'], light: ['#713f12', '#a16207', '#ca8a04'] },
     glow: { dark: '#eab308', light: '#ca8a04' },
-    noFocus: false
+    noFocus: false,
   },
   pink: {
     gap: 6,
     speed: 80,
     colors: { dark: ['#fecdd3', '#fda4af', '#e11d48'], light: ['#831843', '#be123c', '#e11d48'] },
     glow: { dark: '#e11d48', light: '#be123c' },
-    noFocus: true
-  }
+    noFocus: true,
+  },
 };
 
 const SHAPES = { square: 0, circle: 1, diamond: 2 };
@@ -47,18 +47,20 @@ const smoothstep = (edge0, edge1, value) => {
   return t * t * (3 - 2 * t);
 };
 
-const easeOutBack = t => {
+const easeOutBack = (t) => {
   const c = 1.9;
   const u = t - 1;
   return 1 + (c + 1) * u * u * u + c * u * u;
 };
 
-const toList = value =>
-  (Array.isArray(value) ? value : String(value ?? '').split(',')).map(color => color.trim()).filter(Boolean);
+const toList = (value) =>
+  (Array.isArray(value) ? value : String(value ?? '').split(','))
+    .map((color) => color.trim())
+    .filter(Boolean);
 
 const toRgb = (() => {
   let context = null;
-  return color => {
+  return (color) => {
     if (typeof document === 'undefined') return [255, 255, 255];
     if (!context) {
       const canvas = document.createElement('canvas');
@@ -99,7 +101,7 @@ export default function PixelCard({
   radius = 24,
   className = '',
   style,
-  children
+  children,
 }) {
   const containerRef = useRef(null);
   const canvasRef = useRef(null);
@@ -128,7 +130,7 @@ export default function PixelCard({
     trigger: TRIGGERS.includes(trigger) ? trigger : 'hover',
     clickPulse,
     intro,
-    introDelay: Math.max(0, introDelay)
+    introDelay: Math.max(0, introDelay),
   };
 
   useEffect(() => {
@@ -178,7 +180,7 @@ export default function PixelCard({
       pulses: [],
       dt: 1 / 60,
       releaseAt: -1,
-      introAt: -1
+      introAt: -1,
     };
 
     const build = () => {
@@ -372,7 +374,7 @@ export default function PixelCard({
       return presenceSum;
     };
 
-    const frame = now => {
+    const frame = (now) => {
       state.raf = 0;
       if (!state.alive) return;
       const s = settingsRef.current;
@@ -390,7 +392,12 @@ export default function PixelCard({
         }
       }
 
-      if (state.releaseAt >= 0 && state.time >= state.releaseAt && !state.hovering && state.mode !== 'always') {
+      if (
+        state.releaseAt >= 0 &&
+        state.time >= state.releaseAt &&
+        !state.hovering &&
+        state.mode !== 'always'
+      ) {
         state.releaseAt = -1;
         setActiveState(false);
       }
@@ -405,7 +412,7 @@ export default function PixelCard({
       state.spotY += state.spotVY * dt;
 
       const pulseSpeed = state.maxDistance / Math.max(0.35, (s.revealDuration / 1000) * 0.9);
-      state.pulses = state.pulses.filter(pulse => {
+      state.pulses = state.pulses.filter((pulse) => {
         pulse.radius += pulseSpeed * dt;
         pulse.power = Math.max(0, 1 - pulse.radius / (state.maxDistance + 40));
         return pulse.power > 0;
@@ -427,12 +434,12 @@ export default function PixelCard({
       if (!state.raf && state.alive && state.visible) state.raf = requestAnimationFrame(frame);
     };
 
-    const local = event => {
+    const local = (event) => {
       const rect = container.getBoundingClientRect();
       return [event.clientX - rect.left, event.clientY - rect.top];
     };
 
-    const onEnter = event => {
+    const onEnter = (event) => {
       const [x, y] = local(event);
       state.hovering = event.pointerType !== 'touch';
       state.pointerX = x;
@@ -451,14 +458,14 @@ export default function PixelCard({
       wake();
     };
 
-    const onMove = event => {
+    const onMove = (event) => {
       const [x, y] = local(event);
       state.pointerX = x;
       state.pointerY = y;
       wake();
     };
 
-    const onLeave = event => {
+    const onLeave = (event) => {
       state.hovering = false;
       if (state.mode === 'hover') {
         if (event.pointerType === 'touch') state.releaseAt = state.time + 1.2;
@@ -467,7 +474,7 @@ export default function PixelCard({
       wake();
     };
 
-    const onDown = event => {
+    const onDown = (event) => {
       const [x, y] = local(event);
       if (state.mode === 'click') {
         state.introAt = -1;
@@ -482,23 +489,24 @@ export default function PixelCard({
       wake();
     };
 
-    const onOutside = event => {
-      if (state.mode === 'click' && state.active && !container.contains(event.target)) setActiveState(false);
+    const onOutside = (event) => {
+      if (state.mode === 'click' && state.active && !container.contains(event.target))
+        setActiveState(false);
     };
 
-    const onKey = event => {
+    const onKey = (event) => {
       if (state.mode !== 'click' || event.target !== container) return;
       if (event.key !== 'Enter' && event.key !== ' ') return;
       event.preventDefault();
       setActiveState(!state.active);
     };
 
-    const onFocus = event => {
+    const onFocus = (event) => {
       if (event.currentTarget.contains(event.relatedTarget)) return;
       if (state.mode === 'hover') setActiveState(true);
     };
 
-    const onBlur = event => {
+    const onBlur = (event) => {
       if (event.currentTarget.contains(event.relatedTarget)) return;
       if (state.mode === 'hover' && !state.hovering) setActiveState(false);
     };
@@ -531,8 +539,8 @@ export default function PixelCard({
     resizeObserver.observe(container);
 
     let introStarted = false;
-    const visibility = new IntersectionObserver(entries => {
-      state.visible = entries.some(entry => entry.isIntersecting);
+    const visibility = new IntersectionObserver((entries) => {
+      state.visible = entries.some((entry) => entry.isIntersecting);
       const s = settingsRef.current;
       if (state.visible && !introStarted && (s.trigger === 'always' || (s.intro && !reduce))) {
         introStarted = true;
@@ -580,8 +588,8 @@ export default function PixelCard({
       data-theme={tone}
       data-active={active || undefined}
       style={{ '--pixel-card-radius': `${radius}px`, ...style }}
-      onFocus={focusOff ? undefined : event => engineRef.current?.onFocus(event)}
-      onBlur={focusOff ? undefined : event => engineRef.current?.onBlur(event)}
+      onFocus={focusOff ? undefined : (event) => engineRef.current?.onFocus(event)}
+      onBlur={focusOff ? undefined : (event) => engineRef.current?.onBlur(event)}
       tabIndex={focusOff ? -1 : 0}
     >
       <canvas className="pixel-card-canvas" ref={canvasRef} aria-hidden="true" />

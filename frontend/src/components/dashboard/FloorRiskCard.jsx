@@ -90,9 +90,7 @@ export default function FloorRiskCard({
     <div className="dash-v2__card floor-risk" aria-label="At-risk desk">
       <div className="dash-v2__card-head">
         <h2>At-risk desk</h2>
-        {hasRisk ? (
-          <span className="floor-risk__score is-hot">Risk {riskScore}</span>
-        ) : null}
+        {hasRisk ? <span className="floor-risk__score is-hot">Risk {riskScore}</span> : null}
       </div>
       <p className="floor-risk__intro">
         Live risk rail for managers — aging waiters, slipped promises, and quiet open files.

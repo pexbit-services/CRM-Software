@@ -11,7 +11,7 @@ const THEMES = {
     shadow: '0 24px 48px -24px rgba(0, 0, 0, 0.6)',
     light: '#ffffff',
     fill: 1,
-    edge: 1
+    edge: 1,
   },
   light: {
     surface: '#ffffff',
@@ -19,8 +19,8 @@ const THEMES = {
     shadow: '0 1px 2px rgba(24, 24, 27, 0.04), 0 18px 40px -20px rgba(24, 24, 27, 0.16)',
     light: '#18181b',
     fill: 0.28,
-    edge: 0.7
-  }
+    edge: 0.7,
+  },
 };
 
 const SHAPES = ['circle', 'beam'];
@@ -83,7 +83,7 @@ const SpotlightCard = ({
     smoothing: clamp(smoothing, 0, 1),
     ambient,
     flare,
-    grain: clamp(grain, 0, 1)
+    grain: clamp(grain, 0, 1),
   };
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
@@ -100,7 +100,15 @@ const SpotlightCard = ({
     if (!root || !light || !noise || !edge) return undefined;
 
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-    const state = { x: 0, y: 0, presence: 0, flare: 0, time: Math.random() * 60, pressed: false, visible: true };
+    const state = {
+      x: 0,
+      y: 0,
+      presence: 0,
+      flare: 0,
+      time: Math.random() * 60,
+      pressed: false,
+      visible: true,
+    };
     const pointer = { x: 0, y: 0, active: false };
     const drawn = { light: '', edge: '', noise: '' };
     let focus = null;
@@ -116,7 +124,7 @@ const SpotlightCard = ({
       return `radial-gradient(circle ${size.toFixed(1)}px at ${x.toFixed(1)}px ${y.toFixed(1)}px, ${stops})`;
     };
 
-    const paint = s => {
+    const paint = (s) => {
       const size = s.size * (1 + 0.2 * state.flare);
       const boost = 1 + 0.7 * state.flare;
       const fill = gradient(s, size, state.x, state.y, s.fill);
@@ -131,7 +139,8 @@ const SpotlightCard = ({
       }
       light.style.opacity = String(Math.min(1, state.presence * s.intensity * boost));
       edge.style.opacity = String(Math.min(1, state.presence * s.borderGlow * boost));
-      const grainy = s.grain > 0 ? gradient(s, size, state.x, state.y, '#000 0%, transparent 100%') : 'none';
+      const grainy =
+        s.grain > 0 ? gradient(s, size, state.x, state.y, '#000 0%, transparent 100%') : 'none';
       if (grainy !== drawn.noise) {
         drawn.noise = grainy;
         noise.style.webkitMaskImage = grainy;
@@ -140,7 +149,7 @@ const SpotlightCard = ({
       noise.style.opacity = String(state.presence * s.grain);
     };
 
-    const tick = now => {
+    const tick = (now) => {
       raf = 0;
       if (!alive) return;
       const s = settingsRef.current;
@@ -158,7 +167,10 @@ const SpotlightCard = ({
       } else if (pointer.active) {
         tx = pointer.x - rect.left;
         ty = pointer.y - rect.top;
-        const gap = Math.hypot(Math.max(0, -tx, tx - rect.width), Math.max(0, -ty, ty - rect.height));
+        const gap = Math.hypot(
+          Math.max(0, -tx, tx - rect.width),
+          Math.max(0, -ty, ty - rect.height)
+        );
         if (gap === 0) target = 1;
         else if (s.proximity > 0) target = Math.max(0, 1 - gap / s.proximity) ** 2;
       }
@@ -173,7 +185,8 @@ const SpotlightCard = ({
         state.x = tx;
         state.y = ty;
       }
-      const follow = reduce || s.smoothing === 0 ? 1 : 1 - Math.exp(-dt / (0.015 + s.smoothing * 0.22));
+      const follow =
+        reduce || s.smoothing === 0 ? 1 : 1 - Math.exp(-dt / (0.015 + s.smoothing * 0.22));
       state.x += (tx - state.x) * follow;
       state.y += (ty - state.y) * follow;
       const fade = reduce ? 1 : 1 - Math.exp(-dt / (target > state.presence ? 0.1 : 0.32));
@@ -195,36 +208,37 @@ const SpotlightCard = ({
     };
     wakeRef.current = wake;
 
-    const onMove = event => {
+    const onMove = (event) => {
       pointer.x = event.clientX;
       pointer.y = event.clientY;
       pointer.active = true;
-      if (state.presence > 0 || settingsRef.current.proximity > 0 || root.contains(event.target)) wake();
+      if (state.presence > 0 || settingsRef.current.proximity > 0 || root.contains(event.target))
+        wake();
     };
-    const onOut = event => {
+    const onOut = (event) => {
       if (event.relatedTarget) return;
       pointer.active = false;
       wake();
     };
-    const onDown = event => {
+    const onDown = (event) => {
       pointer.x = event.clientX;
       pointer.y = event.clientY;
       pointer.active = true;
       state.pressed = true;
       wake();
     };
-    const onUp = event => {
+    const onUp = (event) => {
       if (event.pointerType !== 'mouse') pointer.active = false;
       if (!state.pressed && event.pointerType === 'mouse') return;
       state.pressed = false;
       wake();
     };
-    const onFocusIn = event => {
+    const onFocusIn = (event) => {
       if (!(event.target instanceof Element) || !event.target.matches(':focus-visible')) return;
       focus = event.target;
       wake();
     };
-    const onFocusOut = event => {
+    const onFocusOut = (event) => {
       if (root.contains(event.relatedTarget)) return;
       focus = null;
       wake();
@@ -233,8 +247,8 @@ const SpotlightCard = ({
       if (pointer.active || state.presence > 0) wake();
     };
 
-    const observer = new IntersectionObserver(entries => {
-      state.visible = entries.some(entry => entry.isIntersecting);
+    const observer = new IntersectionObserver((entries) => {
+      state.visible = entries.some((entry) => entry.isIntersecting);
       if (state.visible) wake();
     });
     observer.observe(root);
@@ -272,12 +286,17 @@ const SpotlightCard = ({
         '--spotlight-card-surface': palette.surface,
         '--spotlight-card-border': palette.border,
         '--spotlight-card-shadow': palette.shadow,
-        ...style
+        ...style,
       }}
       {...rest}
     >
       <span ref={lightRef} className="spotlight-card__light" aria-hidden="true" />
-      <span ref={grainRef} className="spotlight-card__grain" style={{ backgroundImage: NOISE }} aria-hidden="true" />
+      <span
+        ref={grainRef}
+        className="spotlight-card__grain"
+        style={{ backgroundImage: NOISE }}
+        aria-hidden="true"
+      />
       {children}
       <span className="spotlight-card__border" aria-hidden="true" />
       <span ref={edgeRef} className="spotlight-card__edge" aria-hidden="true" />

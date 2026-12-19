@@ -28,9 +28,9 @@ const TrueFocus = ({
   pauseBetweenAnimations = 1,
   cornerSize = 16,
   borderWidth = 3,
-  unfocusedOpacity = 1
+  unfocusedOpacity = 1,
 }) => {
-  const words = sentence.split(separator).filter(word => word.trim() !== '');
+  const words = sentence.split(separator).filter((word) => word.trim() !== '');
   const [currentIndex, setCurrentIndex] = useState(0);
   const [focusRect, setFocusRect] = useState(null);
   const containerRef = useRef(null);
@@ -48,7 +48,7 @@ const TrueFocus = ({
     const interval = setInterval(
       () => {
         const roll = Math.random();
-        setCurrentIndex(prev => {
+        setCurrentIndex((prev) => {
           const current = prev % words.length;
           if (order !== 'random') return (current + 1) % words.length;
           const next = Math.floor(roll * (words.length - 1));
@@ -66,9 +66,18 @@ const TrueFocus = ({
     if (!container || !word) return;
 
     const measure = () => {
-      const next = { x: word.offsetLeft, y: word.offsetTop, width: word.offsetWidth, height: word.offsetHeight };
-      setFocusRect(prev =>
-        prev && prev.x === next.x && prev.y === next.y && prev.width === next.width && prev.height === next.height
+      const next = {
+        x: word.offsetLeft,
+        y: word.offsetTop,
+        width: word.offsetWidth,
+        height: word.offsetHeight,
+      };
+      setFocusRect((prev) =>
+        prev &&
+        prev.x === next.x &&
+        prev.y === next.y &&
+        prev.width === next.width &&
+        prev.height === next.height
           ? prev
           : next
       );
@@ -78,7 +87,7 @@ const TrueFocus = ({
     if (typeof ResizeObserver === 'undefined') return;
     const observer = new ResizeObserver(measure);
     observer.observe(container);
-    wordRefs.current.forEach(node => node && observer.observe(node));
+    wordRefs.current.forEach((node) => node && observer.observe(node));
     return () => observer.disconnect();
   }, [activeIndex, sentence, separator]);
 
@@ -86,7 +95,7 @@ const TrueFocus = ({
     x: focusRect.x - (focusRect.width * (focusScale - 1)) / 2,
     y: focusRect.y - (focusRect.height * (focusScale - 1)) / 2,
     width: focusRect.width * focusScale,
-    height: focusRect.height * focusScale
+    height: focusRect.height * focusScale,
   };
 
   const corners = frame && {
@@ -95,8 +104,8 @@ const TrueFocus = ({
     'bottom-left': { x: frame.x - FRAME_GAP, y: frame.y + frame.height + FRAME_GAP - cornerSize },
     'bottom-right': {
       x: frame.x + frame.width + FRAME_GAP - cornerSize,
-      y: frame.y + frame.height + FRAME_GAP - cornerSize
-    }
+      y: frame.y + frame.height + FRAME_GAP - cornerSize,
+    },
   };
 
   const shapes = frame && {
@@ -104,20 +113,20 @@ const TrueFocus = ({
       x: frame.x - FRAME_GAP,
       y: frame.y - FRAME_GAP,
       width: frame.width + FRAME_GAP * 2,
-      height: frame.height + FRAME_GAP * 2
+      height: frame.height + FRAME_GAP * 2,
     },
     underline: {
       x: frame.x,
       y: frame.y + frame.height + FRAME_GAP * 0.4,
       width: frame.width,
-      height: borderWidth
+      height: borderWidth,
     },
     highlight: {
       x: frame.x - frame.height * 0.14,
       y: frame.y + frame.height * 0.04,
       width: frame.width + frame.height * 0.28,
-      height: frame.height * 0.92
-    }
+      height: frame.height * 0.92,
+    },
   };
 
   const frameStyle = {
@@ -125,7 +134,7 @@ const TrueFocus = ({
     '--highlight-color': `color-mix(in srgb, ${highlightColor ?? borderColor} 30%, transparent)`,
     '--glow-color': glowColor,
     '--corner-size': `${cornerSize}px`,
-    '--border-width': `${borderWidth}px`
+    '--border-width': `${borderWidth}px`,
   };
 
   return (
@@ -145,7 +154,7 @@ const TrueFocus = ({
         return (
           <span
             key={index}
-            ref={el => {
+            ref={(el) => {
               wordRefs.current[index] = el;
             }}
             className={`focus-word ${manualMode ? 'manual' : ''} ${isActive && !manualMode ? 'active' : ''}`}
@@ -153,7 +162,7 @@ const TrueFocus = ({
               filter: `blur(${isActive ? 0 : blurAmount}px)`,
               opacity: isActive ? 1 : unfocusedOpacity,
               transform: focusScale !== 1 ? `scale(${isActive ? focusScale : 1})` : undefined,
-              transition: `filter ${duration}s ease, opacity ${duration}s ease, transform ${duration}s ${spring ? SPRING_CSS : SMOOTH_CSS}`
+              transition: `filter ${duration}s ease, opacity ${duration}s ease, transform ${duration}s ${spring ? SPRING_CSS : SMOOTH_CSS}`,
             }}
             onMouseEnter={() => {
               if (manualMode) setCurrentIndex(index);
@@ -184,7 +193,7 @@ const TrueFocus = ({
           )}
           {focusStyle !== 'box' &&
             focusStyle !== 'underline' &&
-            CORNERS.map(corner => (
+            CORNERS.map((corner) => (
               <motion.span
                 key={corner}
                 className={`corner ${corner}`}

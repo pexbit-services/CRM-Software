@@ -19,8 +19,7 @@ export function InfiniteSlider({
   const translation = useMotionValue(0);
   const [currentSpeed, setCurrentSpeed] = useState(speed);
   const reduce =
-    typeof window !== 'undefined' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   useEffect(() => {
     if (reduce || !trackRef.current) return undefined;
@@ -61,16 +60,8 @@ export function InfiniteSlider({
           flexDirection: direction === 'horizontal' ? 'row' : 'column',
           ...(direction === 'horizontal' ? { x: translation } : { y: translation }),
         }}
-        onHoverStart={
-          speedOnHover
-            ? () => setCurrentSpeed(speedOnHover)
-            : undefined
-        }
-        onHoverEnd={
-          speedOnHover
-            ? () => setCurrentSpeed(speed)
-            : undefined
-        }
+        onHoverStart={speedOnHover ? () => setCurrentSpeed(speedOnHover) : undefined}
+        onHoverEnd={speedOnHover ? () => setCurrentSpeed(speed) : undefined}
       >
         {children}
         {children}

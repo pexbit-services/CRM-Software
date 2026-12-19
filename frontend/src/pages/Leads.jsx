@@ -40,8 +40,7 @@ export default function Leads() {
     search: searchParams.get('search') || '',
     status: searchParams.get('status') || '',
     source: searchParams.get('source') || '',
-    assignedToId:
-      searchParams.get('assignedToId') || searchParams.get('employeeId') || '',
+    assignedToId: searchParams.get('assignedToId') || searchParams.get('employeeId') || '',
     teamId: searchParams.get('teamId') || '',
     fromDate: searchParams.get('from') || searchParams.get('fromDate') || '',
     toDate: searchParams.get('to') || searchParams.get('toDate') || '',
@@ -94,8 +93,7 @@ export default function Leads() {
   useEffect(() => {
     const status = searchParams.get('status') || '';
     const source = searchParams.get('source') || '';
-    const assignedToId =
-      searchParams.get('assignedToId') || searchParams.get('employeeId') || '';
+    const assignedToId = searchParams.get('assignedToId') || searchParams.get('employeeId') || '';
     const search = searchParams.get('search');
     const fromDate = searchParams.get('from') || searchParams.get('fromDate') || '';
     const toDate = searchParams.get('to') || searchParams.get('toDate') || '';
@@ -115,13 +113,7 @@ export default function Leads() {
   useEffect(() => {
     load();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- filter-driven reload
-  }, [
-    filters.status,
-    filters.source,
-    filters.assignedToId,
-    filters.fromDate,
-    filters.toDate,
-  ]);
+  }, [filters.status, filters.source, filters.assignedToId, filters.fromDate, filters.toDate]);
 
   // Apply navbar / deep-link search once params land
   useEffect(() => {

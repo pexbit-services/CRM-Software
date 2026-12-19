@@ -20,7 +20,7 @@ const THEMES = {
     tail: ['#d856bf', '#6750a2', '#c247ac'],
     head: ['#03b3c3', '#0e5ea5', '#324555'],
     poles: ['#03b3c3'],
-    dust: '#ffffff'
+    dust: '#ffffff',
   },
   light: {
     background: 'transparent',
@@ -29,8 +29,8 @@ const THEMES = {
     tail: ['#d856bf', '#6750a2', '#c247ac'],
     head: ['#03b3c3', '#0e5ea5', '#324555'],
     poles: ['#03b3c3'],
-    dust: '#18181b'
-  }
+    dust: '#18181b',
+  },
 };
 
 const BEND = /* glsl */ `
@@ -367,7 +367,7 @@ const BLOOM_FRAGMENT = /* glsl */ `
 
 let colorContext = null;
 
-const toRgb = color => {
+const toRgb = (color) => {
   colorContext = colorContext ?? document.createElement('canvas').getContext('2d');
   if (!colorContext) return [1, 1, 1];
   colorContext.fillStyle = '#000000';
@@ -387,15 +387,18 @@ const fillPalette = (uniform, count, colors) => {
   count.value = Math.min(list.length, MAX_COLORS);
 };
 
-const instanced = source => {
+const instanced = (source) => {
   const geometry = new THREE.InstancedBufferGeometry();
   geometry.setIndex(source.index);
-  Object.entries(source.attributes).forEach(([name, attribute]) => geometry.setAttribute(name, attribute));
+  Object.entries(source.attributes).forEach(([name, attribute]) =>
+    geometry.setAttribute(name, attribute)
+  );
   return geometry;
 };
 
-const nsin = value => Math.sin(value) * 0.5 + 0.5;
-const windX = (q, t) => Math.cos(Math.PI * q * 4 + t) * 25 + Math.cos(Math.PI * q * 8 + t * 2) ** 2 * 5;
+const nsin = (value) => Math.sin(value) * 0.5 + 0.5;
+const windX = (q, t) =>
+  Math.cos(Math.PI * q * 4 + t) * 25 + Math.cos(Math.PI * q * 8 + t * 2) ** 2 * 5;
 const windY = (q, t) => -nsin(Math.PI * q * 8 + t) * 10 - nsin(Math.PI * q + t / 8) ** 5 * 10;
 const deepX = (q, t) => Math.sin(q * Math.PI * 4 + t) * 10;
 const deepY = (q, t) => Math.abs(q * 10) ** 2 + Math.sin(q * Math.PI * 8 + t) * 20;
@@ -406,20 +409,20 @@ const curveShapes = (p, t) => {
     [
       cos(p * PI * 5 + t) * 25 - cos(0.02 * PI * 5 + t) * 25,
       sin(p * PI * 2 + PI * 0.5 + t) * 15 - sin(0.02 * PI * 2 + PI * 0.5 + t) * 15,
-      0
+      0,
     ],
     [windX(p, t) - windX(0.0125, t), windY(p, t) - windY(0.0125, t), 0],
     [
       cos(p * PI * 3 + t) * 30 - cos(0.02 * PI * 3 + t) * 30,
       nsin(p * PI * 6 + t) * 30 - nsin(0.02 * PI * 6 + t) * 30,
-      nsin(p * PI * 10 + t) * 20 - nsin(0.02 * PI * 10 + t) * 20
+      nsin(p * PI * 10 + t) * 20 - nsin(0.02 * PI * 10 + t) * 20,
     ],
     [
       sin(p * PI * 2 + t) * 35 - sin(0.0125 * PI * 2 + t) * 35,
       sin(p * PI * 3 + t) * 10 - sin(0.0125 * PI * 3 + t) * 10,
-      0
+      0,
     ],
-    [deepX(p, t) - deepX(0.02, t), deepY(p, t) - deepY(0.02, t), 0]
+    [deepX(p, t) - deepX(0.02, t), deepY(p, t) - deepY(0.02, t), 0],
   ];
 };
 
@@ -428,10 +431,18 @@ const lookShapes = (t, curvature) => {
   const [gentle, , hills, racing] = curveShapes(p, t);
   return [
     [gentle[0] * curvature * 2, gentle[1] * curvature * 0.4, -3],
-    [(windX(p, t) - windX(p + 0.007, t)) * curvature * -2, (windY(p, t) - windY(p + 0.007, t)) * curvature * -5, -10],
+    [
+      (windX(p, t) - windX(p + 0.007, t)) * curvature * -2,
+      (windY(p, t) - windY(p + 0.007, t)) * curvature * -5,
+      -10,
+    ],
     [hills[0] * curvature * 2, hills[1] * curvature * 2, hills[2] * curvature * 2 - 5],
     [racing[0] * curvature, racing[1] * curvature, -5],
-    [(deepX(p, t) - deepX(p + 0.01, t)) * curvature * -2, (deepY(p, t) - deepY(p + 0.01, t)) * curvature * -4, -10]
+    [
+      (deepX(p, t) - deepX(p + 0.01, t)) * curvature * -2,
+      (deepY(p, t) - deepY(p + 0.01, t)) * curvature * -4,
+      -10,
+    ],
   ];
 };
 
@@ -467,7 +478,7 @@ const Hyperspeed = ({
   onBoostStart,
   onBoostEnd,
   className = '',
-  style
+  style,
 }) => {
   const containerRef = useRef(null);
   const palette = THEMES[theme] ?? THEMES.dark;
@@ -500,7 +511,7 @@ const Hyperspeed = ({
     background: background ?? palette.background,
     dustColor: palette.dust,
     interactive,
-    boosting
+    boosting,
   };
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
@@ -512,7 +523,11 @@ const Hyperspeed = ({
     if (!container) return undefined;
 
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      alpha: true,
+      powerPreference: 'high-performance',
+    });
     renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
     renderer.autoClear = false;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -531,7 +546,7 @@ const Hyperspeed = ({
       uFogFar: { value: TRAVEL * 0.95 },
       uTravel: { value: TRAVEL },
       uStretch: { value: 0 },
-      uPixel: { value: 0.001 }
+      uPixel: { value: 0.001 },
     };
     const disposables = [];
     const effectMaterials = [];
@@ -543,14 +558,14 @@ const Hyperspeed = ({
         uniforms: { ...shared, ...uniforms },
         transparent: true,
         depthWrite: false,
-        ...options
+        ...options,
       });
       disposables.push(created);
       return created;
     };
 
     const swatches = () => ({
-      value: Array.from({ length: MAX_COLORS }, () => new THREE.Vector3(1, 1, 1))
+      value: Array.from({ length: MAX_COLORS }, () => new THREE.Vector3(1, 1, 1)),
     });
 
     const roadGeometry = new THREE.PlaneGeometry(1, TRAVEL, 1, 220);
@@ -566,9 +581,12 @@ const Hyperspeed = ({
       uMedian: { value: 2 },
       uLanes: { value: 3 },
       uTransparent: { value: 0 },
-      uOpacity: { value: 1 }
+      uOpacity: { value: 1 },
     };
-    const roadMaterial = material(ROAD_VERTEX, ROAD_FRAGMENT, roadUniforms, { transparent: true, depthWrite: true });
+    const roadMaterial = material(ROAD_VERTEX, ROAD_FRAGMENT, roadUniforms, {
+      transparent: true,
+      depthWrite: true,
+    });
     const road = new THREE.Mesh(roadGeometry, roadMaterial);
     road.frustumCulled = false;
     road.renderOrder = 0;
@@ -618,7 +636,7 @@ const Hyperspeed = ({
         uSize: { value: 1 },
         uColors: swatches(),
         uColorCount: { value: 1 },
-        uFade: { value: new THREE.Vector2(...fade) }
+        uFade: { value: new THREE.Vector2(...fade) },
       };
       const layer = (radiusScale, sharp, mirror, order) => {
         const layerMaterial = material(
@@ -630,7 +648,7 @@ const Hyperspeed = ({
             uSharp: { value: sharp },
             uMirror: { value: mirror },
             uIntensity: { value: 1 },
-            uCore: { value: 0 }
+            uCore: { value: 0 },
           },
           { depthTest: !mirror }
         );
@@ -646,7 +664,7 @@ const Hyperspeed = ({
         geometry,
         uniforms,
         reflection: layer(2.1, 1.2, 1, 1),
-        core: layer(1, 0.85, 0, 3)
+        core: layer(1, 0.85, 0, 3),
       };
     };
 
@@ -677,7 +695,7 @@ const Hyperspeed = ({
       uEdge: { value: 11 },
       uHeight: { value: 1 },
       uColors: swatches(),
-      uColorCount: { value: 1 }
+      uColorCount: { value: 1 },
     };
     const poleLayer = (radiusScale, sharp, mirror, order) => {
       const layerMaterial = material(
@@ -689,7 +707,7 @@ const Hyperspeed = ({
           uSharp: { value: sharp },
           uMirror: { value: mirror },
           uIntensity: { value: 1 },
-          uCore: { value: 0 }
+          uCore: { value: 0 },
         },
         { depthTest: !mirror }
       );
@@ -703,7 +721,7 @@ const Hyperspeed = ({
     };
     const polesLayers = {
       reflection: poleLayer(2.4, 1.2, 1, 1),
-      core: poleLayer(1, 0.8, 0, 3)
+      core: poleLayer(1, 0.8, 0, 3),
     };
 
     const dustGeometry = new THREE.BufferGeometry();
@@ -715,7 +733,10 @@ const Hyperspeed = ({
       dustSeed.set(seed, i * 8 + 4);
       dustEnd[i * 2 + 1] = 1;
     }
-    dustGeometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(MAX_DUST * 2 * 3), 3));
+    dustGeometry.setAttribute(
+      'position',
+      new THREE.BufferAttribute(new Float32Array(MAX_DUST * 2 * 3), 3)
+    );
     dustGeometry.setAttribute('aSeed', new THREE.BufferAttribute(dustSeed, 4));
     dustGeometry.setAttribute('aEnd', new THREE.BufferAttribute(dustEnd, 1));
     dustGeometry.setDrawRange(0, 0);
@@ -723,7 +744,7 @@ const Hyperspeed = ({
     const dustUniforms = {
       uSpread: { value: 140 },
       uColor: { value: new THREE.Vector3(1, 1, 1) },
-      uIntensity: { value: 0.5 }
+      uIntensity: { value: 0.5 },
     };
     const dustMaterial = material(DUST_VERTEX, DUST_FRAGMENT, dustUniforms);
     effectMaterials.push(dustMaterial);
@@ -733,11 +754,12 @@ const Hyperspeed = ({
     scene.add(dustLines);
 
     const floatTargets =
-      renderer.extensions.has('EXT_color_buffer_float') || renderer.extensions.has('EXT_color_buffer_half_float');
+      renderer.extensions.has('EXT_color_buffer_float') ||
+      renderer.extensions.has('EXT_color_buffer_half_float');
     const levels = Array.from({ length: 5 }, (_, index) => {
       const target = new THREE.WebGLRenderTarget(1, 1, {
         type: floatTargets ? THREE.HalfFloatType : THREE.UnsignedByteType,
-        depthBuffer: index === 0
+        depthBuffer: index === 0,
       });
       disposables.push(target);
       return target;
@@ -758,11 +780,11 @@ const Hyperspeed = ({
           uTexel: { value: new THREE.Vector2() },
           uStrength: { value: 1 },
           uCeiling: { value: 1 },
-          uLight: { value: 0 }
+          uLight: { value: 0 },
         },
         depthTest: false,
         depthWrite: false,
-        ...options
+        ...options,
       });
       disposables.push(created);
       return created;
@@ -773,9 +795,12 @@ const Hyperspeed = ({
       blendSrc: THREE.OneFactor,
       blendDst: THREE.OneFactor,
       blendSrcAlpha: THREE.OneFactor,
-      blendDstAlpha: THREE.OneFactor
+      blendDstAlpha: THREE.OneFactor,
     });
-    const bloomMaterial = blur(BLOOM_FRAGMENT, { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor });
+    const bloomMaterial = blur(BLOOM_FRAGMENT, {
+      blending: THREE.CustomBlending,
+      blendSrc: THREE.OneFactor,
+    });
     const pass = (passMaterial, source, target) => {
       quad.material = passMaterial;
       passMaterial.uniforms.uTexture.value = source.texture;
@@ -797,7 +822,7 @@ const Hyperspeed = ({
       pointerX: 0,
       pointerY: 0,
       weights: [0, 0, 0, 0, 0],
-      visible: true
+      visible: true,
     };
     const keys = { tail: '', head: '', poles: '', surface: '', light: null };
     const lookTarget = new THREE.Vector3();
@@ -805,7 +830,7 @@ const Hyperspeed = ({
     let last = performance.now();
     let alive = true;
 
-    const syncColors = s => {
+    const syncColors = (s) => {
       const tailKey = s.tailColors.join();
       if (tailKey !== keys.tail) {
         keys.tail = tailKey;
@@ -836,7 +861,7 @@ const Hyperspeed = ({
       }
       if (keys.light !== s.light) {
         keys.light = s.light;
-        effectMaterials.forEach(item => {
+        effectMaterials.forEach((item) => {
           item.blending = s.light ? THREE.NormalBlending : THREE.AdditiveBlending;
           item.needsUpdate = true;
         });
@@ -867,7 +892,7 @@ const Hyperspeed = ({
       wake();
     };
 
-    const frame = now => {
+    const frame = (now) => {
       raf = 0;
       if (resizePending) {
         resizePending = false;
@@ -880,7 +905,8 @@ const Hyperspeed = ({
       syncColors(s);
 
       const wanted = (state.held && s.interactive) || s.boosting ? 1 : 0;
-      state.boost += (wanted - state.boost) * (1 - Math.exp(-dt / (wanted > state.boost ? 0.28 : 0.85)));
+      state.boost +=
+        (wanted - state.boost) * (1 - Math.exp(-dt / (wanted > state.boost ? 0.28 : 0.85)));
       const pace = s.speed * (reduce ? 0.3 : 1) * (1 + (s.boost - 1) * state.boost);
       shared.uTime.value += dt * pace;
       shared.uStretch.value = state.boost * 1.1;
@@ -888,8 +914,15 @@ const Hyperspeed = ({
 
       const target = CURVES.indexOf(s.curve) - 1;
       const blend = 1 - Math.exp(-dt / 0.6);
-      state.weights = state.weights.map((weight, index) => weight + ((index === target ? 1 : 0) - weight) * blend);
-      shared.uCurveA.value.set(state.weights[0], state.weights[1], state.weights[2], state.weights[3]);
+      state.weights = state.weights.map(
+        (weight, index) => weight + ((index === target ? 1 : 0) - weight) * blend
+      );
+      shared.uCurveA.value.set(
+        state.weights[0],
+        state.weights[1],
+        state.weights[2],
+        state.weights[3]
+      );
       shared.uCurveB.value = state.weights[4];
 
       const halfRoad = s.roadWidth / 2 + s.medianWidth / 2;
@@ -903,7 +936,8 @@ const Hyperspeed = ({
         group.uniforms.uSize.value = s.lightSize;
         group.core.uniforms.uIntensity.value = s.light ? 0.95 : 1 + 0.35 * state.boost;
         group.core.uniforms.uCore.value = s.light ? 0 : 0.75;
-        group.reflection.uniforms.uIntensity.value = s.reflections * (s.light ? 0.22 : 0.42) * surface;
+        group.reflection.uniforms.uIntensity.value =
+          s.reflections * (s.light ? 0.22 : 0.42) * surface;
       });
 
       poleGeometry.instanceCount = s.poles * 2;
@@ -912,7 +946,8 @@ const Hyperspeed = ({
       poleUniforms.uHeight.value = s.poleHeight;
       polesLayers.core.uniforms.uIntensity.value = s.light ? 0.9 : 1;
       polesLayers.core.uniforms.uCore.value = s.light ? 0 : 0.6;
-      polesLayers.reflection.uniforms.uIntensity.value = s.reflections * (s.light ? 0.2 : 0.38) * surface;
+      polesLayers.reflection.uniforms.uIntensity.value =
+        s.reflections * (s.light ? 0.2 : 0.38) * surface;
 
       dustGeometry.setDrawRange(0, s.dust * 2);
       dustUniforms.uIntensity.value = (s.light ? 0.35 : 0.45) * (1 + state.boost);
@@ -929,7 +964,8 @@ const Hyperspeed = ({
       state.fovVelocity += ((fovTarget - state.fov) * 90 - state.fovVelocity * 13) * dt;
       state.fov += state.fovVelocity * dt;
       camera.fov = state.fov;
-      shared.uPixel.value = (2 * Math.tan((state.fov * Math.PI) / 360)) / Math.max(1, renderer.domElement.height);
+      shared.uPixel.value =
+        (2 * Math.tan((state.fov * Math.PI) / 360)) / Math.max(1, renderer.domElement.height);
 
       const steerBlend = 1 - Math.exp(-dt / 0.35);
       const follow = s.interactive ? s.steer : 0;
@@ -983,7 +1019,7 @@ const Hyperspeed = ({
       raf = requestAnimationFrame(frame);
     };
 
-    const setHeld = held => {
+    const setHeld = (held) => {
       if (state.held === held) return;
       state.held = held;
       if (!settingsRef.current.interactive) return;
@@ -991,12 +1027,12 @@ const Hyperspeed = ({
       else callbacksRef.current.onBoostEnd?.();
     };
 
-    const onDown = event => {
+    const onDown = (event) => {
       if (event.button !== 0 && event.pointerType === 'mouse') return;
       setHeld(true);
     };
     const onUp = () => setHeld(false);
-    const onMove = event => {
+    const onMove = (event) => {
       const rect = container.getBoundingClientRect();
       state.pointerX = ((event.clientX - rect.left) / rect.width) * 2 - 1;
       state.pointerY = ((event.clientY - rect.top) / rect.height) * 2 - 1;
@@ -1005,14 +1041,14 @@ const Hyperspeed = ({
       state.pointerX = 0;
       state.pointerY = 0;
     };
-    const onMenu = event => {
+    const onMenu = (event) => {
       if (settingsRef.current.interactive) event.preventDefault();
     };
 
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(container);
-    const visibility = new IntersectionObserver(entries => {
-      state.visible = entries.some(entry => entry.isIntersecting);
+    const visibility = new IntersectionObserver((entries) => {
+      state.visible = entries.some((entry) => entry.isIntersecting);
       if (state.visible) wake();
     });
     visibility.observe(container);
@@ -1037,13 +1073,19 @@ const Hyperspeed = ({
       window.removeEventListener('pointerup', onUp);
       window.removeEventListener('pointercancel', onUp);
       window.removeEventListener('blur', onUp);
-      disposables.forEach(item => item.dispose());
+      disposables.forEach((item) => item.dispose());
       renderer.dispose();
       renderer.domElement.remove();
     };
   }, []);
 
-  return <div ref={containerRef} className={`hyperspeed${className ? ` ${className}` : ''}`} style={style} />;
+  return (
+    <div
+      ref={containerRef}
+      className={`hyperspeed${className ? ` ${className}` : ''}`}
+      style={style}
+    />
+  );
 };
 
 export default Hyperspeed;

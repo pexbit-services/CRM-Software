@@ -1,11 +1,5 @@
 import { useRef } from 'react';
-import {
-  motion,
-  useMotionTemplate,
-  useMotionValue,
-  useSpring,
-  useTransform,
-} from 'motion/react';
+import { motion, useMotionTemplate, useMotionValue, useSpring, useTransform } from 'motion/react';
 
 /**
  * Motion-Primitives Tilt — 3D tilt that follows the cursor.

@@ -74,12 +74,16 @@ function LayoutShell() {
   }, [pexAiOpen]);
 
   const aiSheet =
-    typeof document !== 'undefined'
-      ? createPortal(<PexAiAgentSheet />, document.body)
-      : <PexAiAgentSheet />;
+    typeof document !== 'undefined' ? (
+      createPortal(<PexAiAgentSheet />, document.body)
+    ) : (
+      <PexAiAgentSheet />
+    );
 
   return (
-    <div className={`min-h-screen min-h-[100dvh] bg-app flex${pexAiOpen ? ' pex-ai-dock-open' : ''}`}>
+    <div
+      className={`min-h-screen min-h-[100dvh] bg-app flex${pexAiOpen ? ' pex-ai-dock-open' : ''}`}
+    >
       <Sidebar />
       <div
         className={`flex-1 flex flex-col min-w-0 w-full transition-[margin] duration-300 ease-out ${

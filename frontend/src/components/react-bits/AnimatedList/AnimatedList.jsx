@@ -14,7 +14,7 @@ import {
   Pdf01Icon,
   Presentation01Icon,
   Table01Icon,
-  Video01Icon
+  Video01Icon,
 } from '@hugeicons/core-free-icons';
 
 import './AnimatedList.css';
@@ -39,13 +39,14 @@ const THEMES = {
     '--al-ring-fill': 'rgba(244, 244, 245, 0.05)',
     '--al-hover': 'brightness(1.12)',
     '--al-press': 'brightness(0.85)',
-    '--al-active': 'brightness(1.16)'
+    '--al-active': 'brightness(1.16)',
   },
   light: {
     '--al-frame': 'rgba(240, 240, 243, 0.8)',
     '--al-frame-edge': 'rgba(24, 24, 27, 0.07)',
     '--al-frame-highlight': 'rgba(255, 255, 255, 0.95)',
-    '--al-frame-shadow': '0 22px 44px -22px rgba(24, 24, 27, 0.3), 0 6px 16px -10px rgba(24, 24, 27, 0.16)',
+    '--al-frame-shadow':
+      '0 22px 44px -22px rgba(24, 24, 27, 0.3), 0 6px 16px -10px rgba(24, 24, 27, 0.16)',
     '--al-tile': 'linear-gradient(180deg, #ffffff 0%, #f6f6f8 100%)',
     '--al-tile-edge': 'rgba(24, 24, 27, 0.08)',
     '--al-tile-highlight': 'rgba(255, 255, 255, 1)',
@@ -58,11 +59,11 @@ const THEMES = {
     '--al-ring-fill': 'transparent',
     '--al-hover': 'brightness(0.97)',
     '--al-press': 'brightness(0.92)',
-    '--al-active': 'none'
-  }
+    '--al-active': 'none',
+  },
 };
 
-const glyph = icon => <HugeiconsIcon icon={icon} size={18} strokeWidth={1.8} />;
+const glyph = (icon) => <HugeiconsIcon icon={icon} size={18} strokeWidth={1.8} />;
 
 const DEFAULT_ITEMS = [
   { icon: glyph(Folder01Icon), title: 'Brand assets', description: '24 files', meta: '2m' },
@@ -74,35 +75,51 @@ const DEFAULT_ITEMS = [
   { icon: glyph(MusicNote01Icon), title: 'Ambient loop.wav', description: '9.1 MB', meta: '1d' },
   { icon: glyph(Table01Icon), title: 'Q3 forecast', description: '4 sheets', meta: '1d' },
   { icon: glyph(Pdf01Icon), title: 'Brand guidelines.pdf', description: '6.8 MB', meta: '2d' },
-  { icon: glyph(Presentation01Icon), title: 'Investor update', description: '22 slides', meta: '3d' },
+  {
+    icon: glyph(Presentation01Icon),
+    title: 'Investor update',
+    description: '22 slides',
+    meta: '3d',
+  },
   { icon: glyph(FileZipIcon), title: 'Icon set.zip', description: '1.2 MB', meta: '4d' },
   { icon: glyph(Image01Icon), title: 'Moodboard.jpg', description: '3.6 MB', meta: '5d' },
   { icon: glyph(File01Icon), title: 'Release notes', description: 'Version 2.4', meta: '1w' },
   { icon: glyph(Folder01Icon), title: 'Archive', description: '118 files', meta: '2w' },
-  { icon: glyph(Video01Icon), title: 'Teaser cut.mov', description: '86 MB', meta: '3w' }
+  { icon: glyph(Video01Icon), title: 'Teaser cut.mov', description: '86 MB', meta: '3w' },
 ];
 
 const HIDDEN = {
-  pop: { above: 'translate3d(0, -12px, 0) scale(0.8)', below: 'translate3d(0, 12px, 0) scale(0.8)' },
-  slide: { above: 'translate3d(0, -28px, 0) scale(0.98)', below: 'translate3d(0, 28px, 0) scale(0.98)' },
-  fade: { above: 'translate3d(0, -4px, 0)', below: 'translate3d(0, 4px, 0)' }
+  pop: {
+    above: 'translate3d(0, -12px, 0) scale(0.8)',
+    below: 'translate3d(0, 12px, 0) scale(0.8)',
+  },
+  slide: {
+    above: 'translate3d(0, -28px, 0) scale(0.98)',
+    below: 'translate3d(0, 28px, 0) scale(0.98)',
+  },
+  fade: { above: 'translate3d(0, -4px, 0)', below: 'translate3d(0, 4px, 0)' },
 };
 
 const SPRING =
   'linear(0, 0.0603, 0.2033, 0.3821, 0.5633, 0.7258, 0.8584, 0.9574, 1.0242, 1.0634, 1.0809, 1.0828, 1.0747, 1.0613, 1.046, 1.0313, 1.0186, 1.0085, 1.0012, 0.9965, 0.994, 0.9931, 0.9933, 0.9941, 0.9953, 0.9966, 0.9978, 0.9988, 1)';
 
-const smootherstep = t => t * t * t * (t * (t * 6 - 15) + 10);
+const smootherstep = (t) => t * t * t * (t * (t * 6 - 15) + 10);
 
 const FADE_MASK = (() => {
   const steps = [0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.9, 1];
-  const top = steps.map(t => `rgba(0, 0, 0, ${smootherstep(t).toFixed(3)}) calc(var(--al-fade-top) * ${t})`);
+  const top = steps.map(
+    (t) => `rgba(0, 0, 0, ${smootherstep(t).toFixed(3)}) calc(var(--al-fade-top) * ${t})`
+  );
   const bottom = [...steps]
     .reverse()
-    .map(t => `rgba(0, 0, 0, ${smootherstep(t).toFixed(3)}) calc(100% - var(--al-fade-bottom) * ${t})`);
+    .map(
+      (t) =>
+        `rgba(0, 0, 0, ${smootherstep(t).toFixed(3)}) calc(100% - var(--al-fade-bottom) * ${t})`
+    );
   return `linear-gradient(to bottom, ${[...top, ...bottom].join(', ')})`;
 })();
 
-const size = value => (typeof value === 'number' ? `${value}px` : value);
+const size = (value) => (typeof value === 'number' ? `${value}px` : value);
 
 const AnimatedList = ({
   items = DEFAULT_ITEMS,
@@ -127,7 +144,7 @@ const AnimatedList = ({
   maxHeight = 440,
   className = '',
   itemClassName = '',
-  style
+  style,
 }) => {
   const rootRef = useRef(null);
   const viewportRef = useRef(null);
@@ -151,7 +168,7 @@ const AnimatedList = ({
     animateOnce,
     stagger,
     showGradients,
-    fadeSize
+    fadeSize,
   };
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
@@ -206,7 +223,7 @@ const AnimatedList = ({
       indicator.style.height = `${motion.h.toFixed(2)}px`;
     };
 
-    const frame = now => {
+    const frame = (now) => {
       raf = 0;
       const dt = Math.min(0.05, (now - last) / 1000 || 0);
       last = now;
@@ -233,7 +250,7 @@ const AnimatedList = ({
       if (moving) raf = requestAnimationFrame(frame);
     };
 
-    const place = snap => {
+    const place = (snap) => {
       const item = itemRefs.current[settingsRef.current.selected];
       if (!item) {
         indicator.style.opacity = '0';
@@ -262,7 +279,9 @@ const AnimatedList = ({
       const span = Math.max(1, s.fadeSize);
       const { scrollTop, scrollHeight, clientHeight } = viewport;
       const top = s.showGradients ? Math.min(span, Math.max(0, scrollTop)) : 0;
-      const bottom = s.showGradients ? Math.min(span, Math.max(0, scrollHeight - clientHeight - scrollTop)) : 0;
+      const bottom = s.showGradients
+        ? Math.min(span, Math.max(0, scrollHeight - clientHeight - scrollTop))
+        : 0;
       const nextTop = `${top.toFixed(1)}px`;
       const nextBottom = `${bottom.toFixed(1)}px`;
       if (nextTop !== fades.top) {
@@ -277,10 +296,12 @@ const AnimatedList = ({
 
     const measure = () => {
       const offset = track.offsetTop;
-      boxes = itemRefs.current.map(item => (item ? [offset + item.offsetTop, item.offsetHeight] : null));
+      boxes = itemRefs.current.map((item) =>
+        item ? [offset + item.offsetTop, item.offsetHeight] : null
+      );
     };
 
-    const reveal = entrance => {
+    const reveal = (entrance) => {
       if (!entered) return;
       const s = settingsRef.current;
       const top = viewport.scrollTop;
@@ -292,7 +313,9 @@ const AnimatedList = ({
         const start = box[0] - top;
         const overlap = Math.min(view, start + box[1]) - Math.max(0, start);
         const hidden =
-          current !== 'none' && overlap < Math.min(box[1], view) * 0.5 && !(s.animateOnce && item.dataset.seen);
+          current !== 'none' &&
+          overlap < Math.min(box[1], view) * 0.5 &&
+          !(s.animateOnce && item.dataset.seen);
         const state = hidden ? (start + box[1] / 2 < view / 2 ? 'above' : 'below') : 'in';
         if (state === item.dataset.state) return;
         const delay = entrance && !hidden ? (order++ * Math.max(0, s.stagger)).toFixed(3) : 0;
@@ -309,13 +332,14 @@ const AnimatedList = ({
       const items = itemRefs.current.filter(Boolean);
       const next = mode();
       const changed = next !== current;
-      const restyle = changed ? items : items.filter(item => !item.dataset.state);
+      const restyle = changed ? items : items.filter((item) => !item.dataset.state);
       current = next;
       if (current === 'none') entered = true;
       if (restyle.length) {
         const elements = changed ? [...restyle, ring] : restyle;
         for (const element of elements) element.style.transition = 'none';
-        for (const item of restyle) apply(item, current === 'none' ? 'in' : item.dataset.state || 'below');
+        for (const item of restyle)
+          apply(item, current === 'none' ? 'in' : item.dataset.state || 'below');
         if (changed) apply(ring, itemRefs.current[s.selected]?.dataset.state || 'in');
         void root.offsetHeight;
         for (const element of elements) element.style.transition = transition;
@@ -331,7 +355,7 @@ const AnimatedList = ({
         ? null
         : new IntersectionObserver(
             (entries, observer) => {
-              if (!entries.some(entry => entry.isIntersecting)) return;
+              if (!entries.some((entry) => entry.isIntersecting)) return;
               observer.disconnect();
               if (entered) return;
               entered = true;
@@ -362,7 +386,7 @@ const AnimatedList = ({
       reveal(false);
     };
 
-    const onKey = event => {
+    const onKey = (event) => {
       const s = settingsRef.current;
       if (!s.enableArrowNavigation || event.defaultPrevented) return;
       if (event.altKey || event.ctrlKey || event.metaKey) return;
@@ -378,7 +402,11 @@ const AnimatedList = ({
       else if (event.key === 'ArrowUp') next = index < 0 ? count - 1 : index - 1;
       else if (event.key === 'Home') next = 0;
       else if (event.key === 'End') next = count - 1;
-      else if ((event.key === 'Enter' || (focused && event.key === ' ')) && index >= 0 && index < count) {
+      else if (
+        (event.key === 'Enter' || (focused && event.key === ' ')) &&
+        index >= 0 &&
+        index < count
+      ) {
         event.preventDefault();
         s.onItemSelect?.(s.items[index], index);
         return;
@@ -391,13 +419,14 @@ const AnimatedList = ({
       setSelected(next);
     };
 
-    const onPointerMove = event => {
+    const onPointerMove = (event) => {
       const moved = event.clientX !== pointer[0] || event.clientY !== pointer[1];
       pointer = [event.clientX, event.clientY];
       if (!navigatingRef.current || !moved) return;
       navigatingRef.current = false;
       const item = event.target instanceof Element ? event.target.closest('[data-index]') : null;
-      if (item && root.contains(item) && settingsRef.current.selectOnHover) setSelected(Number(item.dataset.index));
+      if (item && root.contains(item) && settingsRef.current.selectOnHover)
+        setSelected(Number(item.dataset.index));
     };
 
     const onEnter = () => {
@@ -462,7 +491,7 @@ const AnimatedList = ({
     engineRef.current?.updateFades();
   }, [showGradients, fadeSize, maxHeight, gap]);
 
-  const hover = index => {
+  const hover = (index) => {
     if (!navigatingRef.current) setSelected(index);
   };
 
@@ -483,9 +512,12 @@ const AnimatedList = ({
         '--al-width': size(width),
         '--al-accent': accentColor || 'var(--al-ink)',
         ...(accentColor
-          ? { '--al-ring': accentColor, '--al-ring-fill': `color-mix(in srgb, ${accentColor} 8%, transparent)` }
+          ? {
+              '--al-ring': accentColor,
+              '--al-ring-fill': `color-mix(in srgb, ${accentColor} 8%, transparent)`,
+            }
           : {}),
-        ...style
+        ...style,
       }}
     >
       <div
@@ -493,11 +525,13 @@ const AnimatedList = ({
         className={`animated-list__viewport${displayScrollbar ? '' : ' animated-list__viewport--bare'}`}
         role="listbox"
         tabIndex={0}
-        aria-activedescendant={selected >= 0 && selected < items.length ? `${baseId}-${selected}` : undefined}
+        aria-activedescendant={
+          selected >= 0 && selected < items.length ? `${baseId}-${selected}` : undefined
+        }
         style={{
           maxHeight: size(maxHeight),
           maskImage: showGradients ? FADE_MASK : undefined,
-          WebkitMaskImage: showGradients ? FADE_MASK : undefined
+          WebkitMaskImage: showGradients ? FADE_MASK : undefined,
         }}
       >
         <div ref={trackRef} className="animated-list__track">
@@ -507,7 +541,7 @@ const AnimatedList = ({
             return (
               <div
                 key={entry.id ?? index}
-                ref={element => {
+                ref={(element) => {
                   itemRefs.current[index] = element;
                 }}
                 id={`${baseId}-${index}`}
@@ -525,12 +559,18 @@ const AnimatedList = ({
                   <>
                     {(entry.image || entry.icon) && (
                       <span className="animated-list__lead">
-                        {entry.image ? <img src={entry.image} alt="" draggable={false} /> : entry.icon}
+                        {entry.image ? (
+                          <img src={entry.image} alt="" draggable={false} />
+                        ) : (
+                          entry.icon
+                        )}
                       </span>
                     )}
                     <span className="animated-list__text">
                       <span className="animated-list__title">{entry.title}</span>
-                      {entry.description && <span className="animated-list__description">{entry.description}</span>}
+                      {entry.description && (
+                        <span className="animated-list__description">{entry.description}</span>
+                      )}
                     </span>
                     {entry.meta && <span className="animated-list__meta">{entry.meta}</span>}
                   </>
