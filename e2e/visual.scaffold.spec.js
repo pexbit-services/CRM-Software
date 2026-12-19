@@ -8,7 +8,7 @@ import { test, expect } from '@playwright/test';
 test.describe('Visual baselines scaffold @visual', () => {
   test('login page screenshot', async ({ page }) => {
     await page.goto('/login', { waitUntil: 'networkidle' });
-    await expect(page.locator('#auth-email')).toBeVisible();
+    await expect(page.locator('#lq-e1')).toBeVisible();
     await expect(page).toHaveScreenshot('login.png', {
       maxDiffPixelRatio: 0.05,
       fullPage: true,

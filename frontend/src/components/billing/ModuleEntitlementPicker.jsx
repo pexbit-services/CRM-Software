@@ -24,7 +24,7 @@ const TIER_HINT = {
   ENTERPRISE: 'No team size cap · AI extras',
 };
 
-export default function ModuleEntitlementPicker({ value, onChange }) {
+export default function ModuleEntitlementPicker({ value, onChange, section = 'all' }) {
   const packageKey = value?.packageKey || 'COMBO';
   const tier = value?.tier || 'PROFESSIONAL';
   const cycle = value?.billingCycleMonths || 6;
@@ -68,14 +68,22 @@ export default function ModuleEntitlementPicker({ value, onChange }) {
 
   const peopleLabel = quote.seatCount === 1 ? 'person' : 'people';
   const popularCycle = packageKey === 'COMBO' && cycle === 6;
+  const showTeam = section === 'all' || section === 'team';
+  const showPlan = section === 'all' || section === 'plan';
 
   return (
-    <section className="plan-picker" aria-label="Choose your plan">
+    <section className="plan-picker" aria-label={showPlan && !showTeam ? 'Choose your plan' : 'Team and billing'}>
       <header className="plan-picker__head">
-        <h3>Choose your plan</h3>
-        <p>Start with a 10-day free trial. You only pay after the trial ends.</p>
+        <h3>{section === 'plan' ? 'Choose your plan' : section === 'team' ? 'Your team' : 'Choose your plan'}</h3>
+        <p>
+          {section === 'plan'
+            ? 'Select a plan. You can change this later from settings.'
+            : 'Start with a 10-day free trial. You only pay after the trial ends.'}
+        </p>
       </header>
 
+      {showTeam && (
+      <>
       <div className="plan-picker__block">
         <p className="plan-picker__label">What do you need?</p>
         <div className="plan-seg" role="tablist" aria-label="Product">
@@ -145,10 +153,13 @@ export default function ModuleEntitlementPicker({ value, onChange }) {
           })}
         </div>
       </div>
+      </>
+      )}
 
+      {showPlan && (
       <div className="plan-picker__block">
         <p className="plan-picker__label">Feature level</p>
-        <div className="plan-seg" role="tablist" aria-label="Feature tier">
+        <div className={`plan-seg ${section === 'plan' ? 'plan-seg--cards' : ''}`} role="tablist" aria-label="Feature tier">
           {TIERS.map((id) => (
             <button
               key={id}
@@ -157,6 +168,7 @@ export default function ModuleEntitlementPicker({ value, onChange }) {
               onClick={() => set({ tier: id })}
             >
               <span className="plan-seg-name">{TIER_LABELS[id]}</span>
+              {section === 'plan' && <span className="plan-seg-sub">{TIER_HINT[id]}</span>}
             </button>
           ))}
         </div>
@@ -167,9 +179,11 @@ export default function ModuleEntitlementPicker({ value, onChange }) {
           </Link>
         </p>
       </div>
+      )}
 
+      {section !== 'team' && (
       <aside className="plan-summary" aria-live="polite">
-        <p className="plan-summary__eyebrow">After your free trial</p>
+        <p className="plan-summary__eyebrow">{section === 'plan' ? 'Selected plan' : 'After your free trial'}</p>
         <p className="plan-summary__total">
           You pay once <strong>{formatInr(quote.total)}</strong>
         </p>
@@ -186,6 +200,7 @@ export default function ModuleEntitlementPicker({ value, onChange }) {
         </ul>
         <p className="plan-summary__note">No card needed to start the trial.</p>
       </aside>
+      )}
     </section>
   );
 }

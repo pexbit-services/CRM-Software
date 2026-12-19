@@ -1,0 +1,1083 @@
+{
+  "_id": "c468fd6c-29c5-4321-9531-f3b8f0d866aa",
+  "colName": "Pexbit API",
+  "created": "2026-12-19T06:37:15.357Z",
+  "sortNum": 10000,
+  "folders": [],
+  "requests": [
+    {
+      "_id": "ec7a4dc4-6d6c-4ff9-b644-1860551fc025",
+      "colId": "c468fd6c-29c5-4321-9531-f3b8f0d866aa",
+      "containerId": "",
+      "name": "Health",
+      "url": "{{baseUrl}}/api/health",
+      "method": "GET",
+      "sortNum": 10000,
+      "created": "2026-12-19T06:37:15.357Z",
+      "modified": "2026-12-19T06:37:15.357Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        },
+        {
+          "type": "json-query",
+          "custom": "json.ok",
+          "action": "equal",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "_id": "34b2fb0a-f60e-42bc-a40c-7026d2d5ca88",
+      "colId": "c468fd6c-29c5-4321-9531-f3b8f0d866aa",
+      "containerId": "",
+      "name": "Auth setup status",
+      "url": "{{baseUrl}}/api/auth/setup-status",
+      "method": "GET",
+      "sortNum": 20000,
+      "created": "2026-12-19T06:37:15.357Z",
+      "modified": "2026-12-19T06:37:15.357Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "92f2e6c9-ab0c-4ec9-8d81-59ea52ae0ac2",
+      "colId": "c468fd6c-29c5-4321-9531-f3b8f0d866aa",
+      "containerId": "",
+      "name": "OAuth providers",
+      "url": "{{baseUrl}}/api/auth/oauth/providers",
+      "method": "GET",
+      "sortNum": 30000,
+      "created": "2026-12-19T06:37:15.357Z",
+      "modified": "2026-12-19T06:37:15.357Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "36dc3df1-4959-4e46-be83-557cf3300d0b",
+      "colId": "c468fd6c-29c5-4321-9531-f3b8f0d866aa",
+      "containerId": "",
+      "name": "Billing plans",
+      "url": "{{baseUrl}}/api/billing/plans",
+      "method": "GET",
+      "sortNum": 40000,
+      "created": "2026-12-19T06:37:15.357Z",
+      "modified": "2026-12-19T06:37:15.357Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "4d9adc9d-f0c1-4268-893f-4b99c5e947aa",
+      "colId": "c468fd6c-29c5-4321-9531-f3b8f0d866aa",
+      "containerId": "",
+      "name": "Billing catalog",
+      "url": "{{baseUrl}}/api/billing/catalog",
+      "method": "GET",
+      "sortNum": 50000,
+      "created": "2026-12-19T06:37:15.357Z",
+      "modified": "2026-12-19T06:37:15.357Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "7c5afc46-b4b9-43df-a8c3-561de1edd928",
+      "colId": "c468fd6c-29c5-4321-9531-f3b8f0d866aa",
+      "containerId": "",
+      "name": "Billing quote",
+      "url": "{{baseUrl}}/api/billing/quote",
+      "method": "POST",
+      "sortNum": 60000,
+      "created": "2026-12-19T06:37:15.357Z",
+      "modified": "2026-12-19T06:37:15.357Z",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\"modules\":[\"LEADS\"],\"seatCount\":5,\"billingCycleMonths\":12,\"tier\":\"STARTER\"}",
+        "form": []
+      }
+    },
+    {
+      "_id": "65635044-3844-42e6-a7ec-53676242dd4c",
+      "colId": "c468fd6c-29c5-4321-9531-f3b8f0d866aa",
+      "containerId": "",
+      "name": "Marketing demo invalid",
+      "url": "{{baseUrl}}/api/marketing/demo-request",
+      "method": "POST",
+      "sortNum": 70000,
+      "created": "2026-12-19T06:37:15.357Z",
+      "modified": "2026-12-19T06:37:15.357Z",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "400"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{}",
+        "form": []
+      }
+    },
+    {
+      "_id": "f88a6846-ee36-4860-aa88-09c6766afe50",
+      "colId": "c468fd6c-29c5-4321-9531-f3b8f0d866aa",
+      "containerId": "",
+      "name": "Marketing demo request",
+      "url": "{{baseUrl}}/api/marketing/demo-request",
+      "method": "POST",
+      "sortNum": 80000,
+      "created": "2026-12-19T06:37:15.357Z",
+      "modified": "2026-12-19T06:37:15.357Z",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "201"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\"fullName\":\"Thunder Tester\",\"businessName\":\"Thunder Biz\",\"mobile\":\"9876501234\",\"industry\":\"Other\",\"salesTeamSize\":\"1-5\",\"monthlyLeads\":\"Under 100\",\"currentMethod\":\"Excel\"}",
+        "form": []
+      }
+    },
+    {
+      "_id": "13981b00-9830-44f4-8ff7-7ff2991061c6",
+      "colId": "c468fd6c-29c5-4321-9531-f3b8f0d866aa",
+      "containerId": "",
+      "name": "Login invalid",
+      "url": "{{baseUrl}}/api/auth/login",
+      "method": "POST",
+      "sortNum": 90000,
+      "created": "2026-12-19T06:37:15.357Z",
+      "modified": "2026-12-19T06:37:15.357Z",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "401"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\"email\":\"{{email}}\",\"password\":\"WrongPass1!\"}",
+        "form": []
+      }
+    },
+    {
+      "_id": "16b7b950-9176-4b6c-96de-ef43230dc651",
+      "colId": "c468fd6c-29c5-4321-9531-f3b8f0d866aa",
+      "containerId": "",
+      "name": "Login",
+      "url": "{{baseUrl}}/api/auth/login",
+      "method": "POST",
+      "sortNum": 100000,
+      "created": "2026-12-19T06:37:15.357Z",
+      "modified": "2026-12-19T06:37:15.357Z",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        },
+        {
+          "type": "json-query",
+          "custom": "json.success",
+          "action": "equal",
+          "value": "true"
+        },
+        {
+          "type": "set-env-var",
+          "custom": "json.data.token",
+          "action": "setto",
+          "value": "{{token}}"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\"email\":\"{{email}}\",\"password\":\"{{password}}\"}",
+        "form": []
+      }
+    },
+    {
+      "_id": "6d0db1e2-6421-4fb1-979c-34035a5d29f1",
+      "colId": "c468fd6c-29c5-4321-9531-f3b8f0d866aa",
+      "containerId": "",
+      "name": "Auth me",
+      "url": "{{baseUrl}}/api/auth/me",
+      "method": "GET",
+      "sortNum": 110000,
+      "created": "2026-12-19T06:37:15.357Z",
+      "modified": "2026-12-19T06:37:15.357Z",
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer {{token}}"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "83d02faf-13cc-4087-bb1c-0e851d9bd4f8",
+      "colId": "c468fd6c-29c5-4321-9531-f3b8f0d866aa",
+      "containerId": "",
+      "name": "Company me",
+      "url": "{{baseUrl}}/api/companies/me",
+      "method": "GET",
+      "sortNum": 120000,
+      "created": "2026-12-19T06:37:15.357Z",
+      "modified": "2026-12-19T06:37:15.357Z",
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer {{token}}"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "0d9653f1-1e8d-4a1b-9e1a-193348dedb78",
+      "colId": "c468fd6c-29c5-4321-9531-f3b8f0d866aa",
+      "containerId": "",
+      "name": "Dashboard report",
+      "url": "{{baseUrl}}/api/reports/dashboard",
+      "method": "GET",
+      "sortNum": 130000,
+      "created": "2026-12-19T06:37:15.357Z",
+      "modified": "2026-12-19T06:37:15.357Z",
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer {{token}}"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "14ab2c8d-86c2-4920-86b5-9a6cb8749303",
+      "colId": "c468fd6c-29c5-4321-9531-f3b8f0d866aa",
+      "containerId": "",
+      "name": "Employee report",
+      "url": "{{baseUrl}}/api/reports/employees",
+      "method": "GET",
+      "sortNum": 140000,
+      "created": "2026-12-19T06:37:15.357Z",
+      "modified": "2026-12-19T06:37:15.357Z",
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer {{token}}"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "bdc9655a-7575-4c6b-882c-8aa95c3d0f6e",
+      "colId": "c468fd6c-29c5-4321-9531-f3b8f0d866aa",
+      "containerId": "",
+      "name": "Call report",
+      "url": "{{baseUrl}}/api/reports/calls",
+      "method": "GET",
+      "sortNum": 150000,
+      "created": "2026-12-19T06:37:15.357Z",
+      "modified": "2026-12-19T06:37:15.357Z",
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer {{token}}"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "ffc9df1c-01f9-46db-8264-424967f81548",
+      "colId": "c468fd6c-29c5-4321-9531-f3b8f0d866aa",
+      "containerId": "",
+      "name": "Campaign report",
+      "url": "{{baseUrl}}/api/reports/campaigns",
+      "method": "GET",
+      "sortNum": 160000,
+      "created": "2026-12-19T06:37:15.357Z",
+      "modified": "2026-12-19T06:37:15.357Z",
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer {{token}}"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "161b917a-f805-4cad-82f4-8c442d69032e",
+      "colId": "c468fd6c-29c5-4321-9531-f3b8f0d866aa",
+      "containerId": "",
+      "name": "Conversion report",
+      "url": "{{baseUrl}}/api/reports/conversions",
+      "method": "GET",
+      "sortNum": 170000,
+      "created": "2026-12-19T06:37:15.357Z",
+      "modified": "2026-12-19T06:37:15.357Z",
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer {{token}}"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "2dcbe341-69d4-44c4-9d9c-de6587120562",
+      "colId": "c468fd6c-29c5-4321-9531-f3b8f0d866aa",
+      "containerId": "",
+      "name": "Leads list",
+      "url": "{{baseUrl}}/api/leads",
+      "method": "GET",
+      "sortNum": 180000,
+      "created": "2026-12-19T06:37:15.357Z",
+      "modified": "2026-12-19T06:37:15.357Z",
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer {{token}}"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "748b6f2d-94e9-4e38-a8e1-4294a5bdc226",
+      "colId": "c468fd6c-29c5-4321-9531-f3b8f0d866aa",
+      "containerId": "",
+      "name": "Lead detail",
+      "url": "{{baseUrl}}/api/leads/{{leadId}}",
+      "method": "GET",
+      "sortNum": 190000,
+      "created": "2026-12-19T06:37:15.357Z",
+      "modified": "2026-12-19T06:37:15.357Z",
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer {{token}}"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "ff8dd0a3-485a-4a80-9de9-c7a5e382dddb",
+      "colId": "c468fd6c-29c5-4321-9531-f3b8f0d866aa",
+      "containerId": "",
+      "name": "Employees",
+      "url": "{{baseUrl}}/api/employees",
+      "method": "GET",
+      "sortNum": 200000,
+      "created": "2026-12-19T06:37:15.357Z",
+      "modified": "2026-12-19T06:37:15.357Z",
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer {{token}}"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "3306debe-1702-4474-bb3b-0144fce12ea7",
+      "colId": "c468fd6c-29c5-4321-9531-f3b8f0d866aa",
+      "containerId": "",
+      "name": "Calls",
+      "url": "{{baseUrl}}/api/calls",
+      "method": "GET",
+      "sortNum": 210000,
+      "created": "2026-12-19T06:37:15.357Z",
+      "modified": "2026-12-19T06:37:15.357Z",
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer {{token}}"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "64e6185e-b3b8-423e-b554-1c282788585e",
+      "colId": "c468fd6c-29c5-4321-9531-f3b8f0d866aa",
+      "containerId": "",
+      "name": "Calls by lead",
+      "url": "{{baseUrl}}/api/calls/lead/{{leadId}}",
+      "method": "GET",
+      "sortNum": 220000,
+      "created": "2026-12-19T06:37:15.357Z",
+      "modified": "2026-12-19T06:37:15.357Z",
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer {{token}}"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "c7146d2d-e313-43b5-b081-a24c278616f7",
+      "colId": "c468fd6c-29c5-4321-9531-f3b8f0d866aa",
+      "containerId": "",
+      "name": "Follow ups",
+      "url": "{{baseUrl}}/api/follow-ups",
+      "method": "GET",
+      "sortNum": 230000,
+      "created": "2026-12-19T06:37:15.357Z",
+      "modified": "2026-12-19T06:37:15.357Z",
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer {{token}}"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "f44420ca-9661-40f6-86e0-f22e40fd5724",
+      "colId": "c468fd6c-29c5-4321-9531-f3b8f0d866aa",
+      "containerId": "",
+      "name": "Follow up dashboard",
+      "url": "{{baseUrl}}/api/follow-ups/dashboard",
+      "method": "GET",
+      "sortNum": 240000,
+      "created": "2026-12-19T06:37:15.357Z",
+      "modified": "2026-12-19T06:37:15.357Z",
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer {{token}}"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "7cb1cf6b-ebf6-49ed-ae81-32b54202a92b",
+      "colId": "c468fd6c-29c5-4321-9531-f3b8f0d866aa",
+      "containerId": "",
+      "name": "Bin",
+      "url": "{{baseUrl}}/api/bin",
+      "method": "GET",
+      "sortNum": 250000,
+      "created": "2026-12-19T06:37:15.357Z",
+      "modified": "2026-12-19T06:37:15.357Z",
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer {{token}}"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "5d79f65d-8078-4a33-b3bc-75b6f9ef398f",
+      "colId": "c468fd6c-29c5-4321-9531-f3b8f0d866aa",
+      "containerId": "",
+      "name": "Teams",
+      "url": "{{baseUrl}}/api/teams",
+      "method": "GET",
+      "sortNum": 260000,
+      "created": "2026-12-19T06:37:15.357Z",
+      "modified": "2026-12-19T06:37:15.357Z",
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer {{token}}"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "5129be35-bbc0-49cf-a26c-14aa5f544864",
+      "colId": "c468fd6c-29c5-4321-9531-f3b8f0d866aa",
+      "containerId": "",
+      "name": "Calendar",
+      "url": "{{baseUrl}}/api/calendar",
+      "method": "GET",
+      "sortNum": 270000,
+      "created": "2026-12-19T06:37:15.357Z",
+      "modified": "2026-12-19T06:37:15.357Z",
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer {{token}}"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "c53f2724-760b-4e50-90ee-29ba4fd36ba0",
+      "colId": "c468fd6c-29c5-4321-9531-f3b8f0d866aa",
+      "containerId": "",
+      "name": "Notifications",
+      "url": "{{baseUrl}}/api/notifications",
+      "method": "GET",
+      "sortNum": 280000,
+      "created": "2026-12-19T06:37:15.357Z",
+      "modified": "2026-12-19T06:37:15.357Z",
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer {{token}}"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "fa530b6e-9ce5-41d6-ad93-79529dd6528f",
+      "colId": "c468fd6c-29c5-4321-9531-f3b8f0d866aa",
+      "containerId": "",
+      "name": "Notification poll",
+      "url": "{{baseUrl}}/api/notifications/poll",
+      "method": "GET",
+      "sortNum": 290000,
+      "created": "2026-12-19T06:37:15.357Z",
+      "modified": "2026-12-19T06:37:15.357Z",
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer {{token}}"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "9df383c9-3470-4ade-bf39-cbfc8c83c22f",
+      "colId": "c468fd6c-29c5-4321-9531-f3b8f0d866aa",
+      "containerId": "",
+      "name": "Settings",
+      "url": "{{baseUrl}}/api/settings",
+      "method": "GET",
+      "sortNum": 300000,
+      "created": "2026-12-19T06:37:15.357Z",
+      "modified": "2026-12-19T06:37:15.357Z",
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer {{token}}"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "b2c97cfc-fae1-4a6a-9316-1cae706c0fe1",
+      "colId": "c468fd6c-29c5-4321-9531-f3b8f0d866aa",
+      "containerId": "",
+      "name": "Organization settings",
+      "url": "{{baseUrl}}/api/organization-settings",
+      "method": "GET",
+      "sortNum": 310000,
+      "created": "2026-12-19T06:37:15.357Z",
+      "modified": "2026-12-19T06:37:15.357Z",
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer {{token}}"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "310ed257-a6c1-4acc-9535-896430f4c37e",
+      "colId": "c468fd6c-29c5-4321-9531-f3b8f0d866aa",
+      "containerId": "",
+      "name": "Subscription",
+      "url": "{{baseUrl}}/api/billing/subscription",
+      "method": "GET",
+      "sortNum": 320000,
+      "created": "2026-12-19T06:37:15.357Z",
+      "modified": "2026-12-19T06:37:15.357Z",
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer {{token}}"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "17a984a4-83db-4f8e-b50a-755d236a1b2a",
+      "colId": "c468fd6c-29c5-4321-9531-f3b8f0d866aa",
+      "containerId": "",
+      "name": "AI status",
+      "url": "{{baseUrl}}/api/ai/status",
+      "method": "GET",
+      "sortNum": 330000,
+      "created": "2026-12-19T06:37:15.357Z",
+      "modified": "2026-12-19T06:37:15.357Z",
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer {{token}}"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "fe0b920f-a277-4aac-ab6c-8ef95fddf10d",
+      "colId": "c468fd6c-29c5-4321-9531-f3b8f0d866aa",
+      "containerId": "",
+      "name": "AI conversations",
+      "url": "{{baseUrl}}/api/ai/conversations",
+      "method": "GET",
+      "sortNum": 340000,
+      "created": "2026-12-19T06:37:15.357Z",
+      "modified": "2026-12-19T06:37:15.357Z",
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer {{token}}"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "d9851267-bbd8-47fc-a720-242d04ecbe90",
+      "colId": "c468fd6c-29c5-4321-9531-f3b8f0d866aa",
+      "containerId": "",
+      "name": "AI jobs",
+      "url": "{{baseUrl}}/api/ai/jobs",
+      "method": "GET",
+      "sortNum": 350000,
+      "created": "2026-12-19T06:37:15.357Z",
+      "modified": "2026-12-19T06:37:15.357Z",
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer {{token}}"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "06f6c70c-f0c4-4d82-bde6-525e066ee97f",
+      "colId": "c468fd6c-29c5-4321-9531-f3b8f0d866aa",
+      "containerId": "",
+      "name": "IVR providers",
+      "url": "{{baseUrl}}/api/ivr/providers",
+      "method": "GET",
+      "sortNum": 360000,
+      "created": "2026-12-19T06:37:15.357Z",
+      "modified": "2026-12-19T06:37:15.357Z",
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer {{token}}"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "6ffb53ce-a42b-4512-82ab-9f7d964a9cd4",
+      "colId": "c468fd6c-29c5-4321-9531-f3b8f0d866aa",
+      "containerId": "",
+      "name": "IVR integration",
+      "url": "{{baseUrl}}/api/ivr/integration",
+      "method": "GET",
+      "sortNum": 370000,
+      "created": "2026-12-19T06:37:15.357Z",
+      "modified": "2026-12-19T06:37:15.357Z",
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer {{token}}"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "29e7fd72-a727-42f6-9080-2e1228388135",
+      "colId": "c468fd6c-29c5-4321-9531-f3b8f0d866aa",
+      "containerId": "",
+      "name": "IVR webhook info",
+      "url": "{{baseUrl}}/api/ivr/webhook-info",
+      "method": "GET",
+      "sortNum": 380000,
+      "created": "2026-12-19T06:37:15.357Z",
+      "modified": "2026-12-19T06:37:15.357Z",
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer {{token}}"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "f78e559d-a428-4ed6-b823-0f8d92a18a39",
+      "colId": "c468fd6c-29c5-4321-9531-f3b8f0d866aa",
+      "containerId": "",
+      "name": "Users for promotion",
+      "url": "{{baseUrl}}/api/settings/users-for-promotion",
+      "method": "GET",
+      "sortNum": 390000,
+      "created": "2026-12-19T06:37:15.357Z",
+      "modified": "2026-12-19T06:37:15.357Z",
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer {{token}}"
+        }
+      ],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "a88984f5-a26f-4818-b8cb-e9e88cce6936",
+      "colId": "c468fd6c-29c5-4321-9531-f3b8f0d866aa",
+      "containerId": "",
+      "name": "Dashboard without auth",
+      "url": "{{baseUrl}}/api/reports/dashboard",
+      "method": "GET",
+      "sortNum": 400000,
+      "created": "2026-12-19T06:37:15.357Z",
+      "modified": "2026-12-19T06:37:15.357Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "401"
+        }
+      ]
+    },
+    {
+      "_id": "8491d6c2-0422-4511-b215-3b7949a3028a",
+      "colId": "c468fd6c-29c5-4321-9531-f3b8f0d866aa",
+      "containerId": "",
+      "name": "Leads without auth",
+      "url": "{{baseUrl}}/api/leads",
+      "method": "GET",
+      "sortNum": 410000,
+      "created": "2026-12-19T06:37:15.357Z",
+      "modified": "2026-12-19T06:37:15.357Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "401"
+        }
+      ]
+    }
+  ]
+}

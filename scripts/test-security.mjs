@@ -14,9 +14,19 @@ import fs from 'fs';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 fs.mkdirSync(path.join(root, 'reports', 'security'), { recursive: true });
 
+function quoteWinArg(arg) {
+  if (process.platform !== 'win32' || !/[\s"]/.test(arg)) return arg;
+  return `"${String(arg).replace(/"/g, '\\"')}"`;
+}
+
 function run(cmd, args, cwd = root) {
   console.log(`\n$ ${cmd} ${args.join(' ')}`);
-  const r = spawnSync(cmd, args, { cwd, env: process.env, stdio: 'inherit', shell: true });
+  const r = spawnSync(cmd, args.map(quoteWinArg), {
+    cwd,
+    env: process.env,
+    stdio: 'inherit',
+    shell: true,
+  });
   return r.status ?? 1;
 }
 

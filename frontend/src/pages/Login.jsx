@@ -1,22 +1,22 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { authApi } from '../api';
 import AuthMarketingPanel from '../components/auth/AuthMarketingPanel';
 import AuthFormPanel from '../components/auth/AuthFormPanel';
-import AuthFlowTabs from '../components/auth/AuthFlowTabs';
 import OAuthButtons from '../components/auth/OAuthButtons';
 import InlineEmailOtp from '../components/auth/InlineEmailOtp';
 import PasswordStrengthMeter from '../components/auth/PasswordStrengthMeter';
 import { normalizePhoneInput } from '../utils/phoneVerifySession';
 import ModuleEntitlementPicker from '../components/billing/ModuleEntitlementPicker';
 import PaymentStep from '../components/billing/PaymentStep';
-import { IconEye, IconEyeOff } from '../components/auth/AuthIcons';
 import { PAGE_SEO } from '../constants/marketingSeo';
 import MarketingSEO from '../components/marketing/MarketingSEO';
 import { checkPassword } from '../utils/passwordPolicy';
 import { PACKAGE_META, computePrepaidTotal } from '../constants/modularPricing';
 import { markBrandLogoSetupPending } from '../utils/brandLogoSetup';
+import LiquidAuth from '../components/auth/LiquidAuth';
+import ThemeToggle from '../components/ThemeToggle';
 
 const REMEMBER_KEY = 'crm-remember-email';
 
@@ -24,57 +24,16 @@ function isTier(t) {
   return ['STARTER', 'PROFESSIONAL', 'ENTERPRISE'].includes(t);
 }
 
-function EmailFieldWithOtp({
-  email,
-  onEmailChange,
-  emailVerifyToken,
-  onClearVerification,
-  emailOtpSent,
-  maskedEmail,
-  loading,
-  onRequestOtp,
-  onVerifyOtp,
-  onResendOtp,
-  otpRequired,
-}) {
-  return (
-    <div className="auth-field">
-      <label className="auth-label" htmlFor="auth-email">
-        Email
-      </label>
-      <input
-        id="auth-email"
-        type="email"
-        className="auth-input"
-        value={email}
-        onChange={(e) => onEmailChange(e.target.value)}
-        required
-        autoComplete="email"
-      />
-      {otpRequired !== false && (
-        <InlineEmailOtp
-          email={email}
-          verified={Boolean(emailVerifyToken)}
-          maskedEmail={maskedEmail}
-          loading={loading}
-          otpSent={emailOtpSent}
-          onRequestOtp={onRequestOtp}
-          onVerify={onVerifyOtp}
-          onResend={onResendOtp}
-        />
-      )}
-      {emailVerifyToken && (
-        <button type="button" className="auth-text-link text-xs mt-1" onClick={onClearVerification}>
-          Change email
-        </button>
-      )}
-    </div>
-  );
+function kitEmailValue(kitMode) {
+  const id = kitMode === 'up' ? 'lq-e2' : 'lq-e1';
+  return document.getElementById(id)?.value || '';
 }
 
 export default function Login() {
   const [searchParams] = useSearchParams();
-  const [mode, setMode] = useState('signin');
+  const [mode, setMode] = useState(() =>
+    searchParams.get('mode') === 'register' ? 'register' : 'signin'
+  );
   const [email, setEmail] = useState(() => localStorage.getItem(REMEMBER_KEY) || '');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
@@ -104,7 +63,6 @@ export default function Login() {
   const [workspaceMode, setWorkspaceMode] = useState('create');
   const [paymentSession, setPaymentSession] = useState(null);
   const [remember, setRemember] = useState(!!localStorage.getItem(REMEMBER_KEY));
-  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [oauthProviders, setOauthProviders] = useState([]);
@@ -112,10 +70,13 @@ export default function Login() {
   const [maskedEmail, setMaskedEmail] = useState('');
   const [emailVerifyToken, setEmailVerifyToken] = useState(null);
   const [emailOtpSent, setEmailOtpSent] = useState(false);
+  const [signupStep, setSignupStep] = useState(1);
   const { login, setSessionFromToken } = useAuth();
   const navigate = useNavigate();
-  const passwordOk = checkPassword(password).valid;
   const emailOtpRequired = setup.emailOtpRequired !== false;
+  const kitMode = mode === 'register' ? 'up' : 'in';
+  const initialKitMode = useRef(kitMode).current;
+  const onEmailChangeRef = useRef(null);
 
   const resetEmailVerification = () => {
     setChallengeId(null);
@@ -132,6 +93,7 @@ export default function Login() {
     setEmail(value);
     resetEmailVerification();
   };
+  onEmailChangeRef.current = onEmailChange;
 
   useEffect(() => {
     const oauthErr = searchParams.get('oauth_error');
@@ -179,6 +141,18 @@ export default function Login() {
   }, [searchParams]);
 
   useEffect(() => {
+    const id = 'lq-poppins-font';
+    if (document.getElementById(id)) return undefined;
+    const link = document.createElement('link');
+    link.id = id;
+    link.rel = 'stylesheet';
+    link.href =
+      'https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap';
+    document.head.appendChild(link);
+    return undefined;
+  }, []);
+
+  useEffect(() => {
     authApi
       .setupStatus()
       .then((res) => setSetup(res.data.data))
@@ -189,15 +163,58 @@ export default function Login() {
       .catch(() => {});
   }, []);
 
+  useEffect(() => {
+    const saved = localStorage.getItem(REMEMBER_KEY) || '';
+    const emailEl = document.getElementById('lq-e1');
+    if (saved && emailEl && !emailEl.value) emailEl.value = saved;
+    const rememberEl = document.querySelector('.lq-in input[name="remember"]');
+    if (saved && rememberEl) rememberEl.checked = true;
+  }, []);
+
+  useEffect(() => {
+    const card = document.querySelector('.lq-card');
+    if (!card) return undefined;
+    const syncMode = () => {
+      const next = card.getAttribute('data-mode') === 'up' ? 'register' : 'signin';
+      setMode((prev) => {
+        if (prev === next) return prev;
+        setError('');
+        setChallengeId(null);
+        setMaskedEmail('');
+        setEmailVerifyToken(null);
+        setEmailOtpSent(false);
+        setSignupStep(1);
+        return next;
+      });
+    };
+    const obs = new MutationObserver(syncMode);
+    obs.observe(card, { attributes: true, attributeFilter: ['data-mode'] });
+    return () => obs.disconnect();
+  }, [paymentSession]);
+
+  useEffect(() => {
+    const onInput = (e) => {
+      const t = e.target;
+      if (!(t instanceof HTMLInputElement)) return;
+      if (t.id === 'lq-e1' || t.id === 'lq-e2') onEmailChangeRef.current?.(t.value);
+      if (t.id === 'lq-p1' || t.id === 'lq-p2') setPassword(t.value);
+      if (t.id === 'lq-n2') setName(t.value);
+    };
+    document.addEventListener('input', onInput);
+    return () => document.removeEventListener('input', onInput);
+  }, []);
+
   const sendEmailOtp = async () => {
-    if (!email.trim()) {
+    const currentEmail = (email || kitEmailValue(kitMode)).trim();
+    if (!currentEmail) {
       setError('Enter your email first');
       return false;
     }
+    if (currentEmail !== email) setEmail(currentEmail);
     setError('');
     setLoading(true);
     try {
-      const res = await authApi.sendEmailOtp({ email });
+      const res = await authApi.sendEmailOtp({ email: currentEmail });
       const data = res.data.data;
       setChallengeId(data.challengeId);
       setMaskedEmail(data.maskedEmail);
@@ -229,10 +246,11 @@ export default function Login() {
   };
 
   const verifyEmailOtp = async (otp) => {
+    const currentEmail = (email || kitEmailValue(kitMode)).trim();
     setError('');
     setLoading(true);
     try {
-      const res = await authApi.verifyEmailOtp({ email, otp, challengeId });
+      const res = await authApi.verifyEmailOtp({ email: currentEmail, otp, challengeId });
       setEmailVerifyToken(res.data.data.emailVerifyToken);
       setEmailOtpSent(false);
       return true;
@@ -244,14 +262,18 @@ export default function Login() {
     }
   };
 
-  const completeRegister = async () => {
-    const phoneNorm = normalizePhoneInput(phone);
+  const completeRegister = async (overrides = {}) => {
+    const nextName = overrides.name ?? name;
+    const nextEmail = overrides.email ?? email;
+    const nextPassword = overrides.password ?? password;
+    const nextPhone = overrides.phone ?? phone;
+    const phoneNorm = normalizePhoneInput(nextPhone);
     const isCreatingWorkspace = workspaceMode === 'create';
     const payload = {
-      name,
-      email,
+      name: nextName,
+      email: nextEmail,
       phone: phoneNorm,
-      password,
+      password: nextPassword,
       role: isCreatingWorkspace ? undefined : role,
       companyName: companyName || undefined,
       plan: isCreatingWorkspace ? entitlement.tier || selectedPlan : undefined,
@@ -289,8 +311,13 @@ export default function Login() {
     navigate('/dashboard');
   };
 
-  const handleSignIn = async (e) => {
-    e.preventDefault();
+  const handleSignIn = async (kit) => {
+    const nextEmail = String(kit?.email ?? email).trim();
+    const nextPassword = String(kit?.password ?? password);
+    const nextRemember = kit ? Boolean(kit.remember) : remember;
+    setEmail(nextEmail);
+    setPassword(nextPassword);
+    setRemember(nextRemember);
     if (emailOtpRequired && !emailVerifyToken) {
       setError('Verify your email with OTP first');
       return;
@@ -298,9 +325,9 @@ export default function Login() {
     setError('');
     setLoading(true);
     try {
-      if (remember) localStorage.setItem(REMEMBER_KEY, email);
+      if (nextRemember) localStorage.setItem(REMEMBER_KEY, nextEmail);
       else localStorage.removeItem(REMEMBER_KEY);
-      await login({ email, password, companyName, emailVerifyToken });
+      await login({ email: nextEmail, password: nextPassword, companyName, emailVerifyToken });
       navigate('/dashboard');
     } catch (err) {
       const data = err.response?.data;
@@ -318,10 +345,69 @@ export default function Login() {
     }
   };
 
-  const handleRegister = async (e) => {
-    e.preventDefault();
+  const syncSignUpFields = (kit) => {
+    const nextName = String(kit?.name || name).trim();
+    const nextEmail = String(kit?.email || email).trim();
+    const nextPassword = String(kit?.password || password);
+    setName(nextName);
+    setEmail(nextEmail);
+    setPassword(nextPassword);
+    return { nextName, nextEmail, nextPassword };
+  };
+
+  const continueSignUp = (kit) => {
+    const { nextName, nextEmail, nextPassword } = syncSignUpFields(kit);
+    setError('');
+    if (signupStep === 1) {
+      if (!nextName) {
+        setError('Enter your full name');
+        return;
+      }
+      if (!nextEmail) {
+        setError('Enter your work email');
+        return;
+      }
+      if (emailOtpRequired && !emailVerifyToken) {
+        setError('Verify your email with OTP first');
+        return;
+      }
+      if (!checkPassword(nextPassword).valid) {
+        setError('Password must meet all requirements below');
+        return;
+      }
+      setSignupStep(2);
+      return;
+    }
+    if (signupStep === 2) {
+      if (!companyName.trim()) {
+        setError(
+          workspaceMode === 'join'
+            ? 'Enter the existing workspace name'
+            : 'Enter your company / workspace name'
+        );
+        return;
+      }
+      const phoneNorm = normalizePhoneInput(phone);
+      if (!phoneNorm || phoneNorm.length !== 10) {
+        setError('Enter a valid 10-digit mobile number');
+        return;
+      }
+      setSignupStep(3);
+    }
+  };
+
+  const handleRegister = async (kit) => {
+    const { nextName, nextEmail, nextPassword } = syncSignUpFields(kit);
     if (emailOtpRequired && !emailVerifyToken) {
       setError('Verify your email with OTP first');
+      return;
+    }
+    if (!companyName.trim()) {
+      setError(
+        workspaceMode === 'join'
+          ? 'Enter the existing workspace name'
+          : 'Enter your company / workspace name'
+      );
       return;
     }
     const phoneNorm = normalizePhoneInput(phone);
@@ -329,14 +415,14 @@ export default function Login() {
       setError('Enter a valid 10-digit mobile number');
       return;
     }
-    if (!passwordOk) {
+    if (!checkPassword(nextPassword).valid) {
       setError('Password must meet all requirements below');
       return;
     }
     setError('');
     setLoading(true);
     try {
-      await completeRegister();
+      await completeRegister({ name: nextName, email: nextEmail, password: nextPassword });
     } catch (err) {
       const data = err.response?.data;
       if (data?.code === 'PAYMENT_REQUIRED' && data?.data?.paymentToken) {
@@ -354,6 +440,10 @@ export default function Login() {
     }
   };
 
+  const handleForgotPassword = () => {
+    setError('Password reset is not available yet. Ask your workspace admin to reset it.');
+  };
+
   const onPaymentSuccess = async (token) => {
     if (token) {
       if (paymentSession?.setupBrandLogo) markBrandLogoSetupPending();
@@ -366,15 +456,6 @@ export default function Login() {
       resetAllVerification();
     }
   };
-
-  const switchMode = (m) => {
-    setMode(m);
-    setError('');
-    resetAllVerification();
-  };
-
-  const canSubmitSignIn = !emailOtpRequired || emailVerifyToken;
-  const canSubmitRegister = (!emailOtpRequired || emailVerifyToken) && passwordOk;
 
   if (paymentSession) {
     return (
@@ -403,268 +484,196 @@ export default function Login() {
     );
   }
 
+  const renderOtp = () =>
+    emailOtpRequired ? (
+      <div className="lq-extra">
+        <label className="auth-label">Email verification</label>
+        <InlineEmailOtp
+          email={email}
+          verified={Boolean(emailVerifyToken)}
+          maskedEmail={maskedEmail}
+          loading={loading}
+          otpSent={emailOtpSent}
+          onRequestOtp={sendEmailOtp}
+          onVerify={verifyEmailOtp}
+          onResend={sendEmailOtp}
+        />
+        {emailVerifyToken && (
+          <button type="button" className="lq-link" onClick={resetEmailVerification}>
+            Change email
+          </button>
+        )}
+      </div>
+    ) : null;
+
   return (
-    <div className="auth-page min-h-screen min-h-[100dvh] flex flex-col lg:flex-row">
+    <div style={{ fontFamily: 'Poppins, sans-serif' }}>
       <MarketingSEO {...PAGE_SEO.login} />
-      <AuthFormPanel>
-        <div className="auth-form-card">
-          <AuthFlowTabs mode={mode} onChange={switchMode} />
-
-          <p className="auth-form-kicker mt-6">
-            {mode === 'signin'
-              ? 'Workspace access'
-              : workspaceMode === 'join'
-                ? 'Join team'
-                : 'New workspace'}
-          </p>
-          <h1 className="auth-form-title">
-            {mode === 'signin'
-              ? 'Welcome back'
-              : workspaceMode === 'join'
-                ? 'Join existing workspace'
-                : 'Create your account'}
-          </h1>
-          <p className="auth-form-subtitle">
-            {mode === 'signin'
-              ? 'Sign in with your email and password.'
-              : workspaceMode === 'join'
-                ? 'Enter the exact workspace name and your details to join your team.'
-                : `${setup.trialDays || 10}-day free trial. Tell us your team size. Pay only when the trial ends.`}
-          </p>
-
-          {error && (
-            <div className="auth-form-error mt-5" role="alert">
-              {error}
-            </div>
-          )}
-
-          {mode === 'signin' && (
-            <form onSubmit={handleSignIn} className="auth-form-fields mt-6">
-              <EmailFieldWithOtp
-                email={email}
-                onEmailChange={onEmailChange}
-                emailVerifyToken={emailVerifyToken}
-                onClearVerification={resetEmailVerification}
-                emailOtpSent={emailOtpSent}
-                maskedEmail={maskedEmail}
-                loading={loading}
-                onRequestOtp={sendEmailOtp}
-                onVerifyOtp={verifyEmailOtp}
-                onResendOtp={sendEmailOtp}
-                otpRequired={emailOtpRequired}
-              />
-
-              <div className="auth-field">
-                <label className="auth-label" htmlFor="companyName">
-                  Workspace name
-                </label>
-                <input
-                  id="companyName"
-                  className="auth-input"
-                  value={companyName}
-                  onChange={(e) => setCompanyName(e.target.value)}
-                  placeholder="Optional if you have one workspace"
-                  autoComplete="organization"
-                />
-              </div>
-
-              <div className="auth-field">
-                <label className="auth-label" htmlFor="password">
-                  Password
-                </label>
-                <div className="auth-input-wrap">
-                  <input
-                    id="password"
-                    type={showPassword ? 'text' : 'password'}
-                    className="auth-input auth-input-padded"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    required
-                    autoComplete="current-password"
-                  />
-                  <button
-                    type="button"
-                    className="auth-input-action"
-                    onClick={() => setShowPassword((v) => !v)}
-                    aria-label={showPassword ? 'Hide' : 'Show'}
-                  >
-                    {showPassword ? <IconEyeOff /> : <IconEye />}
-                  </button>
-                </div>
-              </div>
-
-              <label className="auth-remember">
-                <input
-                  type="checkbox"
-                  className="auth-checkbox"
-                  checked={remember}
-                  onChange={(e) => setRemember(e.target.checked)}
-                />
-                <span>Remember email</span>
+      <div style={{ position: 'fixed', top: 16, right: 16, zIndex: 40 }}>
+        <ThemeToggle />
+      </div>
+      <LiquidAuth
+        initialMode={initialKitMode}
+        onSignIn={handleSignIn}
+        onSignUp={handleRegister}
+        onForgotPassword={handleForgotPassword}
+        error={error || null}
+        loading={loading}
+        signInExtra={
+          <div className="lq-extra">
+            {renderOtp()}
+            <div className="auth-field">
+              <label className="auth-label" htmlFor="companyName">
+                Workspace name
               </label>
-
-              <button type="submit" className="auth-submit" disabled={loading || !canSubmitSignIn}>
-                {loading ? 'Signing in…' : 'Sign in'}
-              </button>
-
-              <OAuthButtons providers={oauthProviders} disabled={loading} />
-            </form>
-          )}
-
-          {mode === 'register' && (
-            <form
-              onSubmit={handleRegister}
-              className="auth-form-fields auth-form-fields-tight mt-6"
-            >
-              <div className="auth-workspace-tabs" role="tablist" aria-label="Workspace option">
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={workspaceMode === 'create'}
-                  className={`auth-workspace-tab ${workspaceMode === 'create' ? 'auth-workspace-tab--active' : ''}`}
-                  onClick={() => {
-                    setWorkspaceMode('create');
-                    setError('');
-                  }}
-                >
-                  Create new workspace
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={workspaceMode === 'join'}
-                  className={`auth-workspace-tab ${workspaceMode === 'join' ? 'auth-workspace-tab--active' : ''}`}
-                  onClick={() => {
-                    setWorkspaceMode('join');
-                    setError('');
-                  }}
-                >
-                  Join existing workspace
-                </button>
-              </div>
-
-              <div className="auth-field">
-                <label className="auth-label">
-                  {workspaceMode === 'join'
-                    ? 'Existing workspace name'
-                    : 'Company / workspace name'}
-                </label>
-                <input
-                  className="auth-input"
-                  value={companyName}
-                  onChange={(e) => setCompanyName(e.target.value)}
-                  required
-                  placeholder={
-                    workspaceMode === 'join'
-                      ? 'Exact name given by your admin'
-                      : 'Your business / workspace name'
-                  }
-                />
-                {workspaceMode === 'join' && (
-                  <p className="auth-hint">
-                    Must match the workspace name exactly. You also pick a role below. Seats must be
-                    available.
-                  </p>
-                )}
-              </div>
-
-              <div className="auth-field">
-                <label className="auth-label">Full name</label>
-                <input
-                  className="auth-input"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  required
-                />
-              </div>
-
-              <EmailFieldWithOtp
-                email={email}
-                onEmailChange={onEmailChange}
-                emailVerifyToken={emailVerifyToken}
-                onClearVerification={resetEmailVerification}
-                emailOtpSent={emailOtpSent}
-                maskedEmail={maskedEmail}
-                loading={loading}
-                onRequestOtp={sendEmailOtp}
-                onVerifyOtp={verifyEmailOtp}
-                onResendOtp={sendEmailOtp}
-                otpRequired={emailOtpRequired}
+              <input
+                id="companyName"
+                className="auth-input"
+                value={companyName}
+                onChange={(e) => setCompanyName(e.target.value)}
+                placeholder="Optional if you have one workspace"
+                autoComplete="organization"
               />
-
-              <div className="auth-field">
-                <label className="auth-label">Mobile number</label>
-                <input
-                  className="auth-input"
-                  type="tel"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  placeholder="10-digit mobile (contact only)"
-                  required
-                />
-              </div>
-
-              <div className="auth-field">
-                <label className="auth-label">Password</label>
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  className="auth-input"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  minLength={6}
-                  maxLength={12}
-                  required
-                  autoComplete="new-password"
-                />
-                <PasswordStrengthMeter password={password} />
-              </div>
-
-              {workspaceMode === 'create' && (
-                <ModuleEntitlementPicker
-                  value={entitlement}
-                  onChange={(next) => {
-                    setEntitlement(next);
-                    setSelectedPlan(next.tier);
-                  }}
-                />
-              )}
-
-              {workspaceMode === 'join' && (
-                <div className="auth-field">
-                  <label className="auth-label">Your role on this workspace</label>
-                  <select
-                    className="auth-input auth-select"
-                    value={role}
-                    onChange={(e) => setRole(e.target.value)}
-                    required
-                  >
-                    <option value="SALES_EMPLOYEE">Sales Employee</option>
-                    <option value="MANAGER">Manager</option>
-                  </select>
-                  <p className="auth-hint">
-                    Join uses workspace name + role (no plan payment). Create-new flow asks for
-                    plan/seats instead.
-                  </p>
-                </div>
-              )}
-
+            </div>
+          </div>
+        }
+        signInFooter={<OAuthButtons providers={oauthProviders} disabled={loading} />}
+        signUpExtra={renderOtp()}
+        signUpAfterPassword={password ? <PasswordStrengthMeter password={password} /> : null}
+        signUpStep={signupStep}
+        signUpHeading={
+          workspaceMode === 'join' && signupStep === 2
+            ? 'Join workspace'
+            : workspaceMode === 'join' && signupStep === 3
+              ? 'Review workspace'
+              : undefined
+        }
+        signUpSubheading={
+          workspaceMode === 'join' && signupStep === 2
+            ? 'Enter the workspace name, mobile number, and your role.'
+            : workspaceMode === 'join' && signupStep === 3
+              ? 'Confirm the workspace, then continue to onboarding.'
+              : undefined
+        }
+        signUpMobileText={
+          workspaceMode === 'join' && signupStep >= 2
+            ? 'Confirm the workspace, then continue to onboarding.'
+            : undefined
+        }
+        onSignUpContinue={continueSignUp}
+        onSignUpBack={() => {
+          setError('');
+          setSignupStep((step) => Math.max(1, step - 1));
+        }}
+        signUpMiddle={
+          <div className="lq-extra">
+            <div className="auth-workspace-tabs" role="tablist" aria-label="Workspace option">
               <button
-                type="submit"
-                className="auth-submit"
-                disabled={loading || !canSubmitRegister}
+                type="button"
+                role="tab"
+                aria-selected={workspaceMode === 'create'}
+                className={`auth-workspace-tab ${workspaceMode === 'create' ? 'auth-workspace-tab--active' : ''}`}
+                onClick={() => {
+                  setWorkspaceMode('create');
+                  setError('');
+                }}
               >
-                {loading
-                  ? 'Please wait…'
-                  : workspaceMode === 'create'
-                    ? 'Start free trial'
-                    : 'Join workspace'}
+                Create new workspace
               </button>
-            </form>
-          )}
-        </div>
-      </AuthFormPanel>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={workspaceMode === 'join'}
+                className={`auth-workspace-tab ${workspaceMode === 'join' ? 'auth-workspace-tab--active' : ''}`}
+                onClick={() => {
+                  setWorkspaceMode('join');
+                  setError('');
+                }}
+              >
+                Join existing workspace
+              </button>
+            </div>
 
-      <AuthMarketingPanel onGetStarted={() => switchMode('register')} />
+            <div className="auth-field">
+              <label className="auth-label">
+                {workspaceMode === 'join' ? 'Existing workspace name' : 'Company / workspace name'}
+              </label>
+              <input
+                className="auth-input"
+                value={companyName}
+                onChange={(e) => setCompanyName(e.target.value)}
+                required
+                placeholder={
+                  workspaceMode === 'join'
+                    ? 'Exact name given by your admin'
+                    : 'Your business / workspace name'
+                }
+              />
+            </div>
+
+            <div className="auth-field">
+              <label className="auth-label">Mobile number</label>
+              <input
+                className="auth-input"
+                type="tel"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                placeholder="10-digit mobile (contact only)"
+                required
+              />
+            </div>
+
+            {workspaceMode === 'create' && (
+              <ModuleEntitlementPicker
+                section="team"
+                value={entitlement}
+                onChange={(next) => {
+                  setEntitlement(next);
+                  setSelectedPlan(next.tier);
+                }}
+              />
+            )}
+
+            {workspaceMode === 'join' && (
+              <div className="auth-field">
+                <label className="auth-label">Your role on this workspace</label>
+                <select
+                  className="auth-input auth-select"
+                  value={role}
+                  onChange={(e) => setRole(e.target.value)}
+                  required
+                >
+                  <option value="SALES_EMPLOYEE">Sales Employee</option>
+                  <option value="MANAGER">Manager</option>
+                </select>
+              </div>
+            )}
+          </div>
+        }
+        signUpFinal={
+          workspaceMode === 'create' ? (
+            <div className="lq-extra">
+              <ModuleEntitlementPicker
+                section="plan"
+                value={entitlement}
+                onChange={(next) => {
+                  setEntitlement(next);
+                  setSelectedPlan(next.tier);
+                }}
+              />
+            </div>
+          ) : (
+            <div className="lq-extra lq-join-review">
+              <p className="plan-summary__eyebrow">Selected workspace</p>
+              <h3>{companyName || 'Existing workspace'}</h3>
+              <p>
+                {role === 'MANAGER' ? 'Manager' : 'Sales Employee'} · {phone || 'Mobile pending'}
+              </p>
+              <p>No new plan to buy. You will join the workspace your admin already set up.</p>
+            </div>
+          )
+        }
+      />
     </div>
   );
 }

@@ -22,7 +22,7 @@ export default async function globalSetup() {
     cwd: root,
     env: process.env,
     stdio: 'inherit',
-    shell: true,
+    shell: false,
   });
   if (reset.status !== 0) {
     throw new Error('E2E global setup: test DB reset failed');

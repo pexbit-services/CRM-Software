@@ -25,12 +25,12 @@ export async function loginAs(page, { email, password, companyName } = {}) {
     timeout: 20000,
   });
 
-  await page.locator('#auth-email').fill(userEmail);
+  await page.locator('#lq-e1').fill(userEmail);
   if (companyName) {
     await page.locator('#companyName').fill(companyName);
   }
-  await page.locator('#password').fill(userPassword);
-  await page.getByRole('button', { name: /^Sign in$/i }).click();
+  await page.locator('#lq-p1').fill(userPassword);
+  await page.locator('.lq-in button.lq-btn[type="submit"]').click();
   await expect(page).toHaveURL(/\/dashboard/, { timeout: 30000 });
   await expect
     .poll(async () => page.evaluate(() => Boolean(localStorage.getItem('token'))))

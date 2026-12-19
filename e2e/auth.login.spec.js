@@ -15,11 +15,11 @@ test.describe('Auth — sign in', () => {
   test('wrong password stays on login with an error', async ({ page }) => {
     const creds = loadE2eCredentials();
     await clearSession(page);
-    await page.locator('#auth-email').fill(creds.companyA.adminEmail);
-    await page.locator('#password').fill('WrongPass999!');
-    await page.getByRole('button', { name: /^Sign in$/i }).click();
+    await page.locator('#lq-e1').fill(creds.companyA.adminEmail);
+    await page.locator('#lq-p1').fill('WrongPass999!');
+    await page.locator('.lq-in button.lq-btn[type="submit"]').click();
     await expect(page).toHaveURL(/\/login/);
-    await expect(page.locator('.auth-form-error[role="alert"]')).toBeVisible({
+    await expect(page.locator('.lq-err[role="alert"]')).toBeVisible({
       timeout: 10000,
     });
   });

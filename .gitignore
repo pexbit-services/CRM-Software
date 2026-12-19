@@ -42,4 +42,6 @@ blob-report/
 backend/coverage/
 frontend/coverage/
 e2e/.auth/
+thunder-reports/
+thunder-tests/environments/
 e2e/**/*-snapshots/

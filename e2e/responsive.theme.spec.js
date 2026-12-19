@@ -4,7 +4,7 @@ test.describe('Responsive + theme', () => {
   test('login page fits mobile viewport', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/login');
-    await expect(page.locator('#auth-email')).toBeVisible();
+    await expect(page.locator('#lq-e1')).toBeVisible();
     const box = await page.locator('body').boundingBox();
     expect(box?.width).toBeLessThanOrEqual(390);
   });
