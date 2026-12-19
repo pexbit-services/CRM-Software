@@ -16,7 +16,6 @@ import { checkPassword } from '../utils/passwordPolicy';
 import { PACKAGE_META, computePrepaidTotal } from '../constants/modularPricing';
 import { markBrandLogoSetupPending } from '../utils/brandLogoSetup';
 import LiquidAuth from '../components/auth/LiquidAuth';
-import ThemeToggle from '../components/ThemeToggle';
 
 const REMEMBER_KEY = 'crm-remember-email';
 
@@ -509,9 +508,6 @@ export default function Login() {
   return (
     <div style={{ fontFamily: 'Poppins, sans-serif' }}>
       <MarketingSEO {...PAGE_SEO.login} />
-      <div style={{ position: 'fixed', top: 16, right: 16, zIndex: 40 }}>
-        <ThemeToggle />
-      </div>
       <LiquidAuth
         initialMode={initialKitMode}
         onSignIn={handleSignIn}

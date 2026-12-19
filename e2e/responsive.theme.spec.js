@@ -9,14 +9,9 @@ test.describe('Responsive + theme', () => {
     expect(box?.width).toBeLessThanOrEqual(390);
   });
 
-  test('theme toggle on login flips root class', async ({ page }) => {
+  test('sign in does not show the theme toggle', async ({ page }) => {
     await page.goto('/login');
-    const toggle = page.getByRole('button', { name: /Toggle theme/i });
-    await expect(toggle).toBeVisible();
-    const before = await page.locator('html').getAttribute('class');
-    await toggle.click();
-    const after = await page.locator('html').getAttribute('class');
-    expect(after).not.toEqual(before);
-    expect(after || '').toMatch(/light|dark/);
+    await expect(page.locator('#lq-e1')).toBeVisible();
+    await expect(page.getByRole('button', { name: /Toggle theme/i })).toHaveCount(0);
   });
 });

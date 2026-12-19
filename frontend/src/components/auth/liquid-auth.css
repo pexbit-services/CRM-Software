@@ -707,3 +707,19 @@
     transition-duration: 0.01s !important;
   }
 }
+
+/* Keep sign-in scroll, hide the edge scrollbar on mobile and desktop. */
+.lq-page,
+.lq-page * {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.lq-page::-webkit-scrollbar,
+.lq-page *::-webkit-scrollbar,
+.dark .lq-page::-webkit-scrollbar,
+.dark .lq-page *::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+  background: transparent;
+}
