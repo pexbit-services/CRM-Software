@@ -63,12 +63,16 @@ export function canAccessIVR(company) {
 }
 
 /**
- * Pex AI is on only when the workspace subscription includes the AI module.
- * Role is not gated here — any seat on an entitled workspace can use AI.
+ * Pex AI is on when the workspace bought the AI module, or when the selected
+ * plan is Leads + IVR on a 6- or 12-month cycle (the plan card marks AI included).
+ * A Leads-only plan does not include AI. Any seat on an entitled workspace can use AI.
  */
 export function canAccessAI(company) {
   const s = getSubscriptionSnapshot(company);
-  return s.modules.includes('AI');
+  if (s.modules.includes('AI')) return true;
+  const combo = s.modules.includes('LEADS') && s.modules.includes('IVR');
+  const includedCycle = s.billingCycleMonths === 6 || s.billingCycleMonths === 12;
+  return combo && includedCycle;
 }
 
 export function canAccessTierFeature(company, feature) {

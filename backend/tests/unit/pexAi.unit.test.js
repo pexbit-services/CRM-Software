@@ -1,6 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import { resolveDateRange } from '../../src/ai/pex/dates.js';
-import { detectLanguageHint, disclaimerFor, stepText, normalizePersonName } from '../../src/ai/pex/language.js';
+import {
+  detectLanguageHint,
+  disclaimerFor,
+  stepText,
+  normalizePersonName,
+} from '../../src/ai/pex/language.js';
 import { formatInr, maskPhoneLast4 } from '../../src/ai/pex/format.js';
 import { validateToolInput } from '../../src/ai/pex/tools.js';
 import { creditsFromTokens } from '../../src/ai/pex/credits.js';
@@ -40,7 +45,9 @@ describe('Pex AI unit', () => {
 
   it('calculates credits from tokens and model rates', () => {
     expect(creditsFromTokens('standard', 120, 40)).toBe(1);
-    expect(creditsFromTokens('pro', 2000, 2000)).toBeGreaterThan(creditsFromTokens('lite', 2000, 2000));
+    expect(creditsFromTokens('pro', 2000, 2000)).toBeGreaterThan(
+      creditsFromTokens('lite', 2000, 2000)
+    );
   });
 
   it('normalizes Devanagari and Roman names', () => {
@@ -48,15 +55,27 @@ describe('Pex AI unit', () => {
     expect(normalizePersonName('किरण')).toContain('k');
   });
 
-  it('derives entitlement only from the AI module', () => {
+  it('unlocks AI for a bought module or a Leads + IVR 6- or 12-month plan', () => {
     expect(canAccessAI({ subscription: { modules: ['LEADS', 'AI'] } })).toBe(true);
-    expect(canAccessAI({ subscription: { modules: ['LEADS', 'IVR'], billingCycleMonths: 12 } })).toBe(
+    expect(
+      canAccessAI({ subscription: { modules: ['LEADS', 'IVR'], billingCycleMonths: 6 } })
+    ).toBe(true);
+    expect(
+      canAccessAI({ subscription: { modules: ['LEADS', 'IVR'], billingCycleMonths: 12 } })
+    ).toBe(true);
+    expect(
+      canAccessAI({ subscription: { modules: ['LEADS', 'IVR'], billingCycleMonths: 3 } })
+    ).toBe(false);
+    expect(canAccessAI({ subscription: { modules: ['LEADS'], billingCycleMonths: 12 } })).toBe(
       false
     );
+    expect(canAccessAI({ subscription: { modules: ['IVR'], billingCycleMonths: 12 } })).toBe(false);
   });
 
   it('localizes the disclaimer and step text', () => {
-    expect(disclaimerFor('en')).toBe('Pex AI can make mistakes. Please re-check important information.');
+    expect(disclaimerFor('en')).toBe(
+      'Pex AI can make mistakes. Please re-check important information.'
+    );
     expect(pexDisclaimer('hi')).toContain('गलती');
     expect(pexDisclaimer('hinglish')).toContain('galti');
     expect(stepText('en', 'understand')).toBe('Understanding your question');
@@ -65,7 +84,9 @@ describe('Pex AI unit', () => {
   });
 
   it('checks that answer numbers and names appear in tool results', () => {
-    const ok = verifyGrounding('I found 2 records. Kiran', [{ result: { count: 2, name: 'Kiran' } }]);
+    const ok = verifyGrounding('I found 2 records. Kiran', [
+      { result: { count: 2, name: 'Kiran' } },
+    ]);
     expect(ok.ok).toBe(true);
     const bad = verifyGrounding('Kiran has 9 calls', [{ result: { count: 2, name: 'Kiran' } }]);
     expect(bad.ok).toBe(false);

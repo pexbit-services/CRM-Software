@@ -75,10 +75,13 @@ export function canAccessIVR(company) {
   return company?.ivrIntegration?.status === 'CONNECTED';
 }
 
-/** Pex AI is on only when the workspace has the AI module. */
+/** Pex AI is on for a bought AI module, or Leads + IVR on a 6- or 12-month plan. */
 export function canAccessAI(company) {
   const s = getSubscriptionSnapshot(company);
-  return s.modules.includes('AI');
+  if (s.modules.includes('AI')) return true;
+  const combo = s.modules.includes('LEADS') && s.modules.includes('IVR');
+  const includedCycle = s.billingCycleMonths === 6 || s.billingCycleMonths === 12;
+  return combo && includedCycle;
 }
 
 export function canAccessTierFeature(company, feature) {
