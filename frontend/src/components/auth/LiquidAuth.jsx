@@ -94,7 +94,11 @@ export default function LiquidAuth({
       const focusY = Math.max(52, Math.round((74 / cardH) * 600));
       pathRef.current.setAttribute(
         'd',
-        isMobile() ? (liftedRef.current ? mobilePath(focusY, 14) : mobileRest()) : rest(modeRef.current)
+        isMobile()
+          ? liftedRef.current
+            ? mobilePath(focusY, 14)
+            : mobileRest()
+          : rest(modeRef.current)
       );
     };
     syncPath();
@@ -110,10 +114,10 @@ export default function LiquidAuth({
       const el = document.activeElement;
       return Boolean(
         el &&
-          card.contains(el) &&
-          (el instanceof HTMLInputElement ||
-            el instanceof HTMLSelectElement ||
-            el instanceof HTMLTextAreaElement)
+        card.contains(el) &&
+        (el instanceof HTMLInputElement ||
+          el instanceof HTMLSelectElement ||
+          el instanceof HTMLTextAreaElement)
       );
     };
 
@@ -486,50 +490,59 @@ export default function LiquidAuth({
               {[1, 2, 3].map((n) => (
                 <span key={n} className={n <= signUpStep ? 'on' : ''} />
               ))}
-              <em>
-                Step {signUpStep} of 3
-              </em>
+              <em>Step {signUpStep} of 3</em>
             </div>
           ) : null}
-          <div key={wizard ? `head-${signUpStep}` : 'up'} className={wizard ? `lq-step lq-step-${signUpStep}` : undefined}>
-          <h1>{wizard ? stepTitle : 'Create account'}</h1>
-          <p className="lq-sub">{wizard ? stepSub : 'Start your 10-day free trial. Pay per person.'}</p>
+          <div
+            key={wizard ? `head-${signUpStep}` : 'up'}
+            className={wizard ? `lq-step lq-step-${signUpStep}` : undefined}
+          >
+            <h1>{wizard ? stepTitle : 'Create account'}</h1>
+            <p className="lq-sub">
+              {wizard ? stepSub : 'Start your 10-day free trial. Pay per person.'}
+            </p>
           </div>
           <form onSubmit={submitUp} autoComplete="on">
             <div hidden={wizard && signUpStep !== 1}>
-            <label htmlFor="lq-n2">Full name</label>
-            <div className="lq-f">
-              {Icon.user}
-              <input id="lq-n2" name="name" placeholder="Your name" autoComplete="name" required={signUpStep === 1} />
-            </div>
-            <label htmlFor="lq-e2">Work email</label>
-            <div className="lq-f">
-              {Icon.mail}
-              <input
-                id="lq-e2"
-                name="email"
-                type="email"
-                placeholder="you@company.com"
-                autoComplete="email"
-                required={signUpStep === 1}
-              />
-            </div>
-            {signUpExtra}
-            <label htmlFor="lq-p2">Password</label>
-            <div className="lq-f">
-              {Icon.lock}
-              <input
-                id="lq-p2"
-                name="password"
-                type="password"
-                placeholder="6–12 characters"
-                autoComplete="new-password"
-                minLength={6}
-                maxLength={12}
-                required={signUpStep === 1}
-              />
-            </div>
-            {signUpAfterPassword}
+              <label htmlFor="lq-n2">Full name</label>
+              <div className="lq-f">
+                {Icon.user}
+                <input
+                  id="lq-n2"
+                  name="name"
+                  placeholder="Your name"
+                  autoComplete="name"
+                  required={signUpStep === 1}
+                />
+              </div>
+              <label htmlFor="lq-e2">Work email</label>
+              <div className="lq-f">
+                {Icon.mail}
+                <input
+                  id="lq-e2"
+                  name="email"
+                  type="email"
+                  placeholder="you@company.com"
+                  autoComplete="email"
+                  required={signUpStep === 1}
+                />
+              </div>
+              {signUpExtra}
+              <label htmlFor="lq-p2">Password</label>
+              <div className="lq-f">
+                {Icon.lock}
+                <input
+                  id="lq-p2"
+                  name="password"
+                  type="password"
+                  placeholder="6–12 characters"
+                  autoComplete="new-password"
+                  minLength={6}
+                  maxLength={12}
+                  required={signUpStep === 1}
+                />
+              </div>
+              {signUpAfterPassword}
             </div>
             {wizard && signUpStep === 2 ? (
               <div key="signup-step-2" className="lq-step lq-step-2">
@@ -544,7 +557,12 @@ export default function LiquidAuth({
             {!wizard ? signUpBeforeSubmit : null}
             <div className="lq-step-actions">
               {wizard && signUpStep > 1 ? (
-                <button className="lq-btn lq-btn-ghost" type="button" onClick={onSignUpBack} disabled={loading}>
+                <button
+                  className="lq-btn lq-btn-ghost"
+                  type="button"
+                  onClick={onSignUpBack}
+                  disabled={loading}
+                >
                   Back
                 </button>
               ) : null}

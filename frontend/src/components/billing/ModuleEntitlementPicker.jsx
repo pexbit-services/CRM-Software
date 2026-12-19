@@ -72,9 +72,18 @@ export default function ModuleEntitlementPicker({ value, onChange, section = 'al
   const showPlan = section === 'all' || section === 'plan';
 
   return (
-    <section className="plan-picker" aria-label={showPlan && !showTeam ? 'Choose your plan' : 'Team and billing'}>
+    <section
+      className="plan-picker"
+      aria-label={showPlan && !showTeam ? 'Choose your plan' : 'Team and billing'}
+    >
       <header className="plan-picker__head">
-        <h3>{section === 'plan' ? 'Choose your plan' : section === 'team' ? 'Your team' : 'Choose your plan'}</h3>
+        <h3>
+          {section === 'plan'
+            ? 'Choose your plan'
+            : section === 'team'
+              ? 'Your team'
+              : 'Choose your plan'}
+        </h3>
         <p>
           {section === 'plan'
             ? 'Select a plan. You can change this later from settings.'
@@ -83,123 +92,131 @@ export default function ModuleEntitlementPicker({ value, onChange, section = 'al
       </header>
 
       {showTeam && (
-      <>
-      <div className="plan-picker__block">
-        <p className="plan-picker__label">What do you need?</p>
-        <div className="plan-seg" role="tablist" aria-label="Product">
-          {PACKAGES.map((id) => (
-            <button
-              key={id}
-              type="button"
-              className={`plan-seg-btn ${packageKey === id ? 'plan-seg-btn--on' : ''}`}
-              onClick={() => set({ packageKey: id })}
-            >
-              <span className="plan-seg-name">{PACKAGE_META[id].name}</span>
-            </button>
-          ))}
-        </div>
-        <p className="plan-picker__hint">{PACKAGE_HINT[packageKey]}</p>
-      </div>
+        <>
+          <div className="plan-picker__block">
+            <p className="plan-picker__label">What do you need?</p>
+            <div className="plan-seg" role="tablist" aria-label="Product">
+              {PACKAGES.map((id) => (
+                <button
+                  key={id}
+                  type="button"
+                  className={`plan-seg-btn ${packageKey === id ? 'plan-seg-btn--on' : ''}`}
+                  onClick={() => set({ packageKey: id })}
+                >
+                  <span className="plan-seg-name">{PACKAGE_META[id].name}</span>
+                </button>
+              ))}
+            </div>
+            <p className="plan-picker__hint">{PACKAGE_HINT[packageKey]}</p>
+          </div>
 
-      <div className="plan-picker__block">
-        <label className="plan-picker__label" htmlFor="plan-team-size">
-          How many people will use it?
-        </label>
-        <div className="plan-picker__seats">
-          <input
-            id="plan-team-size"
-            type="number"
-            min={1}
-            max={SEAT_CAPS[tier] || 500}
-            className="auth-input plan-picker__seats-input"
-            value={desiredSeats}
-            onChange={(e) => set({ desiredSeats: Math.max(1, parseInt(e.target.value, 10) || 1) })}
-          />
-          <span>Include yourself (Super Admin)</span>
-        </div>
-      </div>
+          <div className="plan-picker__block">
+            <label className="plan-picker__label" htmlFor="plan-team-size">
+              How many people will use it?
+            </label>
+            <div className="plan-picker__seats">
+              <input
+                id="plan-team-size"
+                type="number"
+                min={1}
+                max={SEAT_CAPS[tier] || 500}
+                className="auth-input plan-picker__seats-input"
+                value={desiredSeats}
+                onChange={(e) =>
+                  set({ desiredSeats: Math.max(1, parseInt(e.target.value, 10) || 1) })
+                }
+              />
+              <span>Include yourself (Super Admin)</span>
+            </div>
+          </div>
 
-      <div className="plan-picker__block">
-        <p className="plan-picker__label">Pay for how long?</p>
-        <div className="plan-seg plan-seg--cycles" role="tablist" aria-label="Billing period">
-          {CYCLES.map((months) => {
-            const q = computePrepaidTotal({
-              packageKey,
-              tier,
-              billingCycleMonths: months,
-              desiredSeats,
-            });
-            const isOn = cycle === months;
-            const isBest = months === 6 && packageKey === 'COMBO';
-            return (
-              <button
-                key={months}
-                type="button"
-                className={`plan-seg-btn ${isOn ? 'plan-seg-btn--on' : ''}`}
-                onClick={() => set({ billingCycleMonths: months })}
-              >
-                {isBest && <span className="plan-seg-badge">Best value</span>}
-                {(months === 6 || months === 12) && packageKey === 'COMBO' && (
-                  <span className="plan-seg-badge plan-seg-badge--ai">AI included</span>
-                )}
-                <span className="plan-seg-name">{months} months</span>
-                <span className="plan-seg-price">{formatInr(q.pricePerUserPerMonth)}</span>
-                <span className="plan-seg-sub">per person / month</span>
-                {q.discountPercent > 0 && (
-                  <span className="plan-seg-save">Save {q.discountPercent}%</span>
-                )}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-      </>
+          <div className="plan-picker__block">
+            <p className="plan-picker__label">Pay for how long?</p>
+            <div className="plan-seg plan-seg--cycles" role="tablist" aria-label="Billing period">
+              {CYCLES.map((months) => {
+                const q = computePrepaidTotal({
+                  packageKey,
+                  tier,
+                  billingCycleMonths: months,
+                  desiredSeats,
+                });
+                const isOn = cycle === months;
+                const isBest = months === 6 && packageKey === 'COMBO';
+                return (
+                  <button
+                    key={months}
+                    type="button"
+                    className={`plan-seg-btn ${isOn ? 'plan-seg-btn--on' : ''}`}
+                    onClick={() => set({ billingCycleMonths: months })}
+                  >
+                    {isBest && <span className="plan-seg-badge">Best value</span>}
+                    {(months === 6 || months === 12) && packageKey === 'COMBO' && (
+                      <span className="plan-seg-badge plan-seg-badge--ai">AI included</span>
+                    )}
+                    <span className="plan-seg-name">{months} months</span>
+                    <span className="plan-seg-price">{formatInr(q.pricePerUserPerMonth)}</span>
+                    <span className="plan-seg-sub">per person / month</span>
+                    {q.discountPercent > 0 && (
+                      <span className="plan-seg-save">Save {q.discountPercent}%</span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </>
       )}
 
       {showPlan && (
-      <div className="plan-picker__block">
-        <p className="plan-picker__label">Feature level</p>
-        <div className={`plan-seg ${section === 'plan' ? 'plan-seg--cards' : ''}`} role="tablist" aria-label="Feature tier">
-          {TIERS.map((id) => (
-            <button
-              key={id}
-              type="button"
-              className={`plan-seg-btn ${tier === id ? 'plan-seg-btn--on' : ''}`}
-              onClick={() => set({ tier: id })}
-            >
-              <span className="plan-seg-name">{TIER_LABELS[id]}</span>
-              {section === 'plan' && <span className="plan-seg-sub">{TIER_HINT[id]}</span>}
-            </button>
-          ))}
+        <div className="plan-picker__block">
+          <p className="plan-picker__label">Feature level</p>
+          <div
+            className={`plan-seg ${section === 'plan' ? 'plan-seg--cards' : ''}`}
+            role="tablist"
+            aria-label="Feature tier"
+          >
+            {TIERS.map((id) => (
+              <button
+                key={id}
+                type="button"
+                className={`plan-seg-btn ${tier === id ? 'plan-seg-btn--on' : ''}`}
+                onClick={() => set({ tier: id })}
+              >
+                <span className="plan-seg-name">{TIER_LABELS[id]}</span>
+                {section === 'plan' && <span className="plan-seg-sub">{TIER_HINT[id]}</span>}
+              </button>
+            ))}
+          </div>
+          <p className="plan-picker__hint">
+            Same module price — {TIER_HINT[tier]}.{' '}
+            <Link to="/pricing" className="plan-picker__link">
+              Compare plans
+            </Link>
+          </p>
         </div>
-        <p className="plan-picker__hint">
-          Same module price — {TIER_HINT[tier]}.{' '}
-          <Link to="/pricing" className="plan-picker__link">
-            Compare plans
-          </Link>
-        </p>
-      </div>
       )}
 
       {section !== 'team' && (
-      <aside className="plan-summary" aria-live="polite">
-        <p className="plan-summary__eyebrow">{section === 'plan' ? 'Selected plan' : 'After your free trial'}</p>
-        <p className="plan-summary__total">
-          You pay once <strong>{formatInr(quote.total)}</strong>
-        </p>
-        <ul className="plan-summary__lines">
-          <li>
-            {formatInr(quote.pricePerUserPerMonth)} per person × {quote.seatCount} {peopleLabel} ×{' '}
-            {quote.months} months
-          </li>
-          <li>
-            About {formatInr(quote.monthlyTeam)}/month · {PACKAGE_META[packageKey].name} ·{' '}
-            {TIER_LABELS[tier]}
-          </li>
-          {popularCycle && <li>Most sales floors pick this option</li>}
-        </ul>
-        <p className="plan-summary__note">No card needed to start the trial.</p>
-      </aside>
+        <aside className="plan-summary" aria-live="polite">
+          <p className="plan-summary__eyebrow">
+            {section === 'plan' ? 'Selected plan' : 'After your free trial'}
+          </p>
+          <p className="plan-summary__total">
+            You pay once <strong>{formatInr(quote.total)}</strong>
+          </p>
+          <ul className="plan-summary__lines">
+            <li>
+              {formatInr(quote.pricePerUserPerMonth)} per person × {quote.seatCount} {peopleLabel} ×{' '}
+              {quote.months} months
+            </li>
+            <li>
+              About {formatInr(quote.monthlyTeam)}/month · {PACKAGE_META[packageKey].name} ·{' '}
+              {TIER_LABELS[tier]}
+            </li>
+            {popularCycle && <li>Most sales floors pick this option</li>}
+          </ul>
+          <p className="plan-summary__note">No card needed to start the trial.</p>
+        </aside>
       )}
     </section>
   );

@@ -584,7 +584,9 @@
   flex: 1;
   border-radius: 99px;
   background: #eadff6;
-  transition: background 0.35s ease, transform 0.35s ease;
+  transition:
+    background 0.35s ease,
+    transform 0.35s ease;
 }
 .lq-steps span.on {
   background: linear-gradient(90deg, var(--p), var(--p2));
