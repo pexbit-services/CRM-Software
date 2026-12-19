@@ -1,37 +1,39 @@
 /* Glass surfaces for the signed-in workspace only. Text and data stay fully visible. */
 .bg-app {
-  --glass-fill: rgba(255, 255, 255, 0.72);
-  --glass-fill-strong: rgba(255, 255, 255, 0.82);
-  --glass-line: rgba(255, 255, 255, 0.78);
-  --glass-edge: rgba(161, 0, 255, 0.16);
-  --glass-blur: blur(18px) saturate(1.35);
-  background-color: #f4eefc;
+  --glass-fill: rgba(255, 255, 255, 0.48);
+  --glass-fill-strong: rgba(255, 255, 255, 0.64);
+  --glass-fill-soft: rgba(255, 255, 255, 0.34);
+  --glass-line: rgba(255, 255, 255, 0.72);
+  --glass-edge: rgba(161, 0, 255, 0.22);
+  --glass-blur: blur(22px) saturate(1.55);
+  background-color: #efe4fb;
   background-image:
-    radial-gradient(circle at 8% 0%, rgba(174, 0, 255, 0.18), transparent 34%),
-    radial-gradient(circle at 92% 8%, rgba(123, 0, 191, 0.12), transparent 30%),
-    radial-gradient(circle at 78% 100%, rgba(207, 107, 255, 0.14), transparent 32%),
-    linear-gradient(180deg, #f7f2ff 0%, #f3eefb 48%, #efe8fa 100%);
+    radial-gradient(circle at 10% 0%, rgba(174, 0, 255, 0.32), transparent 36%),
+    radial-gradient(circle at 92% 6%, rgba(123, 0, 191, 0.2), transparent 32%),
+    radial-gradient(circle at 74% 100%, rgba(207, 107, 255, 0.24), transparent 34%),
+    linear-gradient(180deg, #f4e9ff 0%, #efe4fb 46%, #e6d8f8 100%);
   background-attachment: fixed;
 }
 
 .dark .bg-app,
 .dark.bg-app {
-  --glass-fill: rgba(16, 18, 24, 0.68);
-  --glass-fill-strong: rgba(20, 23, 30, 0.78);
-  --glass-line: rgba(255, 255, 255, 0.12);
-  --glass-edge: rgba(196, 77, 255, 0.28);
+  --glass-fill: rgba(12, 14, 20, 0.5);
+  --glass-fill-strong: rgba(18, 21, 28, 0.66);
+  --glass-fill-soft: rgba(255, 255, 255, 0.08);
+  --glass-line: rgba(255, 255, 255, 0.14);
+  --glass-edge: rgba(196, 77, 255, 0.34);
   background-color: #070809;
   background-image:
-    radial-gradient(circle at 10% 0%, rgba(161, 0, 255, 0.22), transparent 36%),
-    radial-gradient(circle at 90% 12%, rgba(90, 0, 148, 0.28), transparent 32%),
-    radial-gradient(circle at 70% 100%, rgba(161, 0, 255, 0.12), transparent 34%),
-    linear-gradient(180deg, #0b0c10 0%, #070809 100%);
+    radial-gradient(circle at 8% 0%, rgba(161, 0, 255, 0.34), transparent 38%),
+    radial-gradient(circle at 92% 10%, rgba(90, 0, 148, 0.36), transparent 34%),
+    radial-gradient(circle at 68% 100%, rgba(161, 0, 255, 0.2), transparent 36%),
+    linear-gradient(180deg, #0c0d12 0%, #070809 100%);
 }
 
 .bg-app .app-sidebar {
   background: var(--glass-fill) !important;
   border-right-color: var(--glass-edge);
-  box-shadow: 8px 0 28px rgba(80, 20, 120, 0.06);
+  box-shadow: 8px 0 28px rgba(80, 20, 120, 0.08);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
 }
@@ -48,22 +50,34 @@
 .bg-app .dash-v2__card,
 .bg-app .dash-v2__welcome,
 .bg-app .dash-v2__explore-card,
+.bg-app .dash-v2__shift,
+.bg-app .dash-v2__stat,
 .bg-app .dash-widget,
-.bg-app .profile-drawer__panel {
-  background: var(--glass-fill);
+.bg-app .profile-drawer__panel,
+.bg-app .floor-risk,
+.bg-app .emp-pulse,
+.bg-app .emp-pulse--side,
+.bg-app .emp-pulse--band {
+  background: var(--glass-fill) !important;
   border-color: var(--glass-edge);
   box-shadow:
-    0 10px 28px rgba(80, 20, 120, 0.06),
+    0 12px 32px rgba(80, 20, 120, 0.08),
     inset 0 1px 0 var(--glass-line);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
+  color: var(--text);
 }
 
-.bg-app .card,
-.bg-app .stat-card,
-.bg-app .dash-v2__card,
-.bg-app .dash-widget {
-  color: var(--text);
+.bg-app .quiet-radar,
+.bg-app .shift-stack,
+.bg-app .dash-v2__quick-desk-item,
+.bg-app .dash-v2__tick,
+.dark .bg-app .quiet-radar,
+.dark .bg-app .shift-stack,
+.dark .bg-app .dash-v2__quick-desk-item,
+.dark .bg-app .dash-v2__tick {
+  background: var(--glass-fill-soft) !important;
+  border-color: var(--glass-edge);
 }
 
 .bg-app table,
@@ -87,34 +101,45 @@
   background-color: color-mix(in srgb, var(--glass-fill-strong) 82%, #0b0d12);
 }
 
-.pex-ai-dock {
-  --glass-fill: rgba(255, 255, 255, 0.74);
-  --glass-fill-strong: rgba(255, 255, 255, 0.86);
-  --glass-edge: rgba(161, 0, 255, 0.18);
-  --glass-blur: blur(20px) saturate(1.35);
-  background: var(--glass-fill);
+.pex-ai-dock,
+.dark .pex-ai-dock {
+  --glass-fill: rgba(255, 255, 255, 0.52);
+  --glass-fill-strong: rgba(255, 255, 255, 0.68);
+  --glass-edge: rgba(161, 0, 255, 0.24);
+  --glass-blur: blur(24px) saturate(1.5);
+  background: var(--glass-fill) !important;
   border-left-color: var(--glass-edge);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
 }
 
 .dark .pex-ai-dock {
-  --glass-fill: rgba(16, 18, 24, 0.72);
-  --glass-fill-strong: rgba(22, 25, 32, 0.84);
-  --glass-edge: rgba(196, 77, 255, 0.28);
-  background: var(--glass-fill);
+  --glass-fill: rgba(12, 14, 20, 0.54);
+  --glass-fill-strong: rgba(20, 23, 30, 0.7);
+  --glass-edge: rgba(196, 77, 255, 0.34);
 }
 
-.pex-ai-dock__bubble--assistant {
-  background: var(--glass-fill-strong);
+.pex-ai-dock__history-pane,
+.dark .pex-ai-dock__history-pane {
+  background: var(--glass-fill) !important;
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+
+.pex-ai-dock__bubble--assistant,
+.dark .pex-ai-dock__bubble--assistant {
+  background: var(--glass-fill-strong) !important;
   border: 1px solid var(--glass-edge);
   color: var(--text, #160b24);
 }
 
 .pex-ai-dock__input,
 .pex-ai-dock__chip,
-.pex-ai-dock__history-item {
-  background: var(--glass-fill-strong);
+.pex-ai-dock__history-item,
+.dark .pex-ai-dock__input,
+.dark .pex-ai-dock__chip,
+.dark .pex-ai-dock__history-item {
+  background: var(--glass-fill-strong) !important;
 }
 
 .dark .pex-ai-dock__bubble--assistant,
