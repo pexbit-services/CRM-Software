@@ -78,17 +78,8 @@ export async function loadCompanyForAI(companyId) {
 }
 
 export async function enqueueCallAnalysisIfEligible(companyId, callLog, { hadRecordingBefore }) {
-  if (!callLog?.recordingUrl) return null;
-  if (hadRecordingBefore) return null;
-  const company = await loadCompanyForAI(companyId);
-  if (!canAccessAI(company)) return null;
-  return enqueueAiJob({
-    companyId,
-    type: 'CALL_ANALYSIS',
-    callLogId: callLog.id,
-    leadId: callLog.leadId || null,
-    payload: { recordingUrl: callLog.recordingUrl },
-  });
+  const { enqueueCallSummaryIfEligible } = await import('./pex/callSummaryPipeline.js');
+  return enqueueCallSummaryIfEligible(companyId, callLog, { hadRecordingBefore });
 }
 
 export async function enqueuePulseReasoningIfEligible(companyId, leadId) {

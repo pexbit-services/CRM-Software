@@ -13,12 +13,17 @@ export default function InlineEmailOtp({
   onRequestOtp,
   onVerify,
   onResend,
+  onCancel,
+  requestLabel = 'Verify OTP',
 }) {
   const [digits, setDigits] = useState(['', '', '', '', '', '']);
   const [expanded, setExpanded] = useState(false);
   const [cooldown, setCooldown] = useState(0);
   const inputs = useRef([]);
   const inFlight = useRef(false);
+  const onCancelRef = useRef(onCancel);
+  const historyArmed = useRef(false);
+  onCancelRef.current = onCancel;
 
   const validEmail = EMAIL_RE.test(String(email || '').trim());
 
@@ -34,6 +39,22 @@ export default function InlineEmailOtp({
   }, [otpSent]);
 
   useEffect(() => {
+    if (!otpSent || verified) return undefined;
+    if (!window.history.state?.pexEmailOtp) {
+      window.history.pushState({ pexEmailOtp: true }, '');
+    }
+    historyArmed.current = true;
+    const onPop = () => {
+      historyArmed.current = false;
+      setExpanded(false);
+      setDigits(['', '', '', '', '', '']);
+      onCancelRef.current?.();
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, [otpSent, verified]);
+
+  useEffect(() => {
     if (!verified) return;
     setExpanded(false);
     setDigits(['', '', '', '', '', '']);
@@ -46,9 +67,14 @@ export default function InlineEmailOtp({
   }, [cooldown]);
 
   const handleChange = (index, value) => {
-    if (!/^\d$/.test(value)) return;
+    const cleaned = String(value || '').replace(/\D/g, '');
     const next = [...digits];
-    next[index] = value.slice(-1);
+    if (!cleaned) {
+      next[index] = '';
+      setDigits(next);
+      return;
+    }
+    next[index] = cleaned.slice(-1);
     setDigits(next);
     const nextIndex = Math.min(index + 1, DIGITS - 1);
     if (nextIndex < DIGITS && inputs.current[nextIndex]) {
@@ -57,12 +83,29 @@ export default function InlineEmailOtp({
   };
 
   const handleKeyDown = (index, e) => {
-    if (e.key === 'Backspace' && !digits[index] && index > 0) {
+    if (e.key !== 'Backspace') return;
+    if (digits[index]) {
+      const next = [...digits];
+      next[index] = '';
+      setDigits(next);
+      return;
+    }
+    if (index > 0) {
       const next = [...digits];
       next[index - 1] = '';
       setDigits(next);
       inputs.current[index - 1]?.focus();
     }
+  };
+
+  const handleBack = () => {
+    historyArmed.current = false;
+    if (window.history.state?.pexEmailOtp) {
+      window.history.replaceState({}, '');
+    }
+    setExpanded(false);
+    setDigits(['', '', '', '', '', '']);
+    onCancel?.();
   };
 
   const handlePaste = (e) => {
@@ -127,7 +170,7 @@ export default function InlineEmailOtp({
         >
           <span className="auth-verify-otp-btn-shine" aria-hidden="true" />
           <span className="auth-verify-otp-btn-text">
-            {loading ? 'Sending code…' : 'Verify OTP'}
+            {loading ? 'Sending code…' : requestLabel}
           </span>
         </button>
       )}
@@ -174,6 +217,9 @@ export default function InlineEmailOtp({
               onClick={handleResend}
             >
               {cooldown > 0 ? `Resend in ${cooldown}s` : 'Resend code'}
+            </button>
+            <button type="button" className="email-verify-resend" onClick={handleBack}>
+              Back
             </button>
           </div>
         </div>

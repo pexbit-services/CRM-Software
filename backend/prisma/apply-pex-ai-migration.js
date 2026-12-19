@@ -61,6 +61,9 @@ async function main() {
     'EXECUTED',
     'CANCELLED',
     'FAILED',
+    'PROPOSED',
+    'REJECTED',
+    'EXPIRED',
   ]);
 
   if (!(await columnExists('workspace_subscriptions', 'ai_credits_monthly'))) {
@@ -175,6 +178,77 @@ async function main() {
        ON "ai_actions" ("company_id", "status", "created_at")`
     );
     console.log('Created ai_actions');
+  }
+
+  if (!(await columnExists('workspace_subscriptions', 'ai_enabled'))) {
+    await prisma.$executeRawUnsafe(`
+      ALTER TABLE "workspace_subscriptions"
+        ADD COLUMN "ai_enabled" BOOLEAN NOT NULL DEFAULT false,
+        ADD COLUMN "ai_monthly_credit_limit" INTEGER,
+        ADD COLUMN "ai_pro_access" TEXT NOT NULL DEFAULT 'admins'
+    `);
+    console.log('Added workspace_subscriptions Pex AI access columns');
+  }
+
+  if ((await tableExists('ai_conversations')) && !(await columnExists('ai_conversations', 'language'))) {
+    await prisma.$executeRawUnsafe(`
+      ALTER TABLE "ai_conversations"
+        ADD COLUMN "language" TEXT,
+        ADD COLUMN "model_key" TEXT,
+        ADD COLUMN "effort_key" TEXT
+    `);
+  }
+
+  if ((await tableExists('ai_messages')) && !(await columnExists('ai_messages', 'user_id'))) {
+    await prisma.$executeRawUnsafe(`
+      ALTER TABLE "ai_messages"
+        ADD COLUMN "user_id" TEXT,
+        ADD COLUMN "language" TEXT,
+        ADD COLUMN "model_key" TEXT,
+        ADD COLUMN "effort_key" TEXT
+    `);
+  }
+
+  if ((await tableExists('ai_actions')) && !(await columnExists('ai_actions', 'confirmed_by'))) {
+    await prisma.$executeRawUnsafe(`
+      ALTER TABLE "ai_actions"
+        ADD COLUMN "confirmed_by" TEXT,
+        ADD COLUMN "executed_at" TIMESTAMPTZ
+    `);
+  }
+
+  if (!(await tableExists('ai_usage'))) {
+    await prisma.$executeRawUnsafe(`
+      CREATE TABLE "ai_usage" (
+        "id" TEXT PRIMARY KEY,
+        "company_id" TEXT NOT NULL REFERENCES "companies"("id") ON DELETE CASCADE,
+        "user_id" TEXT NOT NULL REFERENCES "users"("id") ON DELETE CASCADE,
+        "model_key" TEXT NOT NULL,
+        "effort_key" TEXT NOT NULL,
+        "input_tokens" INTEGER NOT NULL DEFAULT 0,
+        "output_tokens" INTEGER NOT NULL DEFAULT 0,
+        "tool_calls" INTEGER NOT NULL DEFAULT 0,
+        "latency_ms" INTEGER NOT NULL DEFAULT 0,
+        "credits_used" INTEGER NOT NULL DEFAULT 0,
+        "status" TEXT NOT NULL,
+        "created_at" TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      )
+    `);
+  }
+
+  if (!(await tableExists('ai_user_preferences'))) {
+    await prisma.$executeRawUnsafe(`
+      CREATE TABLE "ai_user_preferences" (
+        "id" TEXT PRIMARY KEY,
+        "user_id" TEXT NOT NULL REFERENCES "users"("id") ON DELETE CASCADE,
+        "company_id" TEXT NOT NULL REFERENCES "companies"("id") ON DELETE CASCADE,
+        "model_key" TEXT NOT NULL DEFAULT 'standard',
+        "effort_key" TEXT NOT NULL DEFAULT 'medium',
+        "language" TEXT,
+        "updated_at" TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        UNIQUE ("user_id", "company_id")
+      )
+    `);
   }
 
   console.log('Done. Run: npx prisma generate');

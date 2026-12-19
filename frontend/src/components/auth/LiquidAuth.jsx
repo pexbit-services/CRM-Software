@@ -46,6 +46,8 @@ export default function LiquidAuth({
   onSignIn,
   onSignUp,
   onForgotPassword,
+  forgotOpen = false,
+  signInForgot = null,
   error,
   loading,
   signInExtra,
@@ -428,58 +430,64 @@ export default function LiquidAuth({
         {/* form: sign in */}
         <section className="lq-side lq-form lq-in" aria-hidden={mode !== 'in'}>
           <img className="lq-flogo" src={logoSrc} alt="Pexbit" />
-          <h1>Sign in</h1>
-          <p className="lq-sub">Welcome back. Sign in to your Pexbit CRM workspace.</p>
-          <form onSubmit={submitIn} autoComplete="on">
-            <label htmlFor="lq-e1">Email</label>
-            <div className="lq-f">
-              {Icon.mail}
-              <input
-                id="lq-e1"
-                name="email"
-                type="email"
-                placeholder="you@company.com"
-                autoComplete="email"
-                required
-              />
-            </div>
-            {signInExtra}
-            <label htmlFor="lq-p1">Password</label>
-            <div className="lq-f">
-              {Icon.lock}
-              <input
-                id="lq-p1"
-                name="password"
-                type="password"
-                placeholder="••••••••"
-                autoComplete="current-password"
-                required
-              />
-            </div>
-            <div className="lq-row">
-              <label>
-                <input type="checkbox" name="remember" /> Remember me
-              </label>
-              <button type="button" className="lq-link" onClick={onForgotPassword}>
-                Forgot password?
-              </button>
-            </div>
-            <button className="lq-btn" type="submit" disabled={loading}>
-              {loading ? 'Please wait…' : 'Sign in'}
-            </button>
-            {mode === 'in' && error ? (
-              <div className="lq-err" role="alert">
-                {error}
-              </div>
-            ) : null}
-          </form>
-          {signInFooter}
-          <p className="lq-sw">
-            New to Pexbit CRM?{' '}
-            <button type="button" className="lq-link" onClick={() => go('up')}>
-              Create account
-            </button>
-          </p>
+          {forgotOpen ? (
+            signInForgot
+          ) : (
+            <>
+              <h1>Sign in</h1>
+              <p className="lq-sub">Welcome back. Sign in to your Pexbit CRM workspace.</p>
+              <form onSubmit={submitIn} autoComplete="on">
+                <label htmlFor="lq-e1">Email</label>
+                <div className="lq-f">
+                  {Icon.mail}
+                  <input
+                    id="lq-e1"
+                    name="email"
+                    type="email"
+                    placeholder="you@company.com"
+                    autoComplete="email"
+                    required
+                  />
+                </div>
+                {signInExtra}
+                <label htmlFor="lq-p1">Password</label>
+                <div className="lq-f">
+                  {Icon.lock}
+                  <input
+                    id="lq-p1"
+                    name="password"
+                    type="password"
+                    placeholder="••••••••"
+                    autoComplete="current-password"
+                    required
+                  />
+                </div>
+                <div className="lq-row">
+                  <label>
+                    <input type="checkbox" name="remember" /> Remember me
+                  </label>
+                  <button type="button" className="lq-link" onClick={onForgotPassword}>
+                    Forgot password?
+                  </button>
+                </div>
+                <button className="lq-btn" type="submit" disabled={loading}>
+                  {loading ? 'Please wait…' : 'Sign in'}
+                </button>
+                {mode === 'in' && error ? (
+                  <div className="lq-err" role="alert">
+                    {error}
+                  </div>
+                ) : null}
+              </form>
+              {signInFooter}
+              <p className="lq-sw">
+                New to Pexbit CRM?{' '}
+                <button type="button" className="lq-link" onClick={() => go('up')}>
+                  Create account
+                </button>
+              </p>
+            </>
+          )}
         </section>
 
         {/* form: sign up */}

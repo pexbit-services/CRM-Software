@@ -17,9 +17,11 @@ import {
   packageKeyFromModules,
   formatInr,
   AI_ADDON_MONTHLY_INR,
+  aiAddonQuote,
 } from '../constants/plans.js';
 import {
   activatePaidSubscription,
+  activateAiAddon,
   applySeatTopUp,
   parseSignupEntitlement,
 } from './subscriptionService.js';
@@ -63,7 +65,9 @@ export function listModularCatalog() {
         description:
           'Assistant for calls, meetings, follow-ups, leads, reports, and the rest of the CRM',
         addonMonthlyInr: AI_ADDON_MONTHLY_INR,
-        pricePending: AI_ADDON_MONTHLY_INR == null,
+        gstPercent: 18,
+        addonQuote: aiAddonQuote(),
+        pricePending: false,
       },
     ],
     cycles: [3, 6, 12],
@@ -170,12 +174,18 @@ export async function createCheckoutSession({
     desiredSeats,
     extraSeats,
   });
-  const pricing = computePrepaidTotal(entitlement);
 
-  const company = await prisma.company.findUnique({ where: { id: companyId } });
+  const company = await prisma.company.findUnique({
+    where: { id: companyId },
+    include: { subscription: true },
+  });
   if (!company) {
     throw Object.assign(new Error('Company not found'), { statusCode: 404 });
   }
+  if (!company.subscription?.modules?.includes('AI')) {
+    entitlement.modules = (entitlement.modules || []).filter((module) => module !== 'AI');
+  }
+  const pricing = computePrepaidTotal(entitlement);
   const razorpay = getRazorpayClient();
   const amount = Math.round(pricing.total * 100);
   const order = await razorpay.orders.create({
@@ -377,10 +387,79 @@ export async function getSubscription(companyId) {
     packageKey,
     aiEntitled,
     aiAddonMonthlyInr: AI_ADDON_MONTHLY_INR,
+    aiAddonQuote: aiAddonQuote(),
     aiCredits: {
       monthly: aiCreditsMonthly,
       used: sub?.aiCreditsUsed || 0,
       resetAt: sub?.aiCreditsResetAt || null,
     },
   };
+}
+
+export async function createAiCheckoutSession({ companyId, customer = {} }) {
+  const company = await prisma.company.findUnique({
+    where: { id: companyId },
+    include: { subscription: true },
+  });
+  if (!company) {
+    throw Object.assign(new Error('Company not found'), { statusCode: 404 });
+  }
+  if (canAccessAI(company)) {
+    throw Object.assign(new Error('Pex AI is already unlocked for this workspace'), {
+      statusCode: 400,
+    });
+  }
+  const quote = aiAddonQuote();
+  const razorpay = getRazorpayClient();
+  const order = await razorpay.orders.create({
+    amount: quote.amountPaise,
+    currency: 'INR',
+    receipt: `ai_${companyId.slice(0, 8)}_${Date.now()}`,
+    notes: {
+      companyId: String(companyId),
+      kind: 'ai_addon',
+      base: String(quote.base),
+      gst: String(quote.gst),
+      total: String(quote.total),
+      companyName: company.name,
+    },
+  });
+
+  return {
+    provider: 'razorpay',
+    keyId: env.razorpayKeyId,
+    orderId: order.id,
+    amount: quote.amountPaise,
+    currency: 'INR',
+    kind: 'ai_addon',
+    quote,
+    total: quote.total,
+    companyId,
+    description: `Pex AI add-on · ${formatInr(quote.base)} + GST ${quote.gstPercent}%`,
+    name: `${brand.name} — Pex AI`,
+    prefill: {
+      name: customer.name || '',
+      email: customer.email || company.contactEmail || '',
+      contact: customer.phone || company.contactPhone || '',
+    },
+  };
+}
+
+export async function confirmAiAddonPayment(companyId, { orderId, paymentId }) {
+  const razorpay = getRazorpayClient();
+  const order = await razorpay.orders.fetch(orderId);
+  const quote = aiAddonQuote();
+  if (String(order?.notes?.kind || '') !== 'ai_addon') {
+    throw Object.assign(new Error('This payment is not a Pex AI order'), { statusCode: 400 });
+  }
+  if (String(order?.notes?.companyId || '') !== String(companyId)) {
+    throw Object.assign(new Error('Payment does not belong to this workspace'), {
+      statusCode: 403,
+    });
+  }
+  if (Number(order?.amount) !== quote.amountPaise) {
+    throw Object.assign(new Error('Pex AI payment amount does not match'), { statusCode: 400 });
+  }
+  await activateAiAddon(companyId, { paymentId });
+  return quote;
 }

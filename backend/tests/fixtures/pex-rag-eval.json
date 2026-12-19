@@ -1,0 +1,20 @@
+[
+  {
+    "language": "en",
+    "query": "customer asked for a callback tomorrow",
+    "note": "The customer asked for a callback tomorrow about the site visit.",
+    "expect": "callback"
+  },
+  {
+    "language": "hi",
+    "query": "ग्राहक ने कल कॉलबैक मांगा",
+    "note": "ग्राहक ने कल कॉलबैक मांगा और कीमत पूछी।",
+    "expect": "कॉलबैक"
+  },
+  {
+    "language": "hinglish",
+    "query": "customer ne kal callback maanga",
+    "note": "Customer ne kal callback maanga, price baad mein batayenge.",
+    "expect": "callback"
+  }
+]

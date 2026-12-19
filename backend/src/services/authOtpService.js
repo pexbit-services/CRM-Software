@@ -240,6 +240,7 @@ export async function sendAuthEmailOtp(email, purpose = 'auth') {
     challengeId,
     maskedEmail: maskEmail(normalized),
     expiresInMinutes: env.authOtpExpiryMinutes,
+    ...(env.authOtpDevExpose ? { devOtp: otp } : {}),
   };
 }
 
@@ -275,6 +276,11 @@ export async function verifyAuthEmailOtp({ email, otp, challengeId }) {
       statusCode: 400,
     });
   }
+  if ((challenge.purpose || 'auth') !== 'auth') {
+    throw Object.assign(new Error('No active verification. Request a new code.'), {
+      statusCode: 400,
+    });
+  }
 
   const expiresAt = new Date(challenge.expires_at);
   if (expiresAt < new Date()) {
@@ -303,6 +309,105 @@ export async function verifyAuthEmailOtp({ email, otp, challengeId }) {
   );
 
   return { emailVerifyToken, email: normalized };
+}
+
+export async function verifyPasswordResetOtp({ email, otp, challengeId }) {
+  await ensureAuthOtpTable();
+  const normalized = normalizeEmail(email);
+  const code = String(otp || '').trim();
+  if (!/^\d{6}$/.test(code)) {
+    throw Object.assign(new Error('Enter the 6-digit code'), { statusCode: 400 });
+  }
+
+  const challenge = await findChallenge(normalized, challengeId);
+  if (!challenge || challenge.purpose !== 'password-reset') {
+    throw Object.assign(new Error('No active verification. Request a new code.'), {
+      statusCode: 400,
+    });
+  }
+
+  const expiresAt = new Date(challenge.expires_at);
+  if (expiresAt < new Date()) {
+    throw Object.assign(new Error('Code expired. Request a new one.'), {
+      statusCode: 400,
+      code: 'OTP_EXPIRED',
+    });
+  }
+
+  const match = await bcrypt.compare(code, challenge.otp_hash);
+  if (!match) {
+    throw Object.assign(new Error('Incorrect verification code'), {
+      statusCode: 400,
+      code: 'OTP_INVALID',
+    });
+  }
+
+  await prisma.$executeRaw`
+    UPDATE "auth_otp_challenges" SET "verified" = true WHERE "id" = ${challenge.id}
+  `;
+
+  const resetToken = jwt.sign(
+    { purpose: 'password-reset', email: normalized, challengeId: challenge.id },
+    env.jwtSecret,
+    { expiresIn: '15m' }
+  );
+
+  return { resetToken, email: normalized };
+}
+
+export async function assertPasswordResetToken(token, email) {
+  if (!token) {
+    throw Object.assign(new Error('Verify the email code before saving a new password'), {
+      statusCode: 400,
+      code: 'PASSWORD_RESET_REQUIRED',
+    });
+  }
+
+  let decoded;
+  try {
+    decoded = jwt.verify(token, env.jwtSecret);
+  } catch {
+    throw Object.assign(new Error('Password reset expired. Verify your email again.'), {
+      statusCode: 400,
+      code: 'PASSWORD_RESET_EXPIRED',
+    });
+  }
+
+  const normalized = normalizeEmail(email);
+  if (
+    decoded.purpose !== 'password-reset' ||
+    decoded.email !== normalized ||
+    !decoded.challengeId
+  ) {
+    throw Object.assign(new Error('Invalid password reset verification'), {
+      statusCode: 400,
+      code: 'PASSWORD_RESET_INVALID',
+    });
+  }
+
+  await ensureAuthOtpTable();
+  const rows = await prisma.$queryRaw`
+    SELECT * FROM "auth_otp_challenges"
+    WHERE "id" = ${decoded.challengeId}
+      AND "email" = ${normalized}
+      AND "purpose" = 'password-reset'
+      AND "verified" = true
+    LIMIT 1
+  `;
+  if (!rows[0]) {
+    throw Object.assign(new Error('Password reset expired. Verify your email again.'), {
+      statusCode: 400,
+      code: 'PASSWORD_RESET_EXPIRED',
+    });
+  }
+
+  return decoded;
+}
+
+export async function consumePasswordResetChallenge(challengeId) {
+  if (!challengeId) return;
+  await ensureAuthOtpTable();
+  await prisma.$executeRaw`DELETE FROM "auth_otp_challenges" WHERE "id" = ${challengeId}`;
 }
 
 export function assertPhoneVerifyToken(token, phone) {

@@ -1,5 +1,4 @@
 import {
-  canAccessLeads as canAccessLeadsSnap,
   canAccessIVR as canAccessIVRSnap,
   canAccessTierFeature as canAccessTierFeatureSnap,
   canAccessAI as canAccessAISnap,
@@ -109,7 +108,7 @@ export function canAccessFeatureForUser(user, feature) {
 export function userCanAccessLeads(user) {
   if (!user) return false;
 
-  return canAccessLeadsSnap(companyFromUser(user));
+  return canAccessFeatureForUser(user, 'leads');
 }
 
 export function userCanAccessIVR(user) {

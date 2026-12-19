@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { settingsApi } from '../api';
+import { settingsApi, notificationsApi } from '../api';
 import { useAuth } from '../context/AuthContext';
 import LoadingSpinner from '../components/LoadingSpinner';
 import {
@@ -15,6 +15,7 @@ import AccountProfileCard from '../components/settings/AccountProfileCard';
 import TeamNoticeCard from '../components/settings/TeamNoticeCard';
 import IvrConnectionCard from '../components/settings/IvrConnectionCard';
 import SeatTopUpCard from '../components/settings/SeatTopUpCard';
+import InvoicesCard from '../components/settings/InvoicesCard';
 import OrgCustomizationCard from '../components/settings/OrgCustomizationCard';
 import CompanyBrandLogoCard from '../components/settings/CompanyBrandLogoCard';
 import { FEATURE_UNLOCK_HINT } from '../constants/workspaceNav';
@@ -118,24 +119,42 @@ export default function Settings() {
   }, [isSuperAdmin]);
 
   useEffect(() => {
+    if (loading) return undefined;
     const focus = searchParams.get('focus');
     const unlock = searchParams.get('unlock');
     const hash = typeof window !== 'undefined' ? window.location.hash : '';
     const wantPexAi = unlock === 'ai' || unlock === 'aiAdvisor' || hash === '#plan-pex-ai';
-    if (focus !== 'subscription' && !unlock && !wantPexAi) return;
+    if (focus !== 'subscription' && !unlock && !wantPexAi) return undefined;
     setActiveSection('plan');
-    const target =
-      wantPexAi && document.getElementById('plan-pex-ai')
-        ? document.getElementById('plan-pex-ai')
-        : subscriptionRef.current;
-    target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    const timer = setTimeout(() => {
+
+    const scrollToTarget = () => {
+      const target =
+        wantPexAi && document.getElementById('plan-pex-ai')
+          ? document.getElementById('plan-pex-ai')
+          : subscriptionRef.current || document.getElementById(SECTION_IDS.plan);
+      if (!target) return;
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (wantPexAi && target.id === 'plan-pex-ai') {
+        target.classList.add('is-pex-ai-highlight');
+        window.setTimeout(() => target.classList.remove('is-pex-ai-highlight'), 1600);
+      }
+    };
+
+    const frame = window.requestAnimationFrame(scrollToTarget);
+    const retryA = window.setTimeout(scrollToTarget, 350);
+    const retryB = window.setTimeout(scrollToTarget, 900);
+    const timer = window.setTimeout(() => {
       const next = new URLSearchParams(searchParams);
       next.delete('focus');
       setSearchParams(next, { replace: true });
     }, 1200);
-    return () => clearTimeout(timer);
-  }, [searchParams, setSearchParams]);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.clearTimeout(retryA);
+      window.clearTimeout(retryB);
+      window.clearTimeout(timer);
+    };
+  }, [loading, searchParams, setSearchParams]);
 
   useEffect(() => {
     const nodes = navItems.map((item) => document.getElementById(item.hash)).filter(Boolean);
@@ -248,6 +267,7 @@ export default function Settings() {
           <SubscriptionCard />
           <PexAiPlanCard />
           {isSuperAdmin ? <SeatTopUpCard /> : null}
+          <InvoicesCard />
         </section>
 
         {isSuperAdmin ? (
@@ -509,6 +529,66 @@ export default function Settings() {
                 Browser permission: <strong className="text-main">{permStatus}</strong>
                 {permStatus === 'denied' && '. Allow notifications in your browser site settings.'}
               </p>
+              {[
+                {
+                  key: 'alert_missed_calls',
+                  label: 'Missed call alerts',
+                  desc: 'Notify the owner when a call is missed',
+                },
+                {
+                  key: 'alert_system_problems',
+                  label: 'System problem alerts',
+                  desc: 'Notify Super Admin and Managers when a real problem stays open',
+                },
+                {
+                  key: 'alert_daily_summary',
+                  label: 'Daily summary',
+                  desc: 'Morning Today at a glance for this workspace',
+                },
+              ].map((item) => (
+                <label
+                  key={item.key}
+                  className="flex items-center justify-between gap-4 p-3 rounded-xl border border-default cursor-pointer"
+                  style={{ backgroundColor: 'var(--surface-hover)' }}
+                >
+                  <div>
+                    <p className="font-medium text-main text-sm">{item.label}</p>
+                    <p className="text-xs text-muted">{item.desc}</p>
+                  </div>
+                  <input
+                    type="checkbox"
+                    checked={settings[item.key] !== 'false'}
+                    onChange={(e) =>
+                      setSettings({ ...settings, [item.key]: e.target.checked ? 'true' : 'false' })
+                    }
+                    className="w-5 h-5 accent-primary-600"
+                  />
+                </label>
+              ))}
+              <button
+                type="button"
+                className="btn-secondary text-sm"
+                onClick={async () => {
+                  try {
+                    await settingsApi.update({
+                      alert_missed_calls:
+                        settings.alert_missed_calls === 'false' ? 'false' : 'true',
+                      alert_system_problems:
+                        settings.alert_system_problems === 'false' ? 'false' : 'true',
+                      alert_daily_summary:
+                        settings.alert_daily_summary === 'false' ? 'false' : 'true',
+                    });
+                    await notificationsApi.saveDailyPref({
+                      dailySummary: settings.alert_daily_summary !== 'false',
+                    });
+                    setMessage('Alert preferences saved');
+                  } catch (err) {
+                    setMessage(getApiErrorMessage(err, 'Could not save settings'));
+                  }
+                }}
+              >
+                Save alert preferences
+              </button>
             </div>
           </div>
 

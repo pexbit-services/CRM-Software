@@ -184,7 +184,7 @@ export async function handleOAuthCallback(req, providerId, { code, state }) {
     where: {
       OR: [{ email: profile.email }, { oauthProvider: providerId, oauthSubject: profile.subject }],
     },
-    include: { company: true },
+    include: { company: { include: { subscription: true, ivrIntegration: true } } },
   });
 
   if (!user) {
@@ -200,7 +200,7 @@ export async function handleOAuthCallback(req, providerId, { code, state }) {
     user = await prisma.user.update({
       where: { id: user.id },
       data: { oauthProvider: providerId, oauthSubject: profile.subject },
-      include: { company: true },
+      include: { company: { include: { subscription: true, ivrIntegration: true } } },
     });
   }
 

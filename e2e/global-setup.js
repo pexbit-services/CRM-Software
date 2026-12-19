@@ -41,7 +41,7 @@ export default async function globalSetup() {
   });
   const companyB = await createCompanyFactory({
     name: 'E2E Company Beta',
-    modules: ['LEADS', 'FOLLOW_UPS', 'CALLS', 'TEAMS'],
+    modules: ['LEADS', 'IVR', 'AI'],
     plan: 'PROFESSIONAL',
     tier: 'PROFESSIONAL',
   });
@@ -59,6 +59,34 @@ export default async function globalSetup() {
     phone: '9000000002',
     name: 'E2E Super Admin B',
   });
+
+  const roleSeeds = [
+    ['MANAGER', 'manager'],
+    ['TEAM_LEADER', 'leader'],
+    ['SALES_EXECUTIVE', 'sales'],
+    ['TELECALLER', 'telecaller'],
+  ];
+  const rolesA = {};
+  const rolesB = {};
+  let phoneSeq = 11;
+  for (const [preset, key] of roleSeeds) {
+    const userA = await createUserFactory(companyA.id, preset, {
+      email: `${key}.alpha@pexbit.test`,
+      password,
+      phone: `90000000${phoneSeq}`,
+      name: `E2E ${preset} A`,
+    });
+    phoneSeq += 1;
+    const userB = await createUserFactory(companyB.id, preset, {
+      email: `${key}.beta@pexbit.test`,
+      password,
+      phone: `90000000${phoneSeq}`,
+      name: `E2E ${preset} B`,
+    });
+    phoneSeq += 1;
+    rolesA[key] = userA.email;
+    rolesB[key] = userB.email;
+  }
 
   const leadA = await createLeadFactory(companyA.id, {
     customerName: 'Alpha Bin Customer',
@@ -87,12 +115,15 @@ export default async function globalSetup() {
       id: companyA.id,
       name: companyA.name,
       adminEmail: adminA.email,
+      roles: rolesA,
       binCustomer: 'Alpha Bin Customer',
     },
     companyB: {
       id: companyB.id,
       name: companyB.name,
       adminEmail: adminB.email,
+      aiAdminEmail: adminB.email,
+      roles: rolesB,
       binCustomer: 'Beta Only Bin Customer',
     },
   };

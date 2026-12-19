@@ -63,16 +63,12 @@ export function canAccessIVR(company) {
 }
 
 /**
- * Pex AI: explicit AI module, or legacy grandfather (Combo + 6/12 prepaid).
+ * Pex AI is on only when the workspace subscription includes the AI module.
  * Role is not gated here — any seat on an entitled workspace can use AI.
  */
 export function canAccessAI(company) {
   const s = getSubscriptionSnapshot(company);
-  if (s.modules.includes('AI')) return true;
-  // Legacy grandfather until workspaces purchase the AI add-on explicitly.
-  const hasCombo = s.modules.includes('LEADS') && s.modules.includes('IVR');
-  const eligibleCycle = s.billingCycleMonths === 6 || s.billingCycleMonths === 12;
-  return hasCombo && eligibleCycle;
+  return s.modules.includes('AI');
 }
 
 export function canAccessTierFeature(company, feature) {
@@ -83,15 +79,24 @@ export function canAccessTierFeature(company, feature) {
   const list = TIER_FEATURES[tier] || TIER_FEATURES.STARTER;
 
   if (
+    feature === 'emailTemplates' ||
+    feature === 'analytics' ||
+    feature === 'reports' ||
+    feature === 'requestReports' ||
+    feature === 'employees'
+  ) {
+    return false;
+  }
+  if (
     feature === 'leads' ||
-    feature === 'follow-ups' ||
     feature === 'allocations' ||
     feature === 'gmailInbox' ||
-    feature === 'calendar' ||
-    feature === 'recurringFollowUps' ||
     feature === 'rechurn' ||
     feature === 'whatsappTemplates'
   ) {
+    return true;
+  }
+  if (feature === 'follow-ups' || feature === 'calendar' || feature === 'recurringFollowUps') {
     return canAccessLeads(company);
   }
   if (feature === 'interactions') {
@@ -100,16 +105,6 @@ export function canAccessTierFeature(company, feature) {
   // Buying the IVR module unlocks Call Bridge + call history (even on Starter).
   if (feature === 'calls' || feature === 'callBridge') {
     return canAccessIVR(company);
-  }
-  if (feature === 'reports' || feature === 'analytics' || feature === 'requestReports') {
-    if (!list.includes('reports') && !canAccessIVR(company) && !canAccessLeads(company)) {
-      return false;
-    }
-    if (!list.includes('reports')) return false;
-    return canAccessLeads(company) || canAccessIVR(company);
-  }
-  if (feature === 'emailTemplates') {
-    return list.includes('emailAlerts');
   }
   return list.includes(feature);
 }

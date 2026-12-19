@@ -4,6 +4,7 @@ import { reportsApi } from '../api';
 import { useAuth } from '../context/AuthContext';
 import LoadingSpinner from '../components/LoadingSpinner';
 import StatusBadge from '../components/StatusBadge';
+import Avatar from '../components/Avatar';
 import { getApiErrorMessage } from '../utils/apiError';
 import { formatDate } from '../utils/constants';
 
@@ -100,12 +101,15 @@ export default function EmployeePerformance() {
       </Link>
 
       <div className="flex flex-wrap items-start justify-between gap-4 mb-6">
-        <div>
-          <h1 className="text-2xl font-bold text-main">{employee.name}</h1>
-          <p className="text-muted text-sm">
-            {employee.role?.replace(/_/g, ' ')} · {employee.email}
-            {employee.department ? ` · ${employee.department}` : ''}
-          </p>
+        <div className="flex items-center gap-3 min-w-0">
+          <Avatar id={employee.id} name={employee.name} gender={employee.gender} size="lg" />
+          <div className="min-w-0">
+            <h1 className="text-2xl font-bold text-main">{employee.name}</h1>
+            <p className="text-muted text-sm">
+              {employee.role?.replace(/_/g, ' ')} · {employee.email}
+              {employee.department ? ` · ${employee.department}` : ''}
+            </p>
+          </div>
         </div>
         <Link to={`/leads?assignedToId=${id}`} className="btn-secondary text-sm">
           View all leads

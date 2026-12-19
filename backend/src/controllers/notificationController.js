@@ -14,7 +14,9 @@ export const listNotifications = asyncHandler(async (req, res) => {
     unreadOnly: req.query.unread === 'true',
     limit: parseInt(req.query.limit || '50', 10),
   });
-  const enriched = notifications.map((n) => ({
+  const { enrichMissedNotifications } = await import('../ai/pex/missedCallAlerts.js');
+  const withCalls = await enrichMissedNotifications(notifications);
+  const enriched = withCalls.map((n) => ({
     ...n,
     path: resolveNotificationPath(n),
   }));
@@ -24,7 +26,9 @@ export const listNotifications = asyncHandler(async (req, res) => {
 export const poll = asyncHandler(async (req, res) => {
   const since = req.query.since;
   const result = await pollNotifications(req.user.id, req.user.role, req.companyId, { since });
-  const enriched = result.notifications.map((n) => ({
+  const { enrichMissedNotifications } = await import('../ai/pex/missedCallAlerts.js');
+  const withCalls = await enrichMissedNotifications(result.notifications);
+  const enriched = withCalls.map((n) => ({
     ...n,
     path: resolveNotificationPath(n),
   }));
@@ -35,6 +39,24 @@ export const poll = asyncHandler(async (req, res) => {
       unreadCount: result.unreadCount,
     },
   });
+});
+
+export const systemStatus = asyncHandler(async (req, res) => {
+  const { workspaceSystemStatus } = await import('../ai/pex/healthMonitor.js');
+  const data = await workspaceSystemStatus(req.companyId);
+  res.json({ success: true, data });
+});
+
+export const markMissedHandled = asyncHandler(async (req, res) => {
+  const { markMissedAlertHandled } = await import('../ai/pex/missedCallAlerts.js');
+  const data = await markMissedAlertHandled(req.user, req.params.id);
+  res.json({ success: true, data });
+});
+
+export const saveDailyPref = asyncHandler(async (req, res) => {
+  const { saveUserDailyPref } = await import('../ai/pex/dailyInsights.js');
+  const data = await saveUserDailyPref(req.user, req.body?.dailySummary !== false);
+  res.json({ success: true, data });
 });
 
 export const readNotification = asyncHandler(async (req, res) => {

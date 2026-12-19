@@ -1,8 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import {
-  avatarTintIndex,
-  resolveAvatarPresentation,
-} from '../../src/utils/avatarPresentation';
+import { avatarTintIndex, resolveAvatarPresentation } from '../../src/utils/avatarPresentation';
 
 describe('avatar presentation', () => {
   it('gives stable different tint indexes for different people', () => {
@@ -30,8 +27,14 @@ describe('avatar presentation', () => {
   });
 
   it('treats PREFER_NOT_TO_SAY as initials (not boy/girl)', () => {
-    expect(
-      resolveAvatarPresentation({ name: 'Alex', gender: 'PREFER_NOT_TO_SAY' }).mode
-    ).toBe('initials');
+    expect(resolveAvatarPresentation({ name: 'Alex', gender: 'PREFER_NOT_TO_SAY' }).mode).toBe(
+      'initials'
+    );
+  });
+
+  it('does not guess gender from a female or male sounding name', () => {
+    expect(resolveAvatarPresentation({ name: 'Priya Nair', gender: null }).mode).toBe('initials');
+    expect(resolveAvatarPresentation({ name: 'Karan Shah', gender: 'FEMALE' }).mode).toBe('girl');
+    expect(resolveAvatarPresentation({ name: 'Asha Mehta', gender: 'MALE' }).mode).toBe('boy');
   });
 });

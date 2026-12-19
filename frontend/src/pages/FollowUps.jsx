@@ -7,7 +7,7 @@ import LoadingSpinner from '../components/LoadingSpinner';
 import { useLiveSync } from '../hooks/useLiveSync';
 import { getApiErrorMessage } from '../utils/apiError';
 import { formatDate } from '../utils/constants';
-import { userCanAccessAI } from '../utils/planAccess';
+import LockedFeature from '../components/pexai/LockedFeature';
 
 function followUpUrgency(scheduledAt, tab) {
   if (tab === 'missed') return { label: 'Overdue', className: 'urgency urgency--critical' };
@@ -26,7 +26,7 @@ const TABS = [
 
 export default function FollowUps() {
   const { isAdmin, user } = useAuth();
-  const canAI = userCanAccessAI(user);
+  const canAI = user?.aiEntitled === true;
   const toast = useToast();
   const [searchParams, setSearchParams] = useSearchParams();
   const type = searchParams.get('type') || 'today';
@@ -176,13 +176,15 @@ export default function FollowUps() {
                   {isAdmin && <p className="text-xs text-subtle">Employee: {f.employee?.name}</p>}
                 </div>
                 <div className="flex items-center gap-2">
-                  {canAI && (
+                  {canAI ? (
                     <Link
                       to={`/leads/${f.lead.id}?suggest=1`}
                       className="btn-secondary text-sm no-underline"
                     >
                       Suggest message
                     </Link>
+                  ) : (
+                    <LockedFeature className="btn-secondary text-sm">Unlock Pex AI</LockedFeature>
                   )}
                   <button className="btn-primary text-sm" onClick={() => complete(f.id)}>
                     Mark Complete

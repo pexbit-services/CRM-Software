@@ -18,8 +18,14 @@ export default function PlanLocked({ feature: featureProp }) {
       </p>
       <h1 className="text-2xl font-bold text-main mb-2">{hint.title} is locked</h1>
       <p className="text-sm text-muted mb-6">
-        This workspace plan does not include this service. Unlock it with{' '}
-        <strong className="text-main">{hint.need}</strong>.
+        {hint.need === 'This menu is locked' ? (
+          'This menu is locked.'
+        ) : (
+          <>
+            This workspace plan does not include this service. Unlock it with{' '}
+            <strong className="text-main">{hint.need}</strong>.
+          </>
+        )}
       </p>
       <div className="flex flex-wrap gap-2">
         {isAdmin ? (

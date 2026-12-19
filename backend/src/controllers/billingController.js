@@ -8,7 +8,17 @@ import {
   getSubscription,
   verifyPaymentToken,
   verifyRazorpayPayment,
+  createAiCheckoutSession,
+  confirmAiAddonPayment,
+  quoteSubscription,
 } from '../services/billingService.js';
+import { listBillingInvoices } from '../services/billingInvoiceService.js';
+import {
+  fulfillAiPayment,
+  fulfillPlanPayment,
+  fulfillSeatPayment,
+} from '../services/billingFulfillmentService.js';
+import { computeSeatTopUpCost, remainingPrepaidMonths } from '../constants/plans.js';
 import { toSafeUser, userSelectWithCompany } from '../utils/tenant.js';
 import prisma from '../config/db.js';
 import jwt from 'jsonwebtoken';
@@ -107,11 +117,35 @@ export const confirmSeatTopUpPayment = asyncHandler(async (req, res) => {
     paymentId: razorpayPaymentId,
     signature: razorpaySignature,
   });
+  const before = await getSubscription(req.companyId);
+  const monthsLeft = remainingPrepaidMonths(before?.workspaceSubscription?.renewsAt);
+  const seatQuote = computeSeatTopUpCost({
+    modules: before?.modules,
+    billingCycleMonths: before?.billingCycleMonths,
+    addSeats,
+    remainingMonths:
+      before?.workspaceSubscription?.status === 'TRIAL'
+        ? before?.billingCycleMonths || 3
+        : monthsLeft,
+    tier: before?.tier,
+    currentSeatCount: before?.seatCount || 1,
+  });
   const sub = await confirmSeatTopUp(req.companyId, {
     addSeats,
     paymentId: razorpayPaymentId,
   });
   const data = await getSubscription(req.companyId);
+  try {
+    await fulfillSeatPayment({
+      companyId: req.companyId,
+      paymentId: razorpayPaymentId,
+      orderId: razorpayOrderId,
+      quote: { addSeats: seatQuote.addSeats, total: seatQuote.total },
+      payerEmail: req.user?.email,
+    });
+  } catch (err) {
+    console.error('[Billing] seat invoice failed:', err.message);
+  }
   res.json({
     success: true,
     message: `Added ${addSeats} seat(s). Cap is now ${data.effectiveSeats ?? 'unlimited'}.`,
@@ -169,6 +203,19 @@ export const confirmPayment = asyncHandler(async (req, res) => {
 
   await activateSubscription(companyId, { ...entitlement, paymentId: razorpayPaymentId });
 
+  try {
+    const quote = quoteSubscription(entitlement);
+    await fulfillPlanPayment({
+      companyId,
+      paymentId: razorpayPaymentId,
+      orderId: razorpayOrderId,
+      quote,
+      payerEmail: req.user?.email,
+    });
+  } catch (err) {
+    console.error('[Billing] plan invoice failed:', err.message);
+  }
+
   const superAdmin = await prisma.user.findFirst({
     where: { companyId, role: 'SUPER_ADMIN' },
     select: userSelectWithCompany(),
@@ -187,6 +234,56 @@ export const confirmPayment = asyncHandler(async (req, res) => {
     success: true,
     message: 'Payment successful',
     data: { token, user: toSafeUser(superAdmin), paid: true },
+  });
+});
+
+export const invoices = asyncHandler(async (req, res) => {
+  const data = await listBillingInvoices(req.companyId);
+  res.json({ success: true, data });
+});
+
+export const aiCheckout = asyncHandler(async (req, res) => {
+  const order = await createAiCheckoutSession({
+    companyId: req.companyId,
+    customer: {
+      name: req.user.name,
+      email: req.user.email,
+      phone: req.user.phone,
+    },
+  });
+  res.json({ success: true, data: order });
+});
+
+export const confirmAiPayment = asyncHandler(async (req, res) => {
+  const { razorpayOrderId, razorpayPaymentId, razorpaySignature } = req.body;
+  verifyRazorpayPayment({
+    orderId: razorpayOrderId,
+    paymentId: razorpayPaymentId,
+    signature: razorpaySignature,
+  });
+  const quote = await confirmAiAddonPayment(req.companyId, {
+    orderId: razorpayOrderId,
+    paymentId: razorpayPaymentId,
+  });
+  try {
+    await fulfillAiPayment({
+      companyId: req.companyId,
+      paymentId: razorpayPaymentId,
+      orderId: razorpayOrderId,
+      quote,
+      payerEmail: req.user?.email,
+    });
+  } catch (err) {
+    console.error('[Billing] Pex AI invoice failed:', err.message);
+  }
+  const user = await prisma.user.findFirst({
+    where: { id: req.user.id },
+    select: userSelectWithCompany(),
+  });
+  res.json({
+    success: true,
+    message: 'Pex AI unlocked',
+    data: { user: toSafeUser(user), paid: true, quote },
   });
 });
 

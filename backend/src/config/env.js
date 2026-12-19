@@ -149,13 +149,23 @@ export const env = {
    * Pex AI provider: anthropic | self_hosted | none | auto (blank = auto).
    * Anthropic key is server-only — never expose to the browser.
    */
-  aiProvider: cleanEnv(process.env.AI_PROVIDER, ''),
+  aiProvider: cleanEnv(process.env.AI_PROVIDER, 'anthropic'),
   anthropicApiKey: cleanEnv(process.env.ANTHROPIC_API_KEY, ''),
+  aiUserRateLimitPerMin: cleanEnv(process.env.AI_USER_RATE_LIMIT_PER_MIN, '20'),
+  aiDefaultMonthlyCredits: cleanEnv(process.env.AI_DEFAULT_MONTHLY_CREDITS, '500'),
+  aiConversationRetentionDays: cleanEnv(process.env.AI_CONVERSATION_RETENTION_DAYS, '30'),
+  aiMaxInputTokens: cleanEnv(process.env.AI_MAX_INPUT_TOKENS, '8000'),
   aiAnthropicModelHaiku: cleanEnv(process.env.AI_ANTHROPIC_MODEL_HAIKU, 'claude-haiku-5-5'),
   aiAnthropicModelSonnet: cleanEnv(process.env.AI_ANTHROPIC_MODEL_SONNET, 'claude-sonnet-5-5'),
   /** Soft monthly message/credit budget per workspace when AI is entitled. */
   aiCreditsMonthlyDefault: cleanEnv(process.env.AI_CREDITS_MONTHLY_DEFAULT, '500'),
   aiAssistantName: cleanEnv(process.env.AI_ASSISTANT_NAME, 'Pex AI'),
+  /** mock in tests. Live audio uses aws only when this is set to aws. */
+  pexTranscribeProvider: cleanEnv(process.env.PEX_TRANSCRIBE_PROVIDER, ''),
+  pexCallSummaryMinSeconds: cleanEnv(process.env.PEX_CALL_SUMMARY_MIN_SECONDS, '20'),
+  pexCallSummaryMonthlyMinutes: cleanEnv(process.env.PEX_CALL_SUMMARY_MONTHLY_MINUTES, '1000'),
+  aiTranscriptRetentionDays: cleanEnv(process.env.AI_TRANSCRIPT_RETENTION_DAYS, '90'),
+  platformAlertEmail: cleanEnv(process.env.PLATFORM_ALERT_EMAIL, 'infopexbit@gmail.com'),
   /** Private S3 bucket for Amazon Connect call recordings (presigned playback). */
   recordingsBucket: cleanEnv(process.env.RECORDINGS_BUCKET, ''),
   awsRegion: cleanEnv(process.env.AWS_REGION, 'ap-south-1'),

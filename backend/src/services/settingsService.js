@@ -16,6 +16,10 @@ const DEFAULTS = {
   automation_stale_lead_days: '3',
   automation_unassigned_lead_alert: 'true',
   automation_auto_assign_webhook: 'true',
+  alert_missed_calls: 'true',
+  alert_system_problems: 'true',
+  alert_daily_summary: 'true',
+  alert_missed_escalate_minutes: '15',
 };
 
 async function loadAllSettings(companyId) {

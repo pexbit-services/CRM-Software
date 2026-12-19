@@ -473,16 +473,21 @@ export default function Employees() {
               </option>
             ))}
           </select>
-          <select
-            className="input"
-            value={form.gender}
-            onChange={(e) => setForm({ ...form, gender: e.target.value })}
-          >
-            <option value="">Gender (optional)</option>
-            <option value="MALE">Male</option>
-            <option value="FEMALE">Female</option>
-            <option value="PREFER_NOT_TO_SAY">Prefer not to say</option>
-          </select>
+          <div className="flex items-center gap-2">
+            <Avatar name={form.name || 'Employee'} gender={form.gender || null} size="md" />
+            <select
+              className="input flex-1"
+              value={form.gender}
+              onChange={(e) => setForm({ ...form, gender: e.target.value })}
+              aria-label="Gender"
+              required={!editId}
+            >
+              <option value="">{editId ? 'Gender (optional)' : 'Gender *'}</option>
+              <option value="MALE">Male</option>
+              <option value="FEMALE">Female</option>
+              <option value="PREFER_NOT_TO_SAY">Prefer not to say</option>
+            </select>
+          </div>
           <select
             className="input"
             value={form.teamId}

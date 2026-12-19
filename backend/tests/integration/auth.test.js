@@ -60,6 +60,43 @@ describe('Auth API', () => {
     expect(res.status).toBe(401);
   });
 
+  it('resets a registered password after email OTP and rejects the old password', async () => {
+    const { users, password } = await seedTenant(['SUPER_ADMIN']);
+    const email = users.SUPER_ADMIN.email;
+
+    const missing = await api()
+      .post('/api/auth/forgot-password/send')
+      .send({ email: 'missing.user@pexbit.test' });
+    expect(missing.status).toBe(404);
+
+    const sent = await api().post('/api/auth/forgot-password/send').send({ email });
+    expect(sent.status).toBe(200);
+    expect(sent.body.data.challengeId).toBeTruthy();
+    expect(sent.body.data.devOtp).toMatch(/^\d{6}$/);
+
+    const verified = await api().post('/api/auth/forgot-password/verify').send({
+      email,
+      otp: sent.body.data.devOtp,
+      challengeId: sent.body.data.challengeId,
+    });
+    expect(verified.status).toBe(200);
+    expect(verified.body.data.resetToken).toBeTruthy();
+
+    const nextPassword = 'Next@1234A';
+    const saved = await api().post('/api/auth/forgot-password/reset').send({
+      email,
+      newPassword: nextPassword,
+      resetToken: verified.body.data.resetToken,
+    });
+    expect(saved.status).toBe(200);
+    expect(saved.body.message).toBe('Your Password updated');
+
+    const oldLogin = await loginUser(email, password);
+    expect(oldLogin.status).toBe(401);
+    const newLogin = await loginUser(email, nextPassword);
+    expect(newLogin.status).toBe(200);
+  });
+
   it('password change requires current password and policy', async () => {
     const { tokens, users } = await seedTenant(['SUPER_ADMIN']);
     const bad = await api().patch('/api/auth/profile').set(authHeader(tokens.SUPER_ADMIN)).send({

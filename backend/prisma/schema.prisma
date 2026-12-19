@@ -91,8 +91,11 @@ enum AiFeedbackVote {
 
 enum AiActionStatus {
   PENDING
+  PROPOSED
   CONFIRMED
   EXECUTED
+  REJECTED
+  EXPIRED
   CANCELLED
   FAILED
 }
@@ -142,6 +145,9 @@ enum NotificationType {
   REPORT_SHARED
   AI_JOB_DONE
   CALENDAR_EVENT
+  MISSED_CALL
+  SYSTEM_INCIDENT
+  DAILY_INSIGHT
 }
 
 enum CalendarEventType {
@@ -214,10 +220,25 @@ model Company {
   aiUsageDaily            AiUsageDaily[]
   aiFeedback              AiFeedback[]
   aiActions               AiAction[]
+  aiUsage                 AiUsage[]
+  aiUserPreferences       AiUserPreference[]
   callRecordingAccesses   CallRecordingAccess[]
   binItems                BinItem[]
   teams                   Team[]
   calendarEvents          CalendarEvent[]
+  pexEmbeddings           PexEmbedding[]
+  pexCallSummarySetting   PexCallSummarySetting?
+  pexCallTranscripts      PexCallTranscript[]
+  pexCallSummaries        PexCallSummary[]
+  pexCallSummaryJobs      PexCallSummaryJob[]
+  pexCallSummaryFeedback  PexCallSummaryFeedback[]
+  pexTranscriptAccesses   PexTranscriptAccess[]
+  pexMissedCallAlerts     PexMissedCallAlert[]
+  pexIncidents            PexIncident[]
+  pexDailyInsightSends    PexDailyInsightSend[]
+  pexUserAlertPrefs       PexUserAlertPref[]
+  pexShadowModel          PexShadowModel?
+  pexShadowScores         PexShadowScore[]
 
   @@map("companies")
 }
@@ -254,12 +275,16 @@ model User {
   aiConversations         AiConversation[]
   aiFeedback              AiFeedback[]
   aiActions               AiAction[]
+  aiUsage                 AiUsage[]
+  aiUserPreferences       AiUserPreference[]
   callRecordingAccesses   CallRecordingAccess[]
   emailJobs               EmailJob[]
   binDeletes              BinItem[]            @relation("BinDeletedBy")
   teamMemberships         TeamMember[]
   calendarEventsCreated   CalendarEvent[]      @relation("CalendarEventCreator")
   calendarAssignments     CalendarEventAssignee[]
+  pexCallSummaryFeedback  PexCallSummaryFeedback[]
+  pexTranscriptAccesses   PexTranscriptAccess[]
 
   @@unique([companyId, email])
   @@unique([companyId, oauthProvider, oauthSubject])
@@ -427,6 +452,9 @@ model CallLog {
   employee            User?                 @relation(fields: [employeeId], references: [id])
   aiJobs              AiJob[]
   recordingAccesses   CallRecordingAccess[]
+  pexTranscript       PexCallTranscript?
+  pexSummary          PexCallSummary?
+  pexSummaryJob       PexCallSummaryJob?
 
   @@index([companyId, customerPhone])
   @@index([companyId, employeeId])
@@ -498,6 +526,9 @@ model WorkspaceSubscription {
   aiCreditsMonthly     Int      @default(0) @map("ai_credits_monthly")
   aiCreditsUsed        Int      @default(0) @map("ai_credits_used")
   aiCreditsResetAt     DateTime? @map("ai_credits_reset_at")
+  aiEnabled            Boolean  @default(false) @map("ai_enabled")
+  aiMonthlyCreditLimit Int?     @map("ai_monthly_credit_limit")
+  aiProAccess          String   @default("admins") @map("ai_pro_access")
   startedAt            DateTime @default(now()) @map("started_at")
   renewsAt             DateTime @map("renews_at")
   status               String   @default("TRIAL") // TRIAL | ACTIVE | PAST_DUE | CANCELLED
@@ -516,6 +547,9 @@ model AiConversation {
   companyId String   @map("company_id")
   userId    String   @map("user_id")
   title     String?
+  language  String?
+  modelKey  String?  @map("model_key")
+  effortKey String?  @map("effort_key")
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
@@ -539,6 +573,10 @@ model AiMessage {
   tokensIn       Int?          @map("tokens_in")
   tokensOut      Int?          @map("tokens_out")
   model          String?
+  userId         String?       @map("user_id")
+  language       String?
+  modelKey       String?       @map("model_key")
+  effortKey      String?       @map("effort_key")
   createdAt      DateTime      @default(now()) @map("created_at")
 
   conversation AiConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
@@ -596,6 +634,8 @@ model AiAction {
   status         AiActionStatus @default(PENDING)
   result         Json?
   error          String?
+  confirmedBy    String?        @map("confirmed_by")
+  executedAt     DateTime?      @map("executed_at")
   createdAt      DateTime       @default(now()) @map("created_at")
   updatedAt      DateTime       @updatedAt @map("updated_at")
 
@@ -605,6 +645,44 @@ model AiAction {
 
   @@index([companyId, status, createdAt])
   @@map("ai_actions")
+}
+
+model AiUsage {
+  id           String   @id @default(uuid())
+  companyId    String   @map("company_id")
+  userId       String   @map("user_id")
+  modelKey     String   @map("model_key")
+  effortKey    String   @map("effort_key")
+  inputTokens  Int      @default(0) @map("input_tokens")
+  outputTokens Int      @default(0) @map("output_tokens")
+  toolCalls    Int      @default(0) @map("tool_calls")
+  latencyMs    Int      @default(0) @map("latency_ms")
+  creditsUsed  Int      @default(0) @map("credits_used")
+  status       String
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([companyId, createdAt])
+  @@index([userId, createdAt])
+  @@map("ai_usage")
+}
+
+model AiUserPreference {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  companyId String   @map("company_id")
+  modelKey  String   @default("standard") @map("model_key")
+  effortKey String   @default("medium") @map("effort_key")
+  language  String?
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, companyId])
+  @@map("ai_user_preferences")
 }
 
 model IVRIntegration {
@@ -805,4 +883,247 @@ model EmailJob {
   @@index([status, createdAt])
   @@index([companyId])
   @@map("email_jobs")
+}
+
+/// Tenant-scoped note/search chunks for Pex AI. Local pgvector index is additive.
+model PexEmbedding {
+  id           String    @id @default(uuid())
+  companyId    String    @map("company_id")
+  sourceType   String    @map("source_type")
+  sourceId     String    @map("source_id")
+  chunkIndex   Int       @map("chunk_index")
+  text         String
+  textHash     String    @map("text_hash")
+  embedding    Float[]
+  language     String?
+  leadId       String?   @map("lead_id")
+  assignedToId String?   @map("assigned_to_id")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  deletedAt    DateTime? @map("deleted_at")
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@unique([companyId, sourceType, sourceId, chunkIndex])
+  @@index([companyId, deletedAt])
+  @@index([companyId, leadId])
+  @@index([companyId, assignedToId])
+  @@map("pex_embeddings")
+}
+
+/// Super Admin opt-in for call summaries. Default off. New table only.
+model PexCallSummarySetting {
+  companyId        String    @id @map("company_id")
+  enabled          Boolean   @default(false)
+  minutesUsed      Int       @default(0) @map("minutes_used")
+  minutesResetAt   DateTime? @map("minutes_reset_at")
+  monthlyMinuteCap Int?      @map("monthly_minute_cap")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@map("pex_call_summary_settings")
+}
+
+model PexCallSummaryJob {
+  id         String   @id @default(uuid())
+  companyId  String   @map("company_id")
+  callId     String   @unique @map("call_id")
+  status     String   @default("PENDING")
+  attempts   Int      @default(0)
+  error      String?
+  fixtureKey String?  @map("fixture_key")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  call    CallLog @relation(fields: [callId], references: [id], onDelete: Cascade)
+
+  @@index([companyId, status])
+  @@map("pex_call_summary_jobs")
+}
+
+model PexCallTranscript {
+  id         String    @id @default(uuid())
+  companyId  String    @map("company_id")
+  callId     String    @unique @map("call_id")
+  leadId     String?   @map("lead_id")
+  employeeId String?   @map("employee_id")
+  language   String?
+  confidence Float?
+  text       String
+  segments   Json?
+  createdAt  DateTime  @default(now()) @map("created_at")
+  deletedAt  DateTime? @map("deleted_at")
+  expiresAt  DateTime? @map("expires_at")
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  call    CallLog @relation(fields: [callId], references: [id], onDelete: Cascade)
+
+  @@index([companyId, deletedAt])
+  @@index([companyId, leadId])
+  @@map("pex_call_transcripts")
+}
+
+model PexCallSummary {
+  id                  String    @id @default(uuid())
+  companyId           String    @map("company_id")
+  callId              String    @unique @map("call_id")
+  transcriptId        String    @map("transcript_id")
+  leadId              String?   @map("lead_id")
+  employeeId          String?   @map("employee_id")
+  language            String?
+  shortSummary        String    @map("short_summary")
+  customerRequest     String    @map("customer_request")
+  objections          String
+  promises            Json
+  mood                String
+  nextStep            String    @map("next_step")
+  suggestedFollowUps  Json      @map("suggested_follow_ups")
+  correction          Json?
+  unclear             Boolean   @default(false)
+  createdAt           DateTime  @default(now()) @map("created_at")
+  deletedAt           DateTime? @map("deleted_at")
+
+  company  Company                  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  call     CallLog                  @relation(fields: [callId], references: [id], onDelete: Cascade)
+  feedback PexCallSummaryFeedback[]
+
+  @@index([companyId, deletedAt])
+  @@index([companyId, leadId])
+  @@map("pex_call_summaries")
+}
+
+model PexCallSummaryFeedback {
+  id         String   @id @default(uuid())
+  companyId  String   @map("company_id")
+  summaryId  String   @map("summary_id")
+  userId     String   @map("user_id")
+  vote       String?
+  comment    String?
+  correction Json?
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  company Company        @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  summary PexCallSummary @relation(fields: [summaryId], references: [id], onDelete: Cascade)
+  user    User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([companyId, summaryId])
+  @@map("pex_call_summary_feedback")
+}
+
+model PexTranscriptAccess {
+  id        String   @id @default(uuid())
+  companyId String   @map("company_id")
+  callId    String   @map("call_id")
+  userId    String   @map("user_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([companyId, callId])
+  @@map("pex_transcript_accesses")
+}
+
+/// Open missed-call alert. One open row per company + phone.
+model PexMissedCallAlert {
+  id               String    @id @default(uuid())
+  companyId        String    @map("company_id")
+  phoneKey         String    @map("phone_key")
+  leadId           String?   @map("lead_id")
+  callId           String    @map("call_id")
+  ownerId          String?   @map("owner_id")
+  missCount        Int       @default(1) @map("miss_count")
+  status           String    @default("OPEN")
+  notificationIds  Json      @map("notification_ids")
+  lastMissedAt     DateTime  @map("last_missed_at")
+  escalatedAt      DateTime? @map("escalated_at")
+  resolvedAt       DateTime? @map("resolved_at")
+  resolvedById     String?   @map("resolved_by_id")
+  createdAt        DateTime  @default(now()) @map("created_at")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@index([companyId, phoneKey, status])
+  @@index([companyId, status, lastMissedAt])
+  @@map("pex_missed_call_alerts")
+}
+
+model PexIncident {
+  id          String    @id @default(uuid())
+  companyId   String    @map("company_id")
+  signal      String
+  severity    String
+  status      String    @default("OPEN")
+  failCount   Int       @default(0) @map("fail_count")
+  title       String
+  message     String
+  quietUntil  DateTime? @map("quiet_until")
+  openedAt    DateTime  @default(now()) @map("opened_at")
+  resolvedAt  DateTime? @map("resolved_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@index([companyId, signal, status])
+  @@map("pex_incidents")
+}
+
+model PexDailyInsightSend {
+  id        String   @id @default(uuid())
+  companyId String   @map("company_id")
+  userId    String   @map("user_id")
+  dayKey    String   @map("day_key")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, dayKey])
+  @@index([companyId, dayKey])
+  @@map("pex_daily_insight_sends")
+}
+
+model PexUserAlertPref {
+  userId       String  @id @map("user_id")
+  companyId    String  @map("company_id")
+  dailySummary Boolean @default(true) @map("daily_summary")
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@index([companyId])
+  @@map("pex_user_alert_prefs")
+}
+
+model PexShadowModel {
+  companyId         String    @id @map("company_id")
+  status            String    @default("INSUFFICIENT")
+  closedCount       Int       @default(0) @map("closed_count")
+  convertedCount    Int       @default(0) @map("converted_count")
+  baselineAccuracy  Float?    @map("baseline_accuracy")
+  modelAccuracy     Float?    @map("model_accuracy")
+  beatsBaseline     Boolean   @default(false) @map("beats_baseline")
+  optedIn           Boolean   @default(false) @map("opted_in")
+  weights           Json?
+  trainedAt         DateTime? @map("trained_at")
+  updatedAt         DateTime  @updatedAt @map("updated_at")
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@map("pex_shadow_models")
+}
+
+model PexShadowScore {
+  id          String   @id @default(uuid())
+  companyId   String   @map("company_id")
+  leadId      String   @unique @map("lead_id")
+  ruleScore   Int      @map("rule_score")
+  shadowScore Int      @map("shadow_score")
+  why         Json
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@index([companyId])
+  @@map("pex_shadow_scores")
 }

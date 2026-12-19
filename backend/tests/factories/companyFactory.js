@@ -1,4 +1,5 @@
 import { createCompany } from '../../src/services/companyService.js';
+import { activateAiAddon } from '../../src/services/subscriptionService.js';
 
 let companySeq = 0;
 
@@ -9,7 +10,7 @@ let companySeq = 0;
 export async function createCompanyFactory(overrides = {}) {
   companySeq += 1;
   const n = companySeq;
-  return createCompany({
+  const company = await createCompany({
     name: overrides.name || `Test Company ${n}`,
     plan: overrides.plan || 'STARTER',
     modules: overrides.modules || ['LEADS'],
@@ -20,4 +21,9 @@ export async function createCompanyFactory(overrides = {}) {
     contactPhone: overrides.contactPhone || `900001${String(n).padStart(4, '0')}`.slice(0, 10),
     ...overrides,
   });
+  const modules = overrides.modules || ['LEADS'];
+  if (modules.includes('AI')) {
+    await activateAiAddon(company.id);
+  }
+  return company;
 }

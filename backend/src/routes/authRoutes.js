@@ -11,6 +11,9 @@ import {
   oauthCallback,
   sendEmailOtp,
   verifyEmailOtp,
+  sendForgotPasswordOtp,
+  verifyForgotPasswordOtp,
+  resetForgotPassword,
   sendPhoneOtp,
   verifyPhoneOtp,
   triggerWelcome,
@@ -25,6 +28,9 @@ router.get('/oauth/:provider', oauthStart);
 router.get('/oauth/:provider/callback', oauthCallback);
 router.post('/email-otp/send', sendEmailOtp);
 router.post('/email-otp/verify', verifyEmailOtp);
+router.post('/forgot-password/send', sendForgotPasswordOtp);
+router.post('/forgot-password/verify', verifyForgotPasswordOtp);
+router.post('/forgot-password/reset', resetForgotPassword);
 router.post('/phone-otp/send', optionalAuthenticate, sendPhoneOtp);
 router.post('/phone-otp/verify', verifyPhoneOtp);
 router.post('/register', register);

@@ -24,17 +24,8 @@ router.get(
   requireModuleFeature('reports'),
   exportEmployeeReport
 );
-router.get(
-  '/employees/:id/performance',
-  requireModuleFeature('reports'),
-  employeePerformanceDetail
-);
-router.get(
-  '/teams/:teamId/performance',
-  managerOrSuperAdmin,
-  requireModuleFeature('reports'),
-  teamPerformanceDetail
-);
+router.get('/employees/:id/performance', employeePerformanceDetail);
+router.get('/teams/:teamId/performance', managerOrSuperAdmin, teamPerformanceDetail);
 router.get('/calls', managerOrSuperAdmin, requireModuleFeature('callBridge'), callReport);
 router.get('/campaigns', managerOrSuperAdmin, requireModuleFeature('reports'), campaignReport);
 router.get('/conversions', managerOrSuperAdmin, requireModuleFeature('reports'), conversionReport);

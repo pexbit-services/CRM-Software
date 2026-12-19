@@ -220,5 +220,12 @@ export async function upsertNormalizedCall(companyId, input) {
     enqueuePulseReasoningIfEligible(companyId, lead.id).catch(() => {});
   }
 
+  try {
+    const { onNormalizedCallSaved } = await import('../ai/pex/missedCallAlerts.js');
+    await onNormalizedCallSaved(companyId, callLog);
+  } catch {
+    /* Alert tables are additive. Call save must still succeed. */
+  }
+
   return { callLog, created };
 }

@@ -20,7 +20,12 @@ export async function loginAs(page, { email, password, companyName } = {}) {
       /* ignore */
     }
   });
-  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.goto('about:blank');
+  try {
+    await page.goto('/login', { waitUntil: 'domcontentloaded' });
+  } catch {
+    await page.goto('/login', { waitUntil: 'domcontentloaded' });
+  }
   await expect(page.getByRole('button', { name: /^Sign in$/i })).toBeEnabled({
     timeout: 20000,
   });

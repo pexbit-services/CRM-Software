@@ -13,6 +13,9 @@ const TYPE_ICONS = {
   FOLLOW_UP_REMINDER: '📅',
   MISSED_FOLLOW_UP: '⚠️',
   CALL_RECORDING: '🎙️',
+  MISSED_CALL: '📞',
+  SYSTEM_INCIDENT: '⚠️',
+  DAILY_INSIGHT: '🗓️',
   DUPLICATE_LEAD: '🔄',
   CALENDAR_EVENT: '🗓️',
 };

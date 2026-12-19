@@ -74,7 +74,7 @@ export default function Interactions() {
         at: c.startedAt || c.createdAt,
         kind: c.callType || 'Call',
         title: c.customerPhone || c.lead?.customerName || 'Number',
-        detail: c.callStatus || 'Logged',
+        detail: c.pexSummary?.shortSummary || c.callStatus || 'Logged',
         to: c.leadId ? `/leads/${c.leadId}` : '/calls',
       })),
     ];

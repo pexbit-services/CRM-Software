@@ -3,6 +3,7 @@ import prisma from '../config/db.js';
 import { env } from '../config/env.js';
 import { invalidateDashboardCaches } from '../utils/cache.js';
 import { logActivity } from './leadActivityService.js';
+import { queueLeadNotes } from '../ai/pex/ragIndex.js';
 import {
   binExpiresAt as binExpiresAtUtc,
   daysUntilPurge as daysUntilPurgeUtc,
@@ -140,6 +141,9 @@ export async function softDeleteLeads({ companyId, leadIds, deletedBy }) {
     }
   }
 
+  await queueLeadNotes(companyId, ids, 'delete');
+  const { hideCallSummariesForLeads } = await import('../ai/pex/callSummaryPipeline.js');
+  await hideCallSummariesForLeads(companyId, ids).catch(() => {});
   await invalidateDashboardCaches(companyId);
   return { count: leads.length, batchId, leads };
 }
@@ -236,6 +240,9 @@ export async function restoreBatch({ companyId, batchId }) {
     await tx.binItem.deleteMany({ where: { companyId, batchId } });
   });
 
+  await queueLeadNotes(companyId, companyLeadIds, 'restore');
+  const { restoreCallSummariesForLeads } = await import('../ai/pex/callSummaryPipeline.js');
+  await restoreCallSummariesForLeads(companyId, companyLeadIds).catch(() => {});
   await invalidateDashboardCaches(companyId);
   return { restored: true, batchId };
 }
@@ -282,9 +289,31 @@ export async function permanentlyDeleteBatch({ companyId, batchId }) {
     err.statusCode = 404;
     throw err;
   }
+  const doomedNotes = await prisma.note.findMany({
+    where: { deleteBatchId: batchId, deletedAt: { not: null }, lead: { companyId } },
+    select: { id: true },
+  });
+  const doomedLeads = await prisma.binItem.findMany({
+    where: { companyId, batchId, itemType: 'LEAD' },
+    select: { itemId: true },
+  });
+  const doomedLeadIds = doomedLeads.map((row) => row.itemId).filter(Boolean);
   await prisma.$transaction(async (tx) => {
     await permanentlyRemoveBatch(tx, companyId, batchId);
   });
+  queueLeadNotes(companyId, [], 'purge');
+  if (doomedLeadIds.length) {
+    const { purgeCallSummariesForLeads } = await import('../ai/pex/callSummaryPipeline.js');
+    await purgeCallSummariesForLeads(companyId, doomedLeadIds).catch(() => {});
+  }
+  if (doomedNotes.length) {
+    const { deleteSourceChunks } = await import('../ai/pex/ragStore.js');
+    await deleteSourceChunks({
+      companyId,
+      sourceType: 'note',
+      sourceIds: doomedNotes.map((row) => row.id),
+    }).catch(() => {});
+  }
   await invalidateDashboardCaches(companyId);
   return { deleted: true, batchId };
 }
@@ -295,10 +324,33 @@ export async function emptyBin({ companyId }) {
     distinct: ['batchId'],
     select: { batchId: true },
   });
+  const doomedNotes = await prisma.note.findMany({
+    where: { deletedAt: { not: null }, lead: { companyId } },
+    select: { id: true },
+  });
+  const doomedLeads = await prisma.binItem.findMany({
+    where: { companyId, itemType: 'LEAD' },
+    select: { itemId: true },
+  });
   for (const b of batches) {
     await prisma.$transaction(async (tx) => {
       await permanentlyRemoveBatch(tx, companyId, b.batchId);
     });
+  }
+  if (doomedNotes.length) {
+    const { deleteSourceChunks } = await import('../ai/pex/ragStore.js');
+    await deleteSourceChunks({
+      companyId,
+      sourceType: 'note',
+      sourceIds: doomedNotes.map((row) => row.id),
+    }).catch(() => {});
+  }
+  if (doomedLeads.length) {
+    const { purgeCallSummariesForLeads } = await import('../ai/pex/callSummaryPipeline.js');
+    await purgeCallSummariesForLeads(
+      companyId,
+      doomedLeads.map((row) => row.itemId)
+    ).catch(() => {});
   }
   await invalidateDashboardCaches(companyId);
   return { batches: batches.length };
@@ -330,9 +382,20 @@ export async function purgeExpiredBinItems({ dryRun = false, companyId } = {}) {
 
   let purged = 0;
   for (const row of expired) {
+    const doomedLeads = await prisma.binItem.findMany({
+      where: { companyId: row.companyId, batchId: row.batchId, itemType: 'LEAD' },
+      select: { itemId: true },
+    });
     await prisma.$transaction(async (tx) => {
       await permanentlyRemoveBatch(tx, row.companyId, row.batchId);
     });
+    if (doomedLeads.length) {
+      const { purgeCallSummariesForLeads } = await import('../ai/pex/callSummaryPipeline.js');
+      await purgeCallSummariesForLeads(
+        row.companyId,
+        doomedLeads.map((item) => item.itemId)
+      ).catch(() => {});
+    }
     purged += 1;
     await invalidateDashboardCaches(row.companyId);
   }

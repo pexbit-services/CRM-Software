@@ -3,6 +3,7 @@ import { billingApi } from '../../api';
 import { useAuth } from '../../context/AuthContext';
 import { openRazorpayCheckout } from '../../utils/razorpayCheckout';
 import { formatInr } from '../../constants/modularPricing';
+import { getApiErrorMessage } from '../../utils/apiError';
 
 export default function SubscriptionCard() {
   const { user, isSuperAdmin, setSessionFromToken } = useAuth();
@@ -29,7 +30,7 @@ export default function SubscriptionCard() {
         }
       } catch (err) {
         if (!cancelled) {
-          setError(err.response?.data?.message || 'Could not load subscription');
+          setError(getApiErrorMessage(err, 'Could not load subscription'));
           if (user?.company) {
             const fallbackSub = {
               plan: user.company.plan,
@@ -86,7 +87,7 @@ export default function SubscriptionCard() {
       setMessage(`Plan updated to ${subRes.data.data?.planDetails?.name || selectedPlanId}`);
       setError('');
     } catch (err) {
-      setError(err.response?.data?.message || 'Plan update failed');
+      setError(getApiErrorMessage(err, 'Plan update failed'));
     } finally {
       setActivating(false);
     }

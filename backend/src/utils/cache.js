@@ -154,7 +154,7 @@ export async function cacheInvalidateOrg(orgId, resources = null) {
 }
 
 export async function invalidateDashboardCaches(companyId) {
-  await cacheInvalidateOrg(companyId, ['dashboard', 'pipeline', 'followups']);
+  await cacheInvalidateOrg(companyId, ['dashboard', 'pipeline', 'followups', 'pex']);
 }
 
 export async function invalidateSettingsCache(companyId) {

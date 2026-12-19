@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
-import { followUpsApi, leadsApi } from '../api';
+import { followUpsApi, leadsApi, notificationsApi } from '../api';
 import { useAuth } from '../context/AuthContext';
 import { useNotifications } from '../context/NotificationContext';
 import { useToast } from '../context/ToastContext';
@@ -12,6 +12,9 @@ const TYPE_LABELS = {
   LEAD_ASSIGNED: 'Lead',
   FOLLOW_UP_REMINDER: 'Follow-up',
   MISSED_FOLLOW_UP: 'Missed',
+  MISSED_CALL: 'Missed call',
+  SYSTEM_INCIDENT: 'System',
+  DAILY_INSIGHT: 'Today',
   CALL_RECORDING: 'Call',
   DUPLICATE_LEAD: 'Activity',
   CALENDAR_EVENT: 'Calendar',
@@ -21,6 +24,9 @@ const TYPE_STYLES = {
   LEAD_ASSIGNED: 'bg-blue-500/15 text-blue-500',
   FOLLOW_UP_REMINDER: 'bg-amber-500/15 text-amber-500',
   MISSED_FOLLOW_UP: 'bg-rose-500/15 text-rose-500',
+  MISSED_CALL: 'bg-rose-500/15 text-rose-500',
+  SYSTEM_INCIDENT: 'bg-amber-500/15 text-amber-500',
+  DAILY_INSIGHT: 'bg-blue-500/15 text-blue-500',
   CALL_RECORDING: 'bg-emerald-500/15 text-emerald-500',
   DUPLICATE_LEAD: 'bg-violet-500/15 text-violet-500',
   CALENDAR_EVENT: 'bg-amber-500/15 text-amber-500',
@@ -44,7 +50,7 @@ function useIsMobile(breakpoint = 640) {
   return mobile;
 }
 
-function SwipeNoticeRow({ n, typeIcons, onOpen, onDismiss, enableSwipe }) {
+function SwipeNoticeRow({ n, typeIcons, onOpen, onDismiss, onHandled, enableSwipe }) {
   const startX = useRef(0);
   const startY = useRef(0);
   const dragging = useRef(false);
@@ -138,6 +144,40 @@ function SwipeNoticeRow({ n, typeIcons, onOpen, onDismiss, enableSwipe }) {
               </span>
             </div>
             <p className="mt-1 break-words text-sm leading-6 text-muted">{n.message}</p>
+            {n.type === 'MISSED_CALL' ? (
+              <div className="mt-2 flex flex-wrap gap-2">
+                {n.callPhone ? (
+                  <a
+                    href={`tel:${n.callPhone}`}
+                    className="btn-secondary text-xs"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    Call
+                  </a>
+                ) : null}
+                {n.leadId ? (
+                  <Link
+                    to={`/leads/${n.leadId}`}
+                    className="btn-secondary text-xs"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    Customer
+                  </Link>
+                ) : null}
+                {!n.handled ? (
+                  <button
+                    type="button"
+                    className="btn-secondary text-xs"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onHandled?.(n);
+                    }}
+                  >
+                    Handled
+                  </button>
+                ) : null}
+              </div>
+            ) : null}
             <div className="mt-2 flex items-center justify-between gap-3">
               <p className="min-w-0 truncate text-[11px] text-subtle">{formatDate(n.createdAt)}</p>
               <span className="inline-flex h-2.5 w-2.5 shrink-0 rounded-full bg-primary-500" />
@@ -158,6 +198,7 @@ function InboxPanel({
   onMarkAllRead,
   onItemClick,
   onDismiss,
+  onHandled,
   onClose,
   typeIcons,
   enableSwipe,
@@ -226,6 +267,7 @@ function InboxPanel({
                 enableSwipe={enableSwipe}
                 onOpen={onItemClick}
                 onDismiss={onDismiss}
+                onHandled={onHandled}
               />
             ))}
           </div>
@@ -408,6 +450,14 @@ export default function NotificationBell() {
     onMarkAllRead,
     onItemClick,
     onDismiss,
+    onHandled: async (n) => {
+      try {
+        await notificationsApi.markHandled(n.id);
+        await refresh();
+      } catch {
+        /* ignore */
+      }
+    },
     onClose: () => setOpen(false),
     typeIcons,
     enableSwipe: isMobile,

@@ -21,11 +21,14 @@ import {
 } from '../services/oauthService.js';
 import {
   assertEmailVerifyToken,
+  assertPasswordResetToken,
   assertPhoneVerifyToken,
+  consumePasswordResetChallenge,
   sendAuthEmailOtp,
   sendAuthPhoneOtp,
   verifyAuthEmailOtp,
   verifyAuthPhoneOtp,
+  verifyPasswordResetOtp,
 } from '../services/authOtpService.js';
 import { normalizeIndianMobile } from '../utils/maskContact.js';
 import { assertPassword } from '../utils/passwordPolicy.js';
@@ -67,7 +70,7 @@ async function resolveCompanyForExistingWorkspace(companyName) {
 async function resolveLoginUser(emailLower, companyName) {
   const candidates = await prisma.user.findMany({
     where: { email: emailLower, status: 'ACTIVE' },
-    include: { company: true },
+    include: { company: { include: { subscription: true, ivrIntegration: true } } },
   });
 
   if (!candidates.length) return { user: null, message: 'Invalid email or password' };
@@ -173,6 +176,87 @@ export const verifyEmailOtp = asyncHandler(async (req, res) => {
     success: true,
     message: 'Email verified',
     data,
+  });
+});
+
+export const sendForgotPasswordOtp = asyncHandler(async (req, res) => {
+  const email = String(req.body?.email || '')
+    .trim()
+    .toLowerCase();
+  if (!email) {
+    return res.status(400).json({ success: false, message: 'Email is required' });
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return res.status(400).json({ success: false, message: 'Enter a valid email address' });
+  }
+
+  const registered = await prisma.user.findFirst({
+    where: { email, status: 'ACTIVE' },
+    select: { id: true },
+  });
+  if (!registered) {
+    return res.status(404).json({
+      success: false,
+      message: 'No account found for this registered email',
+    });
+  }
+
+  const data = await sendAuthEmailOtp(email, 'password-reset');
+  res.json({
+    success: true,
+    message: 'Verification code sent to your email',
+    data,
+  });
+});
+
+export const verifyForgotPasswordOtp = asyncHandler(async (req, res) => {
+  const { email, otp, challengeId } = req.body;
+  if (!email || !otp) {
+    return res
+      .status(400)
+      .json({ success: false, message: 'Email and verification code are required' });
+  }
+  const data = await verifyPasswordResetOtp({ email, otp, challengeId });
+  res.json({
+    success: true,
+    message: 'Email verified',
+    data,
+  });
+});
+
+export const resetForgotPassword = asyncHandler(async (req, res) => {
+  const email = String(req.body?.email || '')
+    .trim()
+    .toLowerCase();
+  const { newPassword, resetToken } = req.body || {};
+  if (!email || !newPassword) {
+    return res.status(400).json({ success: false, message: 'Email and new password are required' });
+  }
+
+  const decoded = await assertPasswordResetToken(resetToken, email);
+  assertPassword(newPassword);
+
+  const users = await prisma.user.findMany({
+    where: { email, status: 'ACTIVE' },
+    select: { id: true },
+  });
+  if (!users.length) {
+    return res.status(404).json({
+      success: false,
+      message: 'No account found for this registered email',
+    });
+  }
+
+  const passwordHash = await bcrypt.hash(newPassword, 10);
+  await prisma.user.updateMany({
+    where: { email, status: 'ACTIVE' },
+    data: { passwordHash },
+  });
+  await consumePasswordResetChallenge(decoded.challengeId);
+
+  res.json({
+    success: true,
+    message: 'Your Password updated',
   });
 });
 

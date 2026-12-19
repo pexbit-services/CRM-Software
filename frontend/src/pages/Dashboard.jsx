@@ -1,9 +1,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { reportsApi, followUpsApi, employeesApi, leadsApi, authApi } from '../api';
+import {
+  reportsApi,
+  followUpsApi,
+  employeesApi,
+  leadsApi,
+  authApi,
+  notificationsApi,
+} from '../api';
 import { useAuth } from '../context/AuthContext';
 import { useOrgSettings } from '../context/OrgSettingsContext';
 import { useToast } from '../context/ToastContext';
+import PexAiDashboardCard from '../components/pexai/PexAiDashboardCard';
 import EnterpriseAIAdvisor from '../components/EnterpriseAIAdvisor';
 import AssignWaitingDialog from '../components/AssignWaitingDialog';
 import Avatar from '../components/Avatar';
@@ -14,6 +22,7 @@ import EmptyMotionAvatar from '../components/dashboard/EmptyMotionAvatar';
 import EmployeePulseCard from '../components/dashboard/EmployeePulseCard';
 import FloorRiskCard from '../components/dashboard/FloorRiskCard';
 import ReplyQueueCard from '../components/dashboard/ReplyQueueCard';
+import PlanValidityBanner from '../components/dashboard/PlanValidityBanner';
 import ShiftCallStack from '../components/dashboard/ShiftCallStack';
 import SourcesOriginChart from '../components/dashboard/SourcesOriginChart';
 import {
@@ -31,7 +40,7 @@ import { useDashDragScroll } from '../hooks/useDashDragScroll';
 import { getApiErrorMessage } from '../utils/apiError';
 import { SOURCE_LABELS, STATUS_LABELS, formatDate } from '../utils/constants';
 import { funnelStageKeys, pickBestNextCall, computeLeadScore } from '../utils/leadScore';
-import { userCanAccessLeads, userCanAccessIVR, userCanAccessAI } from '../utils/planAccess';
+import { userCanAccessLeads, userCanAccessIVR } from '../utils/planAccess';
 
 const DASH_CACHE_PREFIX = 'crm-dash-snap-v1:';
 
@@ -101,9 +110,7 @@ export default function Dashboard() {
 
   const hasLeads = userCanAccessLeads(user);
   const hasIvr = userCanAccessIVR(user);
-  const canAI = userCanAccessAI(user);
-  // AI is plan-gated (AI module or legacy Combo 6/12) for every role.
-  const showEnterpriseAdvisor = showWidget('advisor') && canAI;
+  const showPexAiCard = showWidget('advisor');
 
   const cacheScope =
     user?.companyId || user?.company?.id || user?.companyName || user?.id || 'local';
@@ -118,6 +125,7 @@ export default function Dashboard() {
   const [dueFollowUps, setDueFollowUps] = useState(() => cachedSnap?.dueFollowUps ?? 0);
   const [loading, setLoading] = useState(() => !cachedSnap?.data);
   const [error, setError] = useState('');
+  const [systemChip, setSystemChip] = useState('All clear');
   const [refreshing, setRefreshing] = useState(false);
   const [assignOpen, setAssignOpen] = useState(false);
   const [completingId, setCompletingId] = useState(null);
@@ -361,6 +369,22 @@ export default function Dashboard() {
     authApi.triggerWelcome().catch(() => {});
   }, [user?.id]);
 
+  useEffect(() => {
+    if (!user?.id) return undefined;
+    let cancelled = false;
+    notificationsApi
+      .systemStatus()
+      .then((res) => {
+        if (!cancelled) setSystemChip(res.data?.data?.label || 'All clear');
+      })
+      .catch(() => {
+        if (!cancelled) setSystemChip('All clear');
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [user?.id]);
+
   const menuFor = useCallback(
     (id, { openPath, filters } = {}) => ({
       onRename: (name) => {
@@ -465,7 +489,7 @@ export default function Dashboard() {
     const due = dueFollowUps || data?.todayFollowUps || 0;
     const wait = unassignedCount;
     const open = openCustomers;
-    const missed = data?.missedCalls || 0;
+    const missed = data?.unreturnedMissedCalls ?? data?.missedCalls ?? 0;
     const firstName =
       String(user?.name || 'there')
         .trim()
@@ -815,7 +839,7 @@ export default function Dashboard() {
   if (!data) return null;
 
   const answered = data.answeredCalls ?? 0;
-  const missed = data.missedCalls ?? 0;
+  const missed = data.unreturnedMissedCalls ?? data.missedCalls ?? 0;
   const totalCalls = data.totalCalls ?? answered + missed;
   const hasCustomers = (data.totalLeads || 0) > 0;
 
@@ -830,6 +854,7 @@ export default function Dashboard() {
       className={`page-enter dash-v2${refreshing ? ' is-refreshing' : ''}`}
       aria-busy={refreshing ? 'true' : undefined}
     >
+      <PlanValidityBanner />
       <section className="dash-v2__welcome" aria-label="Welcome">
         <div className="dash-v2__welcome-left">
           {org?.logoUrl ? (
@@ -850,6 +875,9 @@ export default function Dashboard() {
           <div className="dash-v2__welcome-copy">
             <p className="dash-v2__hello">Welcome {firstName}</p>
             <h1 className="dash-v2__title">Home</h1>
+            <p className="text-xs text-muted" role="status">
+              {systemChip}
+            </p>
           </div>
         </div>
         <div className="dash-v2__tools">
@@ -922,6 +950,8 @@ export default function Dashboard() {
           </button>
         </div>
       ) : null}
+
+      {showPexAiCard ? <PexAiDashboardCard /> : null}
 
       <div className="dash-v2__shell">
         <div className="dash-v2__main">
@@ -1544,7 +1574,7 @@ export default function Dashboard() {
             </section>
           ) : null}
 
-          {showEnterpriseAdvisor && hasCustomers ? (
+          {hasLeads && hasCustomers ? (
             <EnterpriseAIAdvisor
               data={data}
               followUps={todayFollowUps}
@@ -1552,8 +1582,6 @@ export default function Dashboard() {
               missedFollowUps={missedFollowUps}
               employees={employees}
               statusLabels={statusLabels}
-              replyLeads={filteredLeads}
-              unassignedCount={unassignedCount}
             />
           ) : null}
         </div>

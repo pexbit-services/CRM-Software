@@ -75,13 +75,10 @@ export function canAccessIVR(company) {
   return company?.ivrIntegration?.status === 'CONNECTED';
 }
 
-/** Explicit AI module, or legacy Combo + 6/12 grandfather. */
+/** Pex AI is on only when the workspace has the AI module. */
 export function canAccessAI(company) {
   const s = getSubscriptionSnapshot(company);
-  if (s.modules.includes('AI')) return true;
-  const hasCombo = s.modules.includes('LEADS') && s.modules.includes('IVR');
-  const eligibleCycle = s.billingCycleMonths === 6 || s.billingCycleMonths === 12;
-  return hasCombo && eligibleCycle;
+  return s.modules.includes('AI');
 }
 
 export function canAccessTierFeature(company, feature) {
@@ -92,15 +89,24 @@ export function canAccessTierFeature(company, feature) {
   const list = TIER_FEATURES[tier] || TIER_FEATURES.STARTER;
 
   if (
+    feature === 'emailTemplates' ||
+    feature === 'analytics' ||
+    feature === 'reports' ||
+    feature === 'requestReports' ||
+    feature === 'employees'
+  ) {
+    return false;
+  }
+  if (
     feature === 'leads' ||
-    feature === 'follow-ups' ||
     feature === 'allocations' ||
     feature === 'gmailInbox' ||
-    feature === 'calendar' ||
-    feature === 'recurringFollowUps' ||
     feature === 'rechurn' ||
     feature === 'whatsappTemplates'
   ) {
+    return true;
+  }
+  if (feature === 'follow-ups' || feature === 'calendar' || feature === 'recurringFollowUps') {
     return canAccessLeads(company);
   }
   if (feature === 'interactions') {
@@ -108,13 +114,6 @@ export function canAccessTierFeature(company, feature) {
   }
   if (feature === 'calls' || feature === 'callBridge') {
     return canAccessIVR(company);
-  }
-  if (feature === 'reports' || feature === 'analytics' || feature === 'requestReports') {
-    if (!list.includes('reports')) return false;
-    return canAccessLeads(company) || canAccessIVR(company);
-  }
-  if (feature === 'emailTemplates') {
-    return list.includes('emailAlerts');
   }
   return list.includes(feature);
 }

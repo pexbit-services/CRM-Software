@@ -4,6 +4,9 @@ export const authApi = {
   setupStatus: () => client.get('/auth/setup-status'),
   sendEmailOtp: (data) => client.post('/auth/email-otp/send', data),
   verifyEmailOtp: (data) => client.post('/auth/email-otp/verify', data),
+  sendForgotPasswordOtp: (data) => client.post('/auth/forgot-password/send', data),
+  verifyForgotPasswordOtp: (data) => client.post('/auth/forgot-password/verify', data),
+  resetForgotPassword: (data) => client.post('/auth/forgot-password/reset', data),
   sendPhoneOtp: (data) => client.post('/auth/phone-otp/send', data),
   verifyPhoneOtp: (data) => client.post('/auth/phone-otp/verify', data),
   register: (data) => client.post('/auth/register', data),
@@ -27,6 +30,9 @@ export const billingApi = {
   checkoutPublic: (data) => client.post('/billing/checkout/public', data),
   seatCheckout: (data) => client.post('/billing/seats/checkout', data),
   seatConfirm: (data) => client.post('/billing/seats/confirm', data),
+  invoices: () => client.get('/billing/invoices'),
+  aiCheckout: () => client.post('/billing/ai/checkout'),
+  aiConfirm: (data) => client.post('/billing/ai/confirm', data),
 };
 
 export const ivrApi = {
@@ -115,6 +121,9 @@ export const notificationsApi = {
   markAllRead: () => client.patch('/notifications/read-all'),
   broadcast: (data) => client.post('/notifications/broadcast', data),
   shareReport: (data) => client.post('/notifications/share-report', data),
+  systemStatus: () => client.get('/notifications/system-status'),
+  markHandled: (id) => client.post(`/notifications/${id}/handled`),
+  saveDailyPref: (data) => client.put('/notifications/daily-pref', data),
 };
 
 export const settingsApi = {
@@ -140,6 +149,21 @@ export const aiApi = {
   pulse: (leadId) => client.post(`/ai/pulse/${leadId}`),
   getJob: (jobId) => client.get(`/ai/jobs/${jobId}`),
   listJobs: (params) => client.get('/ai/jobs', { params }),
+  pexCatalog: () => client.get('/ai/pex/catalog'),
+  savePexPreference: (data) => client.put('/ai/pex/preference', data),
+  pexPriorities: () => client.get('/ai/pex/priorities'),
+  pexFeedback: (data) => client.post('/ai/pex/feedback', data),
+  pexUsage: () => client.get('/ai/pex/usage'),
+  savePexProAccess: (data) => client.put('/ai/pex/pro-access', data),
+  savePexCallSummaries: (data) => client.put('/ai/pex/call-summaries', data),
+  savePexShadowScore: (data) => client.put('/ai/pex/shadow-score', data),
+  pexCallTranscript: (callId) => client.get(`/ai/pex/calls/${callId}/transcript`),
+  pexCallSummaryFeedback: (id, data) => client.post(`/ai/pex/call-summaries/${id}/feedback`, data),
+  pexConversations: () => client.get('/ai/pex/conversations'),
+  pexConversation: (id) => client.get(`/ai/pex/conversations/${id}`),
+  deletePexConversation: (id) => client.delete(`/ai/pex/conversations/${id}`),
+  confirmPexAction: (id) => client.post(`/ai/pex/actions/${id}/confirm`),
+  rejectPexAction: (id) => client.post(`/ai/pex/actions/${id}/reject`),
 };
 
 export const binApi = {

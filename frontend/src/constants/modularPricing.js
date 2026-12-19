@@ -5,9 +5,17 @@ export const PER_USER_MONTH_PRICES = {
   IVR: { 3: 899, 6: 599, 12: 399 },
 };
 
-/** Pex AI add-on (workspace / month). Placeholder until priced. */
-export const AI_ADDON_MONTHLY_INR = null; // [ADD PRICE]
+/** Pex AI add-on (workspace / month), before GST. */
+export const AI_ADDON_MONTHLY_INR = 9999;
+export const GST_RATE = 0.18;
 export const AI_ASSISTANT_NAME = 'Pex AI';
+
+export function aiAddonQuote() {
+  const base = AI_ADDON_MONTHLY_INR;
+  const gst = Math.round(base * GST_RATE * 100) / 100;
+  const total = Math.round((base + gst) * 100) / 100;
+  return { base, gstRate: GST_RATE, gstPercent: 18, gst, total };
+}
 
 export const COMBO_PRICE_OVERRIDES = {
   6: 999,

@@ -57,7 +57,9 @@ export const listCalls = asyncHandler(async (req, res) => {
     prisma.callLog.count({ where }),
   ]);
 
-  res.json({ success: true, data: calls, pagination: { page, limit, total } });
+  const { attachCallSummaries } = await import('../ai/pex/callSummaryView.js');
+  const withSummaries = await attachCallSummaries(calls, req.user);
+  res.json({ success: true, data: withSummaries, pagination: { page, limit, total } });
 });
 
 export const getCall = asyncHandler(async (req, res) => {

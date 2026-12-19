@@ -16,6 +16,7 @@ import { checkPassword } from '../utils/passwordPolicy';
 import { PACKAGE_META, computePrepaidTotal } from '../constants/modularPricing';
 import { markBrandLogoSetupPending } from '../utils/brandLogoSetup';
 import LiquidAuth from '../components/auth/LiquidAuth';
+import ForgotPasswordPanel from '../components/auth/ForgotPasswordPanel';
 
 const REMEMBER_KEY = 'crm-remember-email';
 
@@ -70,6 +71,7 @@ export default function Login() {
   const [emailVerifyToken, setEmailVerifyToken] = useState(null);
   const [emailOtpSent, setEmailOtpSent] = useState(false);
   const [signupStep, setSignupStep] = useState(1);
+  const [forgotOpen, setForgotOpen] = useState(false);
   const { login, setSessionFromToken } = useAuth();
   const navigate = useNavigate();
   const emailOtpRequired = setup.emailOtpRequired !== false;
@@ -440,7 +442,8 @@ export default function Login() {
   };
 
   const handleForgotPassword = () => {
-    setError('Password reset is not available yet. Ask your workspace admin to reset it.');
+    setError('');
+    setForgotOpen(true);
   };
 
   const onPaymentSuccess = async (token) => {
@@ -483,10 +486,10 @@ export default function Login() {
     );
   }
 
-  const renderOtp = () =>
+  const renderOtp = (showLabel = true) =>
     emailOtpRequired ? (
       <div className="lq-extra">
-        <label className="auth-label">Email verification</label>
+        {showLabel ? <label className="auth-label">Email verification</label> : null}
         <InlineEmailOtp
           email={email}
           verified={Boolean(emailVerifyToken)}
@@ -496,6 +499,7 @@ export default function Login() {
           onRequestOtp={sendEmailOtp}
           onVerify={verifyEmailOtp}
           onResend={sendEmailOtp}
+          onCancel={resetEmailVerification}
         />
         {emailVerifyToken && (
           <button type="button" className="lq-link" onClick={resetEmailVerification}>
@@ -513,21 +517,29 @@ export default function Login() {
         onSignIn={handleSignIn}
         onSignUp={handleRegister}
         onForgotPassword={handleForgotPassword}
+        forgotOpen={forgotOpen}
+        signInForgot={
+          <ForgotPasswordPanel
+            initialEmail={email || kitEmailValue('in')}
+            onBack={() => {
+              setForgotOpen(false);
+              setError('');
+            }}
+          />
+        }
         error={error || null}
         loading={loading}
         signInExtra={
           <div className="lq-extra">
-            {renderOtp()}
+            {renderOtp(false)}
             <div className="auth-field">
-              <label className="auth-label" htmlFor="companyName">
-                Workspace name
-              </label>
               <input
                 id="companyName"
                 className="auth-input"
                 value={companyName}
                 onChange={(e) => setCompanyName(e.target.value)}
                 placeholder="Optional if you have one workspace"
+                aria-label="Workspace name"
                 autoComplete="organization"
               />
             </div>

@@ -1,0 +1,22 @@
+{
+  "en": {
+    "language": "en-IN",
+    "confidence": 0.93,
+    "text": "Agent: Hello Kiran, this is Neha from sales. Kiran: I want the annual plan. The price of 15000 is too high. Neha: I will send the quote tomorrow. Kiran: Okay, call me on Monday."
+  },
+  "hi": {
+    "language": "hi-IN",
+    "confidence": 0.91,
+    "text": "एजेंट: नमस्ते किरण, मैं नेहा बोल रही हूँ। किरण: मुझे सालाना प्लान चाहिए। कीमत 15000 ज्यादा है। नेहा: मैं कल कोटेशन भेजूँगी। किरण: ठीक है, सोमवार को कॉल करें।"
+  },
+  "hinglish": {
+    "language": "hi-IN",
+    "confidence": 0.9,
+    "text": "Agent: Hello Kiran, main Neha bol rahi hoon. Kiran: Mujhe annual plan chahiye. Price 15000 zyada hai. Neha: Main kal quote bhejungi. Kiran: Theek hai, Monday ko call karna."
+  },
+  "unclear": {
+    "language": "en-IN",
+    "confidence": 0.2,
+    "text": "mm hmm"
+  }
+}

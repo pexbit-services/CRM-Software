@@ -30,7 +30,8 @@
     "test:all": "npm run verify",
     "verify": "node scripts/verify.mjs",
     "ci:local": "node scripts/verify.mjs",
-    "test:db:reset": "node scripts/test-db-reset.mjs"
+    "test:db:reset": "node scripts/test-db-reset.mjs",
+    "ai:eval:live": "node backend/scripts/ai-eval-live.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-lambda": "^3.1187.0",

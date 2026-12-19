@@ -4,11 +4,7 @@ import { buildAdvisorState } from '../utils/enterpriseAdvisorEngine';
 import { useToast } from '../context/ToastContext';
 import { funnelStageKeys } from '../utils/leadScore';
 import { STATUS_LABELS } from '../utils/constants';
-import ReplyQueueCard from './dashboard/ReplyQueueCard';
-import PipelineAiStudio from './dashboard/PipelineAiStudio';
 import EmptyMotionAvatar from './dashboard/EmptyMotionAvatar';
-import { userCanAccessAI } from '../utils/planAccess';
-import { useAuth } from '../context/AuthContext';
 
 const FUNNEL_COLORS = ['#14b8a6', '#3b82f6', '#f43f5e', '#84cc16', '#6366f1', '#a855f7'];
 
@@ -23,13 +19,9 @@ export default function EnterpriseAIAdvisor({
   missedFollowUps = [],
   employees = [],
   statusLabels = STATUS_LABELS,
-  replyLeads = [],
-  unassignedCount = 0,
 }) {
   const navigate = useNavigate();
   const toast = useToast();
-  const { user } = useAuth();
-  const canAI = userCanAccessAI(user);
   const [activeMissionId, setActiveMissionId] = useState(null);
 
   const state = useMemo(
@@ -83,15 +75,8 @@ export default function EnterpriseAIAdvisor({
 
   const maxFunnel = Math.max(...funnel.rows.map((r) => r.value), 1);
 
-  const localTips = state.missions.map((m) => ({
-    id: m.id,
-    title: m.title,
-    summary: m.summary,
-    to: m.steps?.find((s) => s.action === 'navigate' && s.to)?.to || '/leads',
-  }));
-
   return (
-    <div className="pipe-lane page-enter" aria-label="Pipeline and sales copilot">
+    <div className="pipe-lane page-enter" aria-label="Pipeline desk">
       <section className="pipe-desk" aria-label="Pipeline desk">
         <header className="pipe-desk__head">
           <div>
@@ -259,29 +244,6 @@ export default function EnterpriseAIAdvisor({
           </aside>
         </div>
       </section>
-
-      <aside className="ai-bay" aria-label="Sales Copilot">
-        <header className="ai-bay__head">
-          <div className="ai-bay__mark" aria-hidden="true" />
-          <div className="ai-bay__titles">
-            <p className="ai-bay__kicker">Outside pipeline · this company only</p>
-            <h2 className="ai-bay__title">Sales Copilot</h2>
-            <p className="ai-bay__sub">
-              Models, prompts, and reply queue sit beside the pipeline — not inside it — so the
-              stage board stays clean.
-            </p>
-          </div>
-        </header>
-        <div className="ai-bay__body">
-          <PipelineAiStudio
-            variant="bay"
-            canAI={canAI}
-            companyName={user?.companyName || 'Your workspace'}
-            localTips={localTips}
-          />
-          <ReplyQueueCard leads={replyLeads} unassignedCount={unassignedCount} />
-        </div>
-      </aside>
     </div>
   );
 }

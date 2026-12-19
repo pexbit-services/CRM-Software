@@ -236,6 +236,9 @@ export function resolveNotificationPath(notification) {
     return `/leads/${leadId}`;
   }
   if (callId) return `/calls`;
+  if (type === 'MISSED_CALL') return '/calls?callStatus=MISSED';
+  if (type === 'SYSTEM_INCIDENT') return '/dashboard';
+  if (type === 'DAILY_INSIGHT') return '/dashboard';
   if (type === 'MISSED_FOLLOW_UP') return '/follow-ups?type=missed';
   if (type === 'REPORT_SHARED') return '/reports';
   if (type === 'ADMIN_NOTICE') return '/settings';

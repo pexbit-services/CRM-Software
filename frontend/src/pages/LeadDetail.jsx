@@ -9,7 +9,8 @@ import RecordingPlayer from '../components/RecordingPlayer';
 import LoadingSpinner from '../components/LoadingSpinner';
 import LeadPulseBadge from '../components/leads/LeadPulseBadge';
 import { LEAD_STATUSES, SOURCE_LABELS, formatDate, formatDuration } from '../utils/constants';
-import { userCanAccessAI } from '../utils/planAccess';
+import LockedFeature from '../components/pexai/LockedFeature';
+import CallSummaryPanel from '../components/pexai/CallSummaryPanel';
 import { pushDeskRecent, useDeskShelf } from '../hooks/useDeskShelf';
 
 export default function LeadDetail() {
@@ -17,7 +18,7 @@ export default function LeadDetail() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { isAdmin, user } = useAuth();
   const toast = useToast();
-  const canAI = userCanAccessAI(user);
+  const canAI = user?.aiEntitled === true;
   const deskScope =
     user?.companyId || user?.company?.id || user?.companyName || user?.id || 'local';
   const desk = useDeskShelf(deskScope);
@@ -163,6 +164,14 @@ export default function LeadDetail() {
           <div className="mt-2">
             <LeadPulseBadge lead={lead} />
           </div>
+          {user?.role === 'SUPER_ADMIN' && lead.scoreWhy ? (
+            <p className="text-sm text-muted mt-2">
+              Why this score: {(lead.scoreWhy.rule?.reasons || []).join('. ')}
+              {lead.scoreWhy.shadow?.score != null
+                ? ` Shadow score ${lead.scoreWhy.shadow.score} (current score ${lead.scoreWhy.rule?.score}).`
+                : ''}
+            </p>
+          ) : null}
         </div>
         <div className="flex items-center gap-3">
           <button
@@ -274,6 +283,9 @@ export default function LeadDetail() {
                           <p className="mt-1 whitespace-pre-wrap text-main">{c.transcript}</p>
                         </details>
                       )}
+                      {canAI ? (
+                        <CallSummaryPanel call={c} leadId={lead.id} onChanged={load} />
+                      ) : null}
                     </div>
                     <RecordingPlayer
                       callId={c.id}
@@ -380,6 +392,9 @@ export default function LeadDetail() {
             <button className="btn-primary w-full" onClick={handleFollowUp}>
               Schedule
             </button>
+            {!canAI ? (
+              <LockedFeature className="btn-secondary w-full">Unlock Pex AI</LockedFeature>
+            ) : null}
             {canAI && (
               <>
                 <button

@@ -1,7 +1,6 @@
 import { canAccessAI, canAccessTierFeature } from '../utils/moduleAccess.js';
-import { AI_ASSISTANT_NAME } from '../constants/ai.js';
 
-/** Require Pex AI entitlement (AI module, or legacy Combo 6/12). */
+/** Require Pex AI entitlement (AI module bought by the Super Admin). */
 export const requireAIAccess = (req, res, next) => {
   const company = req.user?.company;
   if (!company) {
@@ -10,7 +9,7 @@ export const requireAIAccess = (req, res, next) => {
   if (!canAccessAI(company)) {
     return res.status(403).json({
       success: false,
-      message: `${AI_ASSISTANT_NAME} is locked. Unlock it under Settings → Plan → ${AI_ASSISTANT_NAME}.`,
+      message: 'Pex AI is not active for your company. Ask your Super Admin to unlock it.',
       code: 'AI_REQUIRED',
       feature: 'ai',
       unlockPath: '/settings?unlock=ai#plan-pex-ai',

@@ -10,6 +10,7 @@ import { getNextLeadNumber } from '../services/leadNumberService.js';
 import { checkLeadCapacity } from '../services/planEnforcementService.js';
 import { planLimitMessage } from '../constants/planLimits.js';
 import { enqueuePulseReasoningIfEligible } from '../ai/jobService.js';
+import { queueNoteIndex } from '../ai/pex/ragIndex.js';
 import { invalidateDashboardCaches } from '../utils/cache.js';
 import { softDeleteLeads } from '../services/binService.js';
 import { getTeamMemberUserIds } from '../services/teamService.js';
@@ -99,6 +100,12 @@ export const getLead = asyncHandler(async (req, res) => {
   if (req.employeeScopeId) {
     // Sales employees only see / play their own call logs on the lead
     payload.callLogs = (payload.callLogs || []).filter((c) => c.employeeId === req.employeeScopeId);
+  }
+  const { attachCallSummaries } = await import('../ai/pex/callSummaryView.js');
+  payload.callLogs = await attachCallSummaries(payload.callLogs || [], req.user);
+  if (req.user.role === 'SUPER_ADMIN') {
+    const { shadowViewForAdmin } = await import('../ai/pex/shadowScore.js');
+    payload.scoreWhy = await shadowViewForAdmin(req.companyId, lead);
   }
   res.json({ success: true, data: payload });
 });
@@ -358,6 +365,7 @@ export const addNote = asyncHandler(async (req, res) => {
     include: { author: { select: { id: true, name: true } } },
   });
   await logActivity(id, 'NOTE_ADDED', `Note added by ${req.user.name}`);
+  queueNoteIndex(note.id);
   enqueuePulseReasoningIfEligible(req.companyId, id).catch(() => {});
   res.status(201).json({ success: true, data: note });
 });

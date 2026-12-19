@@ -2,7 +2,7 @@ import { asyncHandler } from '../utils/asyncHandler.js';
 import { enqueueAiJob, getAiJob, listAiJobs } from '../ai/jobService.js';
 import { canAccessAI } from '../utils/moduleAccess.js';
 import { isAiInferenceReady } from '../ai/inferenceClient.js';
-import { getAiProviderName, isAiProviderReady } from '../ai/provider.js';
+import { isAiProviderReady } from '../ai/provider.js';
 import { getAiQuotaSnapshot, checkAiQuota, consumeAiCredits } from '../ai/quota.js';
 import {
   runAdvisorChat,
@@ -24,7 +24,6 @@ export const getAiStatus = asyncHandler(async (req, res) => {
       enabled: entitled,
       aiEntitled: entitled,
       inferenceConfigured: isAiInferenceReady(),
-      provider: getAiProviderName(),
       providerReady: isAiProviderReady(),
       modules: company?.subscription?.modules || req.user.modules,
       billingCycleMonths:

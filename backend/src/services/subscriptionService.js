@@ -14,7 +14,7 @@ export async function upsertTrialSubscription(
   { modules = ['LEADS'], tier = 'STARTER', billingCycleMonths = 3, seatCount = 1, extraSeats } = {}
 ) {
   const pricing = computePrepaidTotal({
-    modules,
+    modules: (Array.isArray(modules) ? modules : ['LEADS']).filter((module) => module !== 'AI'),
     tier,
     billingCycleMonths,
     seatCount: seatCount ?? (extraSeats != null ? Math.max(1, extraSeats) : 1),
@@ -64,11 +64,11 @@ export async function activatePaidSubscription(
     { tier: tier || existing?.tier }
   );
   const pricing = computePrepaidTotal({ modules, tier, billingCycleMonths, seatCount: seats });
-  // Preserve existing AI add-on across package/tier renewals unless already in pricing.
-  const finalModules =
-    existing?.modules?.includes('AI') && !pricing.modules.includes('AI')
-      ? normalizeModules([...pricing.modules, 'AI'])
-      : pricing.modules;
+  // Pex AI unlocks only after the add-on payment. Plan checkout cannot grant it.
+  const planModules = (pricing.modules || []).filter((module) => module !== 'AI');
+  const finalModules = existing?.modules?.includes('AI')
+    ? normalizeModules([...planModules, 'AI'])
+    : planModules;
   const startedAt = new Date();
   const renewsAt = new Date(startedAt);
   renewsAt.setMonth(renewsAt.getMonth() + pricing.months);
@@ -139,6 +139,30 @@ export async function activatePaidSubscription(
   }
 
   return subscription;
+}
+
+/** Unlock Pex AI on an existing subscription. Does not change plan dates. */
+export async function activateAiAddon(companyId, { paymentId } = {}) {
+  const existing = await prisma.workspaceSubscription.findUnique({ where: { companyId } });
+  if (!existing) {
+    throw Object.assign(new Error('Subscription not found'), { statusCode: 404 });
+  }
+  if (existing.modules?.includes('AI')) {
+    return existing;
+  }
+  const modules = normalizeModules([...(existing.modules || []), 'AI']);
+  const aiCreditsMonthly =
+    existing.aiCreditsMonthly > 0
+      ? existing.aiCreditsMonthly
+      : Number(env.aiCreditsMonthlyDefault) || 500;
+  return prisma.workspaceSubscription.update({
+    where: { companyId },
+    data: {
+      modules,
+      aiCreditsMonthly,
+      razorpayPaymentId: paymentId || existing.razorpayPaymentId,
+    },
+  });
 }
 
 /** Apply purchased seat top-up — increases billable seatCount (Enterprise allowed; still billed). */

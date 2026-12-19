@@ -8,6 +8,19 @@ const PERFORMANCE_ROLES = ['SALES_EMPLOYEE', 'MANAGER'];
 /** Leads captured via ad platforms (not Excel / manual import). */
 const AD_LEAD_SOURCES = ['GOOGLE_ADS', 'META_ADS'];
 
+async function unreturnedMissedCount(req, assigneeIds) {
+  try {
+    const { countUnreturnedMisses } = await import('../ai/pex/missedCallAlerts.js');
+    const counted = await countUnreturnedMisses(req.companyId, {
+      userIds: Array.isArray(assigneeIds) ? assigneeIds : undefined,
+    });
+    if (counted != null) return counted;
+  } catch {
+    /* additive tables may be absent on the shared database */
+  }
+  return 0;
+}
+
 function dateFilter(query) {
   const filter = {};
   if (query.fromDate || query.toDate) {
@@ -110,6 +123,7 @@ function emptyDashboardPayload(scopeId) {
     totalCalls: 0,
     answeredCalls: 0,
     missedCalls: 0,
+    unreturnedMissedCalls: 0,
     conversionRate: 0,
     sourceBreakdown: [],
     campaignBreakdown: [],
@@ -297,6 +311,7 @@ async function loadDashboardData(req) {
     totalCalls,
     answeredCalls,
     missedCalls,
+    unreturnedMissedCalls: await unreturnedMissedCount(req, assigneeIds),
     conversionRate,
     sourceBreakdown: sourceBreakdown.map((s) => ({ source: s.source, count: s._count })),
     campaignBreakdown: campaignBreakdown
@@ -508,6 +523,7 @@ export const employeePerformanceDetail = asyncHandler(async (req, res) => {
       presenceStatus: true,
       status: true,
       designation: true,
+      gender: true,
     },
   });
   if (!employee) {
