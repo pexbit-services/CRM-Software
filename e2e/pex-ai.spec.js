@@ -88,11 +88,13 @@ test.describe('Pex AI entitled company', () => {
     await expect(page.getByText('Unlock Pex AI')).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Pex AI locked' })).toHaveCount(0);
     await card.getByRole('button', { name: 'Open chat' }).click();
-    await expect(page.getByRole('button', { name: /Pex AI · Medium/i })).toBeVisible();
-    await page.getByRole('button', { name: /Pex AI · Medium/i }).click();
-    await expect(page.getByText('Pex AI Lite')).toBeVisible();
-    await expect(page.getByText('Pex AI Pro')).toBeVisible();
+    await expect(page.getByRole('button', { name: /Pex AI\s+Medium/i })).toBeVisible();
+    await page.getByRole('button', { name: /Pex AI\s+Medium/i }).click();
+    await page.getByRole('menuitem', { name: /More models/i }).click();
+    await expect(page.getByRole('menuitem', { name: /Pex AI Lite/i })).toBeVisible();
+    await expect(page.getByRole('menuitem', { name: /Pex AI Pro/i })).toBeVisible();
     await expect(page.locator('body')).not.toContainText(/claude|anthropic|sonnet|opus|haiku/i);
+    await page.keyboard.press('Escape');
     const chat = page.getByRole('complementary', { name: 'Pex AI' });
     await chat.getByPlaceholder('Ask Pex AI…').fill('How many follow-ups are left today?');
     await page.evaluate(() => {
