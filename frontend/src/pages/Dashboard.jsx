@@ -11,7 +11,10 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { useOrgSettings } from '../context/OrgSettingsContext';
 import { useToast } from '../context/ToastContext';
-import PexAiDashboardCard from '../components/pexai/PexAiDashboardCard';
+import PexAiDashboardCard, {
+  readPexAiWidgetSide,
+  savePexAiWidgetSide,
+} from '../components/pexai/PexAiDashboardCard';
 import EnterpriseAIAdvisor from '../components/EnterpriseAIAdvisor';
 import AssignWaitingDialog from '../components/AssignWaitingDialog';
 import Avatar from '../components/Avatar';
@@ -111,6 +114,17 @@ export default function Dashboard() {
   const hasLeads = userCanAccessLeads(user);
   const hasIvr = userCanAccessIVR(user);
   const showPexAiCard = showWidget('advisor');
+  const [pexAiSide, setPexAiSide] = useState(() => readPexAiWidgetSide());
+  const movePexAiSide = (side) => {
+    const next = side === 'left' ? 'left' : 'right';
+    setPexAiSide(next);
+    savePexAiWidgetSide(next);
+  };
+  const dropPexAiSide = (side) => (event) => {
+    if (event.dataTransfer?.getData('text/pex-ai-side') !== 'pex-ai') return;
+    event.preventDefault();
+    movePexAiSide(side);
+  };
 
   const cacheScope =
     user?.companyId || user?.company?.id || user?.companyName || user?.id || 'local';
@@ -192,6 +206,10 @@ export default function Dashboard() {
 
   const reload = useCallback(
     async ({ soft = false, keepLoading = false } = {}) => {
+      if (user?.workspaceLocked) {
+        setLoading(false);
+        return;
+      }
       const gen = ++reloadGen.current;
       const keepUi = soft || hasDataRef.current;
       if (keepLoading || !keepUi) setLoading(true);
@@ -321,7 +339,18 @@ export default function Dashboard() {
         }
       }
     },
-    [hasLeads, isAdmin, applySnap, cacheScope, toast, apiParams, range.label, rangeKey, filterCount]
+    [
+      hasLeads,
+      isAdmin,
+      applySnap,
+      cacheScope,
+      toast,
+      apiParams,
+      range.label,
+      rangeKey,
+      filterCount,
+      user?.workspaceLocked,
+    ]
   );
 
   const reloadRef = useRef(reload);
@@ -825,6 +854,14 @@ export default function Dashboard() {
     return ordered;
   }, [stats, statsOrder]);
 
+  if (user?.workspaceLocked) {
+    return (
+      <div className="page-enter dash-v2">
+        <PlanValidityBanner />
+        <p>Your free plan has ended. Subscribe to open the workspace.</p>
+      </div>
+    );
+  }
   if (loading) return <LoadingSpinner className="min-h-[50vh]" />;
   if (error) {
     return (
@@ -951,10 +988,17 @@ export default function Dashboard() {
         </div>
       ) : null}
 
-      {showPexAiCard ? <PexAiDashboardCard /> : null}
-
       <div className="dash-v2__shell">
-        <div className="dash-v2__main">
+        <div
+          className="dash-v2__main"
+          onDragOver={(event) => {
+            if (event.dataTransfer?.types?.includes('text/pex-ai-side')) event.preventDefault();
+          }}
+          onDrop={dropPexAiSide('left')}
+        >
+          {showPexAiCard && pexAiSide === 'left' ? (
+            <PexAiDashboardCard onMoveSide={movePexAiSide} />
+          ) : null}
           <section className="dash-v2__shift" aria-label="Shift focus">
             {orderedShift.map((panelId) => {
               const dragging = draggingId === panelId;
@@ -1586,7 +1630,17 @@ export default function Dashboard() {
           ) : null}
         </div>
 
-        <aside className="dash-v2__aside" aria-label="Workspace shortcuts">
+        <aside
+          className="dash-v2__aside"
+          aria-label="Workspace shortcuts"
+          onDragOver={(event) => {
+            if (event.dataTransfer?.types?.includes('text/pex-ai-side')) event.preventDefault();
+          }}
+          onDrop={dropPexAiSide('right')}
+        >
+          {showPexAiCard && pexAiSide === 'right' ? (
+            <PexAiDashboardCard onMoveSide={movePexAiSide} />
+          ) : null}
           {setupItems.length > 0 ? (
             <div className="dash-v2__card dash-v2__setup">
               <button

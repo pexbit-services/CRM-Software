@@ -7,6 +7,18 @@ function trialEnd(company) {
   return company.trialEndsAt ?? company.trial_ends_at ?? null;
 }
 
+export function trialEndsAtFor(company) {
+  const days = env.trialDays || 10;
+  if (company?.createdAt) {
+    const start = new Date(company.createdAt).getTime();
+    if (!Number.isNaN(start)) return new Date(start + days * 24 * 60 * 60 * 1000);
+  }
+  const stored = trialEnd(company) || company?.subscription?.renewsAt || null;
+  if (!stored) return null;
+  const end = new Date(stored);
+  return Number.isNaN(end.getTime()) ? null : end;
+}
+
 export function hasWorkspaceAccess(company) {
   if (!company) return false;
   if (company.status !== 'ACTIVE') return false;
@@ -16,7 +28,6 @@ export function hasWorkspaceAccess(company) {
   if (sub) {
     if (sub.status === 'CANCELLED') return false;
     if (sub.status === 'ACTIVE' && sub.renewsAt && new Date(sub.renewsAt) > new Date()) return true;
-    if (sub.status === 'TRIAL' && sub.renewsAt && new Date(sub.renewsAt) > new Date()) return true;
     if (sub.status === 'PAST_DUE') return false;
   }
 
@@ -24,14 +35,14 @@ export function hasWorkspaceAccess(company) {
     // Legacy paid without renewsAt on Subscription
     if (!sub?.renewsAt) return true;
   }
-  const ends = trialEnd(company);
+  const ends = trialEndsAtFor(company);
   if (!ends) return true;
-  return new Date(ends) > new Date();
+  return ends.getTime() > Date.now();
 }
 
 export function trialDaysRemaining(company) {
   const ends =
-    company?.subscription?.status === 'TRIAL' ? company.subscription.renewsAt : trialEnd(company);
+    company?.subscription?.status === 'TRIAL' ? trialEndsAtFor(company) : trialEnd(company);
   if (!ends || (company.paidAt && company.subscription?.status !== 'TRIAL')) return null;
   const ms = new Date(ends).getTime() - Date.now();
   if (ms <= 0) return 0;

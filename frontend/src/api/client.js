@@ -56,6 +56,9 @@ client.interceptors.response.use(
         window.location.href = '/login';
       }
     }
+    if (status === 403 && err.response?.data?.code === 'PAYMENT_REQUIRED') {
+      window.dispatchEvent(new Event('crm-subscribe'));
+    }
     return Promise.reject(err);
   }
 );

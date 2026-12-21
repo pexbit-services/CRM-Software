@@ -1,8 +1,8 @@
 export function planValidityEnd(user) {
   const sub = user?.subscription || user?.company?.subscription || null;
   const status = String(sub?.status || user?.subscriptionStatus || '').toUpperCase();
-  const trialEnds = user?.company?.trialEndsAt || user?.trialEndsAt || null;
-  if (status === 'TRIAL' || user?.subscriptionStatus !== 'ACTIVE') {
+  const trialEnds = user?.trialEndsAt || user?.company?.trialEndsAt || null;
+  if (user?.workspaceLocked || status === 'TRIAL' || user?.subscriptionStatus !== 'ACTIVE') {
     return { endsAt: trialEnds || sub?.renewsAt || null, free: true };
   }
   return { endsAt: sub?.renewsAt || trialEnds || null, free: false };

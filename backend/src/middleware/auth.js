@@ -30,7 +30,7 @@ export const authenticate = async (req, res, next) => {
       return res.status(403).json({ success: false, message: 'Company account is suspended' });
     }
 
-    if (!hasWorkspaceAccess(user.company)) {
+    if (!hasWorkspaceAccess(user.company) && !allowsLockedWorkspace(req)) {
       return res.status(403).json({
         success: false,
         message: 'Your free trial has ended. Complete payment to continue using the CRM.',
@@ -52,6 +52,11 @@ export const authenticate = async (req, res, next) => {
     return res.status(401).json({ success: false, message: 'Invalid or expired token' });
   }
 };
+
+function allowsLockedWorkspace(req) {
+  const path = String(req.originalUrl || req.url || '');
+  return path.includes('/auth/me') || path.includes('/billing/');
+}
 
 /** Sets req.user when Bearer token is valid; does not fail when missing. */
 export const optionalAuthenticate = async (req, res, next) => {

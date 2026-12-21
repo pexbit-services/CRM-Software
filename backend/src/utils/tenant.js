@@ -1,4 +1,6 @@
 import { canAccessAI } from './moduleAccess.js';
+import { hasWorkspaceAccess, trialEndsAtFor } from './subscriptionAccess.js';
+import { signPaymentToken } from '../services/billingService.js';
 
 /** Attach company scope to Prisma where clauses */
 export function withCompany(companyId, where = {}) {
@@ -32,6 +34,7 @@ export function userSelectWithCompany() {
         subscriptionStatus: true,
         paidAt: true,
         trialEndsAt: true,
+        createdAt: true,
         status: true,
         subscription: true,
         ivrIntegration: {
@@ -61,6 +64,11 @@ export function toSafeUser(user) {
   const sub = company?.subscription;
   const modules = sub?.modules || (company?.plan === 'STARTER' ? ['LEADS'] : ['LEADS', 'IVR']);
   const companyForAi = company || { plan: rest.plan, subscription: sub };
+  const trialEndsAt = company ? trialEndsAtFor(company) : null;
+  const workspaceLocked = company ? !hasWorkspaceAccess(company) : false;
+  const safeCompany = company
+    ? { ...company, trialEndsAt: trialEndsAt ? trialEndsAt.toISOString() : company.trialEndsAt }
+    : company;
   return {
     ...rest,
     companyName: company?.name,
@@ -72,6 +80,20 @@ export function toSafeUser(user) {
     aiEntitled: canAccessAI(companyForAi),
     subscription: sub || null,
     ivrIntegration: company?.ivrIntegration || null,
-    company,
+    trialEndsAt: trialEndsAt ? trialEndsAt.toISOString() : null,
+    workspaceLocked,
+    paymentToken:
+      workspaceLocked && company?.id
+        ? signPaymentToken({
+            companyId: company.id,
+            email: rest.email,
+            plan: company.plan,
+            modules,
+            tier: sub?.tier || company.plan,
+            billingCycleMonths: sub?.billingCycleMonths || 3,
+            seatCount: sub?.seatCount || 1,
+          })
+        : null,
+    company: safeCompany,
   };
 }

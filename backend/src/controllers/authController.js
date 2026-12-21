@@ -539,26 +539,6 @@ export const login = asyncHandler(async (req, res) => {
     return res.status(401).json({ success: false, message: 'Invalid email or password' });
   }
 
-  if (!hasWorkspaceAccess(user.company)) {
-    const paymentToken = signPaymentToken({
-      companyId: user.companyId,
-      email: user.email,
-      plan: user.company.plan,
-    });
-    return res.status(403).json({
-      success: false,
-      message: 'Please complete your plan payment to access the CRM',
-      code: 'PAYMENT_REQUIRED',
-      data: {
-        needsPayment: true,
-        paymentToken,
-        plan: user.company.plan,
-        planDetails: getPlan(user.company.plan),
-        companyId: user.companyId,
-      },
-    });
-  }
-
   if (user.company.status !== 'ACTIVE') {
     return res.status(403).json({ success: false, message: 'Company account is suspended' });
   }

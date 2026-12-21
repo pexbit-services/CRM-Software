@@ -49,6 +49,10 @@ export default function Sidebar() {
             className={className(false)}
             onClick={() => {
               handleNavClick();
+              if (user?.workspaceLocked) {
+                window.dispatchEvent(new Event('crm-subscribe'));
+                return;
+              }
               navigate(
                 isAdmin
                   ? `/settings?focus=subscription&unlock=${encodeURIComponent(item.feature)}`
@@ -76,7 +80,14 @@ export default function Sidebar() {
         <NavLink
           to={item.to}
           end={item.to === '/dashboard'}
-          onClick={handleNavClick}
+          onClick={(event) => {
+            if (user?.workspaceLocked) {
+              event.preventDefault();
+              window.dispatchEvent(new Event('crm-subscribe'));
+              return;
+            }
+            handleNavClick();
+          }}
           title={item.label}
           className={({ isActive }) => className(isActive)}
         >

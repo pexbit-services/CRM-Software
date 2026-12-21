@@ -20216,6 +20216,78 @@ html.lenis.lenis-smooth [data-lenis-prevent] {
 .pex-ai-card {
   width: 100%;
 }
+.pex-ai-widget {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.55rem;
+  width: min(18rem, 100%);
+  padding: 0.75rem;
+}
+.pex-ai-widget__handle {
+  align-self: flex-start;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: grab;
+  padding: 0;
+  font: inherit;
+}
+.pex-ai-widget__copy h2 {
+  margin: 0;
+}
+.pex-ai-widget__copy p {
+  margin: 0.2rem 0 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+.pex-ai-widget__sides {
+  display: flex;
+  gap: 0.4rem;
+}
+.pex-ai-widget__sides button {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.72rem;
+  padding: 0.15rem 0.55rem;
+  cursor: pointer;
+}
+.subscribe-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: color-mix(in srgb, var(--text) 35%, transparent);
+}
+.subscribe-modal__card {
+  width: min(42rem, 100%);
+  max-height: min(90dvh, 46rem);
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem;
+  border-radius: 1rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+}
+.subscribe-modal__card h2,
+.subscribe-modal__card p {
+  margin: 0;
+}
+.subscribe-modal__contact {
+  margin: 0;
+  padding-top: 0.35rem;
+  border-top: 1px solid var(--border);
+  color: var(--text);
+  font-weight: 650;
+}
 .pex-ai-card__row,
 .pex-ai-card__ask,
 .pex-ai-card__priorities li {

@@ -22,7 +22,10 @@ export function AuthProvider({ children }) {
         setUser(res.data.data);
         localStorage.setItem('user', JSON.stringify(res.data.data));
       })
-      .catch(() => {
+      .catch((err) => {
+        if (err.response?.status === 403 && err.response?.data?.code === 'PAYMENT_REQUIRED') {
+          return;
+        }
         localStorage.removeItem('token');
         localStorage.removeItem('user');
         setUser(null);

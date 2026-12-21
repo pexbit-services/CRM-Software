@@ -24,7 +24,12 @@ const TIER_HINT = {
   ENTERPRISE: 'No team size cap · AI extras',
 };
 
-export default function ModuleEntitlementPicker({ value, onChange, section = 'all' }) {
+export default function ModuleEntitlementPicker({
+  value,
+  onChange,
+  section = 'all',
+  subscribe = false,
+}) {
   const packageKey = value?.packageKey || 'COMBO';
   const tier = value?.tier || 'PROFESSIONAL';
   const cycle = value?.billingCycleMonths || 6;
@@ -87,7 +92,9 @@ export default function ModuleEntitlementPicker({ value, onChange, section = 'al
         <p>
           {section === 'plan'
             ? 'Select a plan. You can change this later from settings.'
-            : 'Start with a 10-day free trial. You only pay after the trial ends.'}
+            : subscribe
+              ? 'Choose the plan to activate after payment.'
+              : 'Start with a 10-day free trial. You only pay after the trial ends.'}
         </p>
       </header>
 
@@ -199,7 +206,11 @@ export default function ModuleEntitlementPicker({ value, onChange, section = 'al
       {section !== 'team' && (
         <aside className="plan-summary" aria-live="polite">
           <p className="plan-summary__eyebrow">
-            {section === 'plan' ? 'Selected plan' : 'After your free trial'}
+            {section === 'plan'
+              ? 'Selected plan'
+              : subscribe
+                ? 'Subscribe'
+                : 'After your free trial'}
           </p>
           <p className="plan-summary__total">
             You pay once <strong>{formatInr(quote.total)}</strong>
@@ -215,7 +226,11 @@ export default function ModuleEntitlementPicker({ value, onChange, section = 'al
             </li>
             {popularCycle && <li>Most sales floors pick this option</li>}
           </ul>
-          <p className="plan-summary__note">No card needed to start the trial.</p>
+          <p className="plan-summary__note">
+            {subscribe
+              ? 'Access unlocks as soon as payment succeeds.'
+              : 'No card needed to start the trial.'}
+          </p>
         </aside>
       )}
     </section>

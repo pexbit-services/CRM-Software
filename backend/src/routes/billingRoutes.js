@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { authenticate, authorize } from '../middleware/auth.js';
+import { authenticate, authorize, optionalAuthenticate } from '../middleware/auth.js';
 import {
   plans,
   catalog,
@@ -21,7 +21,7 @@ const router = Router();
 router.get('/plans', plans);
 router.get('/catalog', catalog);
 router.post('/quote', quote);
-router.post('/confirm-payment', confirmPayment);
+router.post('/confirm-payment', optionalAuthenticate, confirmPayment);
 router.get('/subscription', authenticate, subscription);
 router.get('/invoices', authenticate, invoices);
 router.post('/ai/checkout', authenticate, authorize('SUPER_ADMIN'), aiCheckout);

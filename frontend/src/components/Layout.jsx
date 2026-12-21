@@ -11,6 +11,7 @@ import Navbar from './Navbar';
 import CommandPalette from './CommandPalette';
 import BrandLogoOnboarding from './auth/BrandLogoOnboarding';
 import PexAiAgentSheet from './pexai/PexAiAgentSheet';
+import SubscribeModal from './billing/SubscribeModal';
 import { clearBrandLogoSetupPending, isBrandLogoSetupPending } from '../utils/brandLogoSetup';
 import { startLiveSyncBroadcast } from '../hooks/useLiveSync';
 
@@ -20,6 +21,18 @@ function LayoutShell() {
   const org = useOrgSettings();
   const [showBrandLogoSetup, setShowBrandLogoSetup] = useState(false);
   const [deskFilterOpen, setDeskFilterOpen] = useState(false);
+  const [subscribeOpen, setSubscribeOpen] = useState(false);
+  const workspaceLocked = user?.workspaceLocked === true;
+
+  useEffect(() => {
+    if (workspaceLocked) setSubscribeOpen(true);
+  }, [workspaceLocked]);
+
+  useEffect(() => {
+    const open = () => setSubscribeOpen(true);
+    window.addEventListener('crm-subscribe', open);
+    return () => window.removeEventListener('crm-subscribe', open);
+  }, []);
 
   useEffect(() => {
     const sync = () =>
@@ -101,6 +114,7 @@ function LayoutShell() {
       </div>
       {aiSheet}
       <BrandLogoOnboarding open={showBrandLogoSetup} onDone={() => setShowBrandLogoSetup(false)} />
+      <SubscribeModal open={subscribeOpen} onClose={() => setSubscribeOpen(false)} />
     </div>
   );
 }

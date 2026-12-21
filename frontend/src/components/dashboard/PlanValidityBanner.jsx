@@ -9,7 +9,7 @@ function pad(n) {
 export default function PlanValidityBanner() {
   const { user } = useAuth();
   const [now, setNow] = useState(() => Date.now());
-  const { endsAt } = planValidityEnd(user);
+  const { endsAt, free } = planValidityEnd(user);
   const countdown = planCountdown(endsAt, now);
 
   useEffect(() => {
@@ -30,7 +30,7 @@ export default function PlanValidityBanner() {
   return (
     <div className="plan-validity-banner" role="status">
       <p className="plan-validity-banner__label">
-        {planValidityLabel(user)} {till}
+        {free && countdown.expired ? 'Free Plan ended' : `${planValidityLabel(user)} ${till}`}
       </p>
       <p className="plan-validity-banner__clock">
         {countdown.expired
