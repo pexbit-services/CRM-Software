@@ -19,7 +19,9 @@ export function relativeTime(value, now = Date.now()) {
 }
 
 export function mentionsUser(notification, userName) {
-  const name = String(userName || '').trim().toLowerCase();
+  const name = String(userName || '')
+    .trim()
+    .toLowerCase();
   if (!name) return false;
   const haystack = `${notification?.title || ''} ${notification?.message || ''}`.toLowerCase();
   return haystack.includes(name);

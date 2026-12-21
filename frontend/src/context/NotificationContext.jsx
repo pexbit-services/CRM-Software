@@ -67,10 +67,10 @@ export function NotificationProvider({ children }) {
       const fresh = items.filter((n) => !seenIdsRef.current.has(n.id) && !n.isRead);
       if (!fresh.length) return;
 
+      if (prefs.soundEnabled) playNotificationSound();
+
       fresh.forEach((n) => {
         seenIdsRef.current.add(n.id);
-
-        if (prefs.soundEnabled) playNotificationSound();
 
         const useDesktop = tabHidden || prefs.desktopEnabled;
         if (useDesktop && 'Notification' in window) {

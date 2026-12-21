@@ -450,7 +450,7 @@ export default function Settings() {
                 {
                   key: 'soundEnabled',
                   label: 'Notification sound',
-                  desc: 'Play tone when new alert arrives',
+                  desc: 'Play the Pexbit ring as soon as a new alert arrives',
                 },
                 {
                   key: 'toastEnabled',

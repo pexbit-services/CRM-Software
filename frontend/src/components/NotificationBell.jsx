@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { followUpsApi, leadsApi, notificationsApi } from '../api';
@@ -23,7 +23,8 @@ const TYPE_LABELS = {
 };
 
 const SWIPE_THRESHOLD = 88;
-const LOAD_ERROR = 'Something went wrong. Please try again later or contact Pexbit (infopexbit@gmail.com).';
+const LOAD_ERROR =
+  'Something went wrong. Please try again later or contact Pexbit (infopexbit@gmail.com).';
 
 function useIsMobile(breakpoint = 768) {
   const [mobile, setMobile] = useState(() =>
@@ -238,7 +239,12 @@ function InboxPanel({
             aria-label="Close notifications"
           >
             <svg viewBox="0 0 20 20" width="16" height="16" fill="none" aria-hidden="true">
-              <path d="M5 5l10 10M15 5 5 15" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+              <path
+                d="M5 5l10 10M15 5 5 15"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                strokeLinecap="round"
+              />
             </svg>
           </button>
         </div>
