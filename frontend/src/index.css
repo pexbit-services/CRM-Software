@@ -2530,7 +2530,7 @@ header,
   flex-shrink: 0;
   width: 100%;
   max-width: 100%;
-  overflow: hidden;
+  overflow: visible;
   box-sizing: border-box;
 }
 @media (min-width: 640px) {
@@ -2555,10 +2555,11 @@ header,
   z-index: 1;
 }
 .app-topbar__center {
-  flex: 0 1 22rem;
+  flex: 0 0 auto;
   justify-content: center;
-  overflow: hidden;
-  z-index: 1;
+  overflow: visible;
+  min-width: max-content;
+  z-index: 3;
 }
 .app-topbar__right {
   flex: 0 0 auto;
@@ -2724,9 +2725,6 @@ header,
 
 /* Progressive collapse — never overlap */
 @media (max-width: 1280px) {
-  .app-topbar__center {
-    flex-basis: 14rem;
-  }
   .app-topbar__right {
     max-width: min(100%, 22rem);
   }
@@ -3094,7 +3092,7 @@ header,
 .work-desk {
   width: 100%;
   max-width: min(100%, 36rem);
-  overflow: hidden;
+  overflow: visible;
   display: flex;
   justify-content: center;
 }
@@ -10378,6 +10376,250 @@ html.mkt-menu-lock body {
   position: relative;
   z-index: 1;
   max-width: 100%;
+}
+
+.notif-panel {
+  position: fixed;
+  z-index: 201;
+  display: flex;
+  flex-direction: column;
+  width: min(26.5rem, calc(100vw - 1rem));
+  max-height: min(40rem, calc(100dvh - 5.5rem));
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: var(--surface);
+  box-shadow: var(--shadow-card, 0 18px 40px rgba(15, 23, 42, 0.16));
+}
+.notif-panel.is-expanded {
+  width: min(34rem, calc(100vw - 1rem));
+  height: calc(100dvh - 1rem);
+  max-height: calc(100dvh - 1rem);
+}
+.notif-panel--mobile {
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-height: none;
+  border: 0;
+  border-radius: 0;
+}
+.notif-inbox {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+  background: var(--surface);
+  color: var(--text);
+}
+.notif-inbox__head,
+.notif-inbox__toolbar,
+.notif-inbox__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-shrink: 0;
+  padding: 0.9rem 1rem;
+  border-bottom: 1px solid var(--border);
+}
+.notif-inbox__foot {
+  border-bottom: 0;
+  border-top: 1px solid var(--border);
+  padding-bottom: max(0.9rem, env(safe-area-inset-bottom));
+}
+.notif-inbox__title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text);
+}
+.notif-inbox__head-actions,
+.notif-inbox__tabs {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+}
+.notif-inbox__tabs {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.notif-inbox__tabs::-webkit-scrollbar {
+  display: none;
+}
+.notif-inbox__icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.notif-inbox__icon-btn:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+.notif-inbox__tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  height: 2rem;
+  padding: 0 0.7rem;
+  border: 0;
+  border-radius: 0.55rem;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 650;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.notif-inbox__tab.is-on {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+.notif-inbox__count {
+  min-width: 1.15rem;
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--primary) 18%, var(--surface));
+  color: var(--primary);
+  font-size: 0.7rem;
+  font-weight: 800;
+  line-height: 1.15rem;
+  text-align: center;
+}
+.notif-inbox__list {
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.notif-inbox__status,
+.notif-inbox__empty {
+  padding: 2.2rem 1.2rem;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.notif-inbox__empty-title {
+  margin: 0;
+  color: var(--text);
+  font-weight: 700;
+}
+.notif-inbox__empty-copy {
+  margin: 0.45rem 0 0;
+}
+.notif-inbox__clear {
+  border: 0;
+  background: transparent;
+  color: var(--primary);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.notif-row {
+  display: grid;
+  grid-template-columns: 2.4rem minmax(0, 1fr) 0.7rem;
+  gap: 0.7rem;
+  width: 100%;
+  padding: 0.9rem 1rem;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+.notif-row:hover,
+.notif-row.is-unread {
+  background: color-mix(in srgb, var(--surface-hover) 72%, var(--surface));
+}
+.notif-row__avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 999px;
+  background: var(--surface-hover);
+  font-size: 1.05rem;
+}
+.notif-row__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+}
+.notif-row__title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.notif-row__message {
+  display: block;
+  padding: 0.55rem 0.7rem;
+  border-radius: 0.45rem;
+  background: color-mix(in srgb, var(--primary) 12%, var(--surface));
+  color: var(--text);
+  font-size: 0.8rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.notif-row__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.notif-row__action {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.8rem;
+  padding: 0 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 0.45rem;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.notif-row__meta {
+  color: var(--muted);
+  font-size: 0.74rem;
+}
+.notif-row__dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-top: 0.45rem;
+  border-radius: 999px;
+  background: var(--text);
+}
+@media (max-width: 420px) {
+  .notif-inbox__head,
+  .notif-inbox__toolbar,
+  .notif-inbox__foot,
+  .notif-row {
+    padding-left: 0.8rem;
+    padding-right: 0.8rem;
+  }
+  .notif-inbox__title {
+    font-size: 1.05rem;
+  }
+  .notif-row {
+    grid-template-columns: 2.1rem minmax(0, 1fr) 0.6rem;
+    gap: 0.55rem;
+  }
+  .notif-row__avatar {
+    width: 2.1rem;
+    height: 2.1rem;
+  }
 }
 
 /* Amazon Connect chat — removed from CRM UI; hide any leftover inject */
