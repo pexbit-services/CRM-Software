@@ -124,20 +124,19 @@ export function isModelAvailable(modelKey) {
 
 export function publicModelCatalog({ role, proAccess }) {
   const elevated = role === 'SUPER_ADMIN' || role === 'MANAGER' || proAccess === 'everyone';
-  return listModelKeys()
-    .filter((key) => isModelAvailable(key))
-    .map((key) => {
-      const def = MODEL_DEFS[key];
-      const locked = key === 'pro' && !elevated;
-      return {
-        key,
-        displayName: def.displayName,
-        description: def.description,
-        isDefault: Boolean(def.isDefault),
-        disabled: locked,
-        disabledReason: locked ? 'Available to your Super Admin and Managers' : null,
-      };
-    });
+  return listModelKeys().map((key) => {
+    const def = MODEL_DEFS[key];
+    const locked = key === 'pro' && !elevated;
+    const available = isModelAvailable(key);
+    return {
+      key,
+      displayName: def.displayName,
+      description: def.description,
+      isDefault: Boolean(def.isDefault),
+      disabled: locked || !available,
+      disabledReason: locked ? 'Admins only' : null,
+    };
+  });
 }
 
 export function publicEffortCatalog({ role, proAccess }) {
@@ -151,8 +150,7 @@ export function publicEffortCatalog({ role, proAccess }) {
       recommended: Boolean(def.recommended),
       disabled: locked,
       disabledReason: locked ? 'Available to your Super Admin and Managers' : null,
-      usageHint:
-        key === 'high' || key === 'extra' || key === 'max' ? 'Uses more of your limit' : null,
+      usageHint: key === 'max' ? 'Uses more of your limit' : null,
     };
   });
 }

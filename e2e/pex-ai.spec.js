@@ -144,11 +144,10 @@ test.describe('Pex AI entitled company', () => {
       companyName: creds.companyB.name,
     });
     await page.locator('.pex-ai-card').getByRole('button', { name: 'Open chat' }).click();
-    await page.getByRole('button', { name: /Pex AI · Medium/i }).click();
-    await expect(page.getByRole('button', { name: /Pex AI Pro/i })).toBeDisabled();
-    await expect(
-      page.getByText('Available to your Super Admin and Managers').first()
-    ).toBeVisible();
+    await page.getByRole('button', { name: /Pex AI\s+Medium/i }).click();
+    await page.getByRole('menuitem', { name: /More models/i }).click();
+    await expect(page.getByRole('menuitem', { name: /Pex AI Pro/i })).toBeDisabled();
+    await expect(page.getByText('Admins only').first()).toBeVisible();
     await expect(page.locator('body')).not.toContainText(/claude|anthropic|sonnet|opus|haiku/i);
   });
 });

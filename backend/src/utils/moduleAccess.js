@@ -62,6 +62,16 @@ export function canAccessIVR(company) {
   return status === 'CONNECTED';
 }
 
+function hasComboModules(company) {
+  const modules = getSubscriptionSnapshot(company).modules;
+  return modules.includes('LEADS') && modules.includes('IVR');
+}
+
+/** Email, Analytics, Request Reports, and Team open on Leads + IVR, or when Pex AI is entitled. */
+function hasDeskMenus(company) {
+  return hasComboModules(company) || canAccessAI(company);
+}
+
 /**
  * Pex AI is on when the workspace bought the AI module, or when the selected
  * plan is Leads + IVR on a 6- or 12-month cycle (the plan card marks AI included).
@@ -89,26 +99,25 @@ export function canAccessTierFeature(company, feature) {
     feature === 'requestReports' ||
     feature === 'employees'
   ) {
-    return false;
+    return hasDeskMenus(company);
   }
-  if (
-    feature === 'leads' ||
-    feature === 'allocations' ||
-    feature === 'gmailInbox' ||
-    feature === 'rechurn' ||
-    feature === 'whatsappTemplates'
-  ) {
-    return true;
+  if (feature === 'gmailInbox' || feature === 'whatsappTemplates') {
+    return hasComboModules(company);
   }
-  if (feature === 'follow-ups' || feature === 'calendar' || feature === 'recurringFollowUps') {
+  if (feature === 'leads' || feature === 'allocations' || feature === 'rechurn') {
     return canAccessLeads(company);
   }
-  if (feature === 'interactions') {
-    return canAccessLeads(company) || canAccessIVR(company);
+  if (feature === 'follow-ups' || feature === 'recurringFollowUps') {
+    return canAccessLeads(company);
   }
-  // Buying the IVR module unlocks Call Bridge + call history (even on Starter).
+  if (feature === 'calendar') {
+    return hasComboModules(company);
+  }
+  if (feature === 'interactions') {
+    return canAccessLeads(company) || getSubscriptionSnapshot(company).modules.includes('IVR');
+  }
   if (feature === 'calls' || feature === 'callBridge') {
-    return canAccessIVR(company);
+    return getSubscriptionSnapshot(company).modules.includes('IVR');
   }
   return list.includes(feature);
 }

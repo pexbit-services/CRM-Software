@@ -10,6 +10,14 @@ import { resolveAiScope } from './scope.js';
 import { runTool, TOOL_SCHEMAS, toolStepKey, wantsFullPhone } from './tools.js';
 
 const BUSY = 'Pex AI is busy right now. Please try again in a moment.';
+const GENERIC =
+  'Something went wrong. Please try again later or contact Pexbit (infopexbit@gmail.com).';
+
+function isProviderOutage(err) {
+  if (err?.code === 'AI_BUSY') return true;
+  const status = Number(err?.status);
+  return status === 429 || status === 500 || status === 502 || status === 503 || status === 529;
+}
 
 function systemPrompt(language) {
   return [
@@ -194,7 +202,13 @@ export async function streamPexChat({
       return;
     }
     await recordUsage({ user, modelKey, effortKey, usage, toolCalls, started, status: 'error' });
-    emit({ type: 'error', message: BUSY });
+    console.error('[Pex AI] request failed', {
+      class: err?.name || 'Error',
+      code: err?.code || null,
+      status: err?.status || null,
+      message: String(err?.message || 'error').slice(0, 180),
+    });
+    emit({ type: 'error', message: isProviderOutage(err) ? BUSY : GENERIC });
     return;
   }
 

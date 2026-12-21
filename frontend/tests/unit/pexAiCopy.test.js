@@ -31,4 +31,12 @@ describe('Pex AI copy', () => {
     );
     expect(hits).toEqual([]);
   });
+
+  it('keeps the chat picker in one closed menu and uses a voice icon', () => {
+    const sheet = fs.readFileSync(path.join(srcRoot, 'components/pexai/PexAiAgentSheet.jsx'), 'utf8');
+    expect(sheet).toContain('aria-label="Voice input"');
+    expect(sheet).toContain('role="menu"');
+    expect(sheet).toContain('More models');
+    expect(sheet).not.toMatch(/>\s*Mic\s*</);
+  });
 });

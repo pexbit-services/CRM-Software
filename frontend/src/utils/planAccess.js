@@ -1,5 +1,4 @@
 import {
-  canAccessIVR as canAccessIVRSnap,
   canAccessTierFeature as canAccessTierFeatureSnap,
   canAccessAI as canAccessAISnap,
   getSubscriptionSnapshot,
@@ -94,10 +93,6 @@ export function canAccessFeatureForUser(user, feature) {
 
   const company = companyFromUser(user);
 
-  if (feature === 'callBridge' || feature === 'calls') {
-    return canAccessIVRSnap(company);
-  }
-
   if (feature === 'aiAdvisor' || feature === 'ai') {
     return canAccessAISnap(company);
   }
@@ -114,7 +109,7 @@ export function userCanAccessLeads(user) {
 export function userCanAccessIVR(user) {
   if (!user) return false;
 
-  return canAccessIVRSnap(companyFromUser(user));
+  return canAccessFeatureForUser(user, 'callBridge');
 }
 
 export function userCanAccessAI(user) {

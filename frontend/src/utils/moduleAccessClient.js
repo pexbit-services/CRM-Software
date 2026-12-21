@@ -75,6 +75,15 @@ export function canAccessIVR(company) {
   return company?.ivrIntegration?.status === 'CONNECTED';
 }
 
+function hasComboModules(company) {
+  const modules = getSubscriptionSnapshot(company).modules;
+  return modules.includes('LEADS') && modules.includes('IVR');
+}
+
+function hasDeskMenus(company) {
+  return hasComboModules(company) || canAccessAI(company);
+}
+
 /** Pex AI is on for a bought AI module, or Leads + IVR on a 6- or 12-month plan. */
 export function canAccessAI(company) {
   const s = getSubscriptionSnapshot(company);
@@ -98,25 +107,25 @@ export function canAccessTierFeature(company, feature) {
     feature === 'requestReports' ||
     feature === 'employees'
   ) {
-    return false;
+    return hasDeskMenus(company);
   }
-  if (
-    feature === 'leads' ||
-    feature === 'allocations' ||
-    feature === 'gmailInbox' ||
-    feature === 'rechurn' ||
-    feature === 'whatsappTemplates'
-  ) {
-    return true;
+  if (feature === 'gmailInbox' || feature === 'whatsappTemplates') {
+    return hasComboModules(company);
   }
-  if (feature === 'follow-ups' || feature === 'calendar' || feature === 'recurringFollowUps') {
+  if (feature === 'leads' || feature === 'allocations' || feature === 'rechurn') {
     return canAccessLeads(company);
   }
+  if (feature === 'follow-ups' || feature === 'recurringFollowUps') {
+    return canAccessLeads(company);
+  }
+  if (feature === 'calendar') {
+    return hasComboModules(company);
+  }
   if (feature === 'interactions') {
-    return canAccessLeads(company) || canAccessIVR(company);
+    return canAccessLeads(company) || getSubscriptionSnapshot(company).modules.includes('IVR');
   }
   if (feature === 'calls' || feature === 'callBridge') {
-    return canAccessIVR(company);
+    return getSubscriptionSnapshot(company).modules.includes('IVR');
   }
   return list.includes(feature);
 }

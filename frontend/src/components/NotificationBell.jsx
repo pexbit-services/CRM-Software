@@ -5,6 +5,7 @@ import { followUpsApi, leadsApi, notificationsApi } from '../api';
 import { useAuth } from '../context/AuthContext';
 import { useNotifications } from '../context/NotificationContext';
 import { useToast } from '../context/ToastContext';
+import { userCanAccessLeads } from '../utils/planAccess';
 import { useRefreshGuard } from '../hooks/useRefreshGuard';
 import { formatDate } from '../utils/constants';
 
@@ -312,6 +313,10 @@ export default function NotificationBell() {
 
   useEffect(() => {
     if (!user) {
+      setAttentionCount(0);
+      return undefined;
+    }
+    if (!userCanAccessLeads(user)) {
       setAttentionCount(0);
       return undefined;
     }

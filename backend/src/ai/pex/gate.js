@@ -4,6 +4,8 @@ import { canAccessAI } from '../../utils/moduleAccess.js';
 import { assertModelEffortAllowed, runStartupHealthCheck } from './registry.js';
 
 const hits = new Map();
+const GENERIC =
+  'Something went wrong. Please try again later or contact Pexbit (infopexbit@gmail.com).';
 
 function monthStart() {
   const now = new Date();
@@ -38,7 +40,12 @@ export async function enforcePexGate(req, { modelKey, effortKey } = {}) {
       proAccess: sub?.aiProAccess || 'admins',
     });
     if (allowed.busy) {
-      return { status: 503, message: 'Pex AI is busy right now. Please try again in a moment.' };
+      console.error('[Pex AI] request failed', {
+        class: 'ModelUnavailable',
+        status: 503,
+        message: 'selected model is not configured',
+      });
+      return { status: 503, message: GENERIC };
     }
     if (!allowed.ok) return { status: 403, message: allowed.message };
   }
@@ -68,7 +75,12 @@ export async function enforcePexGate(req, { modelKey, effortKey } = {}) {
   const now = Date.now();
   const recent = (hits.get(user.id) || []).filter((at) => now - at < windowMs);
   if (recent.length >= max) {
-    return { status: 429, message: 'Pex AI is busy right now. Please try again in a moment.' };
+    console.error('[Pex AI] request failed', {
+      class: 'RateLimit',
+      status: 429,
+      message: 'user rate limit reached',
+    });
+    return { status: 429, message: GENERIC };
   }
   recent.push(now);
   hits.set(user.id, recent);

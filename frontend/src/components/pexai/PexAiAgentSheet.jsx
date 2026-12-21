@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import { HugeiconsIcon } from '@hugeicons/react';
+import { Mic01Icon } from '@hugeicons/core-free-icons';
 import { aiApi, leadsApi } from '../../api';
 import { resolveApiUrl } from '../../api/client';
 import { AI_ASSISTANT_NAME } from '../../constants/modularPricing';
@@ -7,6 +9,27 @@ import { useLayout } from '../../context/LayoutContext';
 import { useToast } from '../../context/ToastContext';
 import ConfirmDialog from '../ConfirmDialog';
 import { detectPexLanguage, pexDisclaimer } from '../../utils/pexAiCopy';
+
+const GENERIC_ERROR =
+  'Something went wrong. Please try again later or contact Pexbit (infopexbit@gmail.com).';
+const FALLBACK_MODELS = [
+  { key: 'lite', displayName: 'Pex AI Lite', description: 'Fastest. Best for quick questions.' },
+  { key: 'standard', displayName: 'Pex AI', description: 'Balanced. Best for everyday work.' },
+  { key: 'pro', displayName: 'Pex AI Pro', description: 'Most capable. Best for deep analysis.' },
+];
+const FALLBACK_EFFORTS = [
+  { key: 'low', label: 'Low' },
+  { key: 'medium', label: 'Medium', recommended: true },
+  { key: 'high', label: 'High' },
+  { key: 'extra', label: 'Extra' },
+  { key: 'max', label: 'Max', usageHint: 'Uses more of your limit' },
+];
+
+function canHoverMenus() {
+  return (
+    typeof window !== 'undefined' && window.matchMedia('(hover: hover) and (pointer: fine)').matches
+  );
+}
 
 function setInert(el, on) {
   if (!el) return;
@@ -32,12 +55,14 @@ export default function PexAiAgentSheet() {
   const [modelKey, setModelKey] = useState('standard');
   const [effortKey, setEffortKey] = useState('medium');
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [submenu, setSubmenu] = useState('');
   const [lastMessageId, setLastMessageId] = useState(null);
   const [proposal, setProposal] = useState(null);
   const [deleteId, setDeleteId] = useState(null);
   const [answer, setAnswer] = useState('');
   const abortRef = useRef(null);
   const dockRef = useRef(null);
+  const pickerRef = useRef(null);
   const startedAt = useRef(0);
   const sentSeed = useRef('');
   const language = detectPexLanguage(
@@ -114,7 +139,7 @@ export default function PexAiAgentSheet() {
       });
       if (!res.ok || !res.body) {
         const payload = await res.json().catch(() => ({}));
-        setError(payload.message || 'Pex AI is busy right now. Please try again in a moment.');
+        setError(payload.message || GENERIC_ERROR);
         return;
       }
       const reader = res.body.getReader();
@@ -161,12 +186,34 @@ export default function PexAiAgentSheet() {
       if (streamed) setMessages((prev) => [...prev, { role: 'assistant', content: streamed }]);
     } catch (err) {
       if (err.name === 'AbortError') setStopped(true);
-      else setError('Pex AI is busy right now. Please try again in a moment.');
+      else setError(GENERIC_ERROR);
     } finally {
       setBusy(false);
       abortRef.current = null;
     }
   };
+
+  useEffect(() => {
+    if (!pickerOpen) return undefined;
+    const onPointer = (event) => {
+      if (pickerRef.current && !pickerRef.current.contains(event.target)) {
+        setPickerOpen(false);
+        setSubmenu('');
+      }
+    };
+    const onKey = (event) => {
+      if (event.key === 'Escape') {
+        if (submenu) setSubmenu('');
+        else setPickerOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onPointer);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onPointer);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [pickerOpen, submenu]);
 
   useEffect(() => {
     if (!pexAiOpen || !entitled || !pexAiSeed || sentSeed.current === pexAiSeed) return;
@@ -206,10 +253,27 @@ export default function PexAiAgentSheet() {
 
   if (!entitled) return null;
 
-  const modelLabel = catalog.models.find((m) => m.key === modelKey)?.displayName || 'Pex AI';
-  const effortLabel = catalog.efforts.find((e) => e.key === effortKey)?.label || 'Medium';
+  const models = catalog.models.length ? catalog.models : FALLBACK_MODELS;
+  const efforts = catalog.efforts.length ? catalog.efforts : FALLBACK_EFFORTS;
+  const selectedModel =
+    models.find((m) => m.key === modelKey) || models.find((m) => m.key === 'standard') || models[0];
+  const modelLabel = selectedModel?.displayName || 'Pex AI';
+  const effortLabel = efforts.find((e) => e.key === effortKey)?.label || 'Medium';
   const speechOk =
     typeof window !== 'undefined' && (window.SpeechRecognition || window.webkitSpeechRecognition);
+
+  const closePicker = () => {
+    setPickerOpen(false);
+    setSubmenu('');
+  };
+
+  const choose = async (nextModel, nextEffort) => {
+    const model = models.find((item) => item.key === nextModel);
+    const effort = efforts.find((item) => item.key === nextEffort);
+    if (model?.disabled || effort?.disabled) return;
+    closePicker();
+    await persistChoice(nextModel, nextEffort);
+  };
 
   return (
     <aside
@@ -222,7 +286,7 @@ export default function PexAiAgentSheet() {
         <h2 className="pex-ai-dock__title">{AI_ASSISTANT_NAME}</h2>
         <button
           type="button"
-          className="pex-ai-dock__close"
+          className="pex-ai-dock__new"
           onClick={() => {
             setMessages([]);
             setConversationId(null);
@@ -363,8 +427,14 @@ export default function PexAiAgentSheet() {
           disabled={busy || !pexAiOpen}
         />
         {speechOk ? (
-          <button type="button" onClick={startMic} aria-label="Speak">
-            Mic
+          <button
+            type="button"
+            className="pex-ai-dock__mic"
+            onClick={startMic}
+            aria-label="Voice input"
+            title="Voice input"
+          >
+            <HugeiconsIcon icon={Mic01Icon} size={18} strokeWidth={1.8} />
           </button>
         ) : null}
         {busy ? (
@@ -376,51 +446,161 @@ export default function PexAiAgentSheet() {
             Send
           </button>
         )}
+      </form>
+      <div className="pex-ai-dock__foot" ref={pickerRef}>
+        <p className="pex-ai-disclaimer">{pexDisclaimer(language)}</p>
         <button
           type="button"
           className="pex-ai-picker"
-          aria-haspopup="dialog"
+          aria-haspopup="menu"
           aria-expanded={pickerOpen}
-          onClick={() => setPickerOpen((v) => !v)}
+          onClick={() => {
+            setPickerOpen((v) => !v);
+            setSubmenu('');
+          }}
         >
-          {modelLabel} · {effortLabel}
+          <span>{modelLabel}</span>
+          <span className="pex-ai-picker__effort">{effortLabel}</span>
         </button>
-      </form>
-      {pickerOpen ? (
-        <div className="pex-ai-picker-panel" role="dialog" aria-label="Model and effort">
-          {catalog.models.map((model) => (
+        {pickerOpen ? (
+          <div
+            className="pex-ai-menu"
+            role="menu"
+            aria-label="Model and effort"
+            onKeyDown={(event) => {
+              const items = [
+                ...event.currentTarget.querySelectorAll('[role="menuitem"]:not(:disabled)'),
+              ];
+              const index = items.indexOf(document.activeElement);
+              if (event.key === 'Escape') {
+                event.preventDefault();
+                if (submenu) setSubmenu('');
+                else closePicker();
+              } else if (event.key === 'ArrowDown') {
+                event.preventDefault();
+                items[(index + 1) % items.length]?.focus();
+              } else if (event.key === 'ArrowUp') {
+                event.preventDefault();
+                items[(index - 1 + items.length) % items.length]?.focus();
+              } else if (
+                event.key === 'ArrowRight' &&
+                document.activeElement?.getAttribute('aria-haspopup') === 'menu'
+              ) {
+                event.preventDefault();
+                const label = document.activeElement.textContent || '';
+                setSubmenu(label.includes('Effort') ? 'effort' : 'models');
+              } else if (event.key === 'ArrowLeft' && submenu) {
+                event.preventDefault();
+                setSubmenu('');
+              } else if (
+                event.key === 'Enter' &&
+                document.activeElement?.getAttribute('role') === 'menuitem'
+              ) {
+                event.preventDefault();
+                document.activeElement.click();
+              }
+            }}
+          >
+            <div className="pex-ai-menu__current" role="menuitem">
+              <span className="pex-ai-menu__check" aria-hidden="true">
+                ✓
+              </span>
+              <span>
+                <strong>{selectedModel?.displayName || 'Pex AI'}</strong>
+                <span className="pex-ai-menu__desc">{selectedModel?.description || ''}</span>
+              </span>
+            </div>
             <button
-              key={model.key}
               type="button"
-              disabled={model.disabled}
-              aria-pressed={model.key === modelKey}
-              onClick={() => persistChoice(model.key, effortKey)}
+              className="pex-ai-menu__row"
+              role="menuitem"
+              aria-haspopup="menu"
+              aria-expanded={submenu === 'effort'}
+              onMouseEnter={() => {
+                if (canHoverMenus()) setSubmenu('effort');
+              }}
+              onClick={() =>
+                setSubmenu((v) => (canHoverMenus() ? 'effort' : v === 'effort' ? '' : 'effort'))
+              }
             >
-              {model.key === modelKey ? '✓ ' : ''}
-              {model.displayName}
-              <span>{model.disabled ? model.disabledReason : model.description}</span>
+              <span>Effort</span>
+              <span className="pex-ai-menu__meta">
+                {effortLabel}
+                <span aria-hidden="true">›</span>
+              </span>
             </button>
-          ))}
-          <p>
-            Higher effort means more thorough answers, but takes longer and uses your monthly limit
-            faster.
-          </p>
-          {catalog.efforts.map((effort) => (
+            {submenu === 'effort' ? (
+              <div className="pex-ai-submenu" role="menu" aria-label="Effort">
+                <p className="pex-ai-submenu__hint">
+                  Higher effort means more thorough answers, but takes longer and uses your monthly
+                  limit faster.
+                </p>
+                {efforts.map((effort) => (
+                  <button
+                    key={effort.key}
+                    type="button"
+                    role="menuitem"
+                    className="pex-ai-menu__row"
+                    disabled={effort.disabled}
+                    onClick={() => choose(modelKey, effort.key)}
+                  >
+                    <span>
+                      {effort.key === effortKey ? '✓ ' : ''}
+                      {effort.label}
+                    </span>
+                    <span className="pex-ai-menu__chips">
+                      {effort.recommended ? <span className="pex-ai-chip">Recommended</span> : null}
+                      {effort.key === 'max' ? (
+                        <span className="pex-ai-chip pex-ai-chip--warn">
+                          {effort.usageHint || 'Uses more of your limit'}
+                        </span>
+                      ) : null}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            ) : null}
             <button
-              key={effort.key}
               type="button"
-              disabled={effort.disabled}
-              onClick={() => persistChoice(modelKey, effort.key)}
+              className="pex-ai-menu__row"
+              role="menuitem"
+              aria-haspopup="menu"
+              aria-expanded={submenu === 'models'}
+              onMouseEnter={() => {
+                if (canHoverMenus()) setSubmenu('models');
+              }}
+              onClick={() =>
+                setSubmenu((v) => (canHoverMenus() ? 'models' : v === 'models' ? '' : 'models'))
+              }
             >
-              {effort.label}
-              {effort.recommended ? ' Recommended' : ''}
-              {effort.disabled ? ` ${effort.disabledReason}` : ''}
-              {effort.usageHint ? ` ${effort.usageHint}` : ''}
+              <span>More models</span>
+              <span aria-hidden="true">›</span>
             </button>
-          ))}
-        </div>
-      ) : null}
-      <p className="pex-ai-disclaimer">{pexDisclaimer(language)}</p>
+            {submenu === 'models' ? (
+              <div className="pex-ai-submenu" role="menu" aria-label="More models">
+                {models.map((model) => (
+                  <button
+                    key={model.key}
+                    type="button"
+                    role="menuitem"
+                    className="pex-ai-menu__row"
+                    disabled={model.disabled}
+                    onClick={() => choose(model.key, effortKey)}
+                  >
+                    <span>
+                      {model.key === modelKey ? '✓ ' : ''}
+                      {model.displayName}
+                    </span>
+                    {model.disabled && model.disabledReason === 'Admins only' ? (
+                      <span className="pex-ai-chip">Admins only</span>
+                    ) : null}
+                  </button>
+                ))}
+              </div>
+            ) : null}
+          </div>
+        ) : null}
+      </div>
       <ConfirmDialog
         open={Boolean(deleteId)}
         title="Delete this chat?"

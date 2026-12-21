@@ -153,8 +153,27 @@ async function anthropicOnce({ model, effort, system, tools, history, signal }) 
     }),
   });
   if (!res.ok) {
-    const err = new Error('busy');
-    err.code = 'AI_BUSY';
+    let providerType = '';
+    try {
+      const body = await res.json();
+      providerType = String(body?.error?.type || body?.type || '');
+    } catch {
+      providerType = '';
+    }
+    const overloaded =
+      res.status === 429 ||
+      res.status === 500 ||
+      res.status === 502 ||
+      res.status === 503 ||
+      res.status === 529;
+    console.error('[Pex AI] request failed', {
+      class: 'ProviderHttpError',
+      status: res.status,
+      message: providerType || 'provider request failed',
+    });
+    const err = new Error(overloaded ? 'busy' : 'failed');
+    err.code = overloaded ? 'AI_BUSY' : 'AI_FAILED';
+    err.status = res.status;
     throw err;
   }
   return res.json();
@@ -171,7 +190,12 @@ async function anthropicChat({
   maxToolCalls,
 }) {
   const model = providerModelId(modelKey);
-  if (!model || !env.anthropicApiKey || circuitOpen()) {
+  if (!model || !env.anthropicApiKey) {
+    const err = new Error('failed');
+    err.code = 'AI_CONFIG';
+    throw err;
+  }
+  if (circuitOpen()) {
     const err = new Error('busy');
     err.code = 'AI_BUSY';
     throw err;
@@ -193,6 +217,7 @@ async function anthropicChat({
         } catch (err) {
           lastErr = err;
           if (err.name === 'AbortError' || signal?.aborted) throw err;
+          if (!err.code) err.code = 'AI_BUSY';
           await new Promise((resolve) => setTimeout(resolve, 200 * 2 ** attempt));
         }
       }

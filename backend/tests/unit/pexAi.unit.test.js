@@ -12,6 +12,7 @@ import { creditsFromTokens } from '../../src/ai/pex/credits.js';
 import { verifyGrounding } from '../../src/ai/pex/grounding.js';
 import { canAccessAI } from '../../src/utils/moduleAccess.js';
 import { assertModelEffortAllowed, runStartupHealthCheck } from '../../src/ai/pex/registry.js';
+import { enforcePexGate } from '../../src/ai/pex/gate.js';
 import { pexDisclaimer, detectPexLanguage } from '../../../frontend/src/utils/pexAiCopy.js';
 
 describe('Pex AI unit', () => {
@@ -110,5 +111,38 @@ describe('Pex AI unit', () => {
         proAccess: 'everyone',
       }).ok
     ).toBe(true);
+  });
+
+  it('does not report a missing model configuration as busy', async () => {
+    const previous = {
+      lite: process.env.PEX_MODEL_LITE,
+      standard: process.env.PEX_MODEL_STANDARD,
+      pro: process.env.PEX_MODEL_PRO,
+    };
+    process.env.PEX_MODEL_LITE = '';
+    process.env.PEX_MODEL_STANDARD = '';
+    process.env.PEX_MODEL_PRO = '';
+    try {
+      const gate = await enforcePexGate(
+        {
+          user: {
+            id: 'user-missing-model',
+            role: 'SUPER_ADMIN',
+            companyId: 'company-missing-model',
+            company: { subscription: { modules: ['AI'] } },
+          },
+        },
+        { modelKey: 'standard', effortKey: 'medium' }
+      );
+      expect(gate.status).toBe(503);
+      expect(gate.message).toBe(
+        'Something went wrong. Please try again later or contact Pexbit (infopexbit@gmail.com).'
+      );
+    } finally {
+      process.env.PEX_MODEL_LITE = previous.lite;
+      process.env.PEX_MODEL_STANDARD = previous.standard;
+      process.env.PEX_MODEL_PRO = previous.pro;
+      runStartupHealthCheck();
+    }
   });
 });
