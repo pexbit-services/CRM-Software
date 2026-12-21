@@ -1,5 +1,10 @@
 import { describe, it, expect } from 'vitest';
-import { filterInbox, mentionsUser, relativeTime } from '../../src/utils/notificationInbox';
+import {
+  filterInbox,
+  mentionsUser,
+  relativeTime,
+  shouldDismissSwipe,
+} from '../../src/utils/notificationInbox';
 
 const items = [
   { id: '1', title: 'New lead assigned', message: 'A lead was assigned to you.', isRead: false },
@@ -19,5 +24,12 @@ describe('notification inbox', () => {
     const now = Date.parse('2026-12-21T10:00:00.000Z');
     expect(relativeTime('2026-12-21T09:48:00.000Z', now)).toBe('12 min ago');
     expect(relativeTime('2026-12-21T09:59:30.000Z', now)).toBe('Just now');
+  });
+
+  it('clears a notification only after a sideways swipe', () => {
+    expect(shouldDismissSwipe(96, 10)).toBe(true);
+    expect(shouldDismissSwipe(-96, 8)).toBe(true);
+    expect(shouldDismissSwipe(40, 4)).toBe(false);
+    expect(shouldDismissSwipe(90, 120)).toBe(false);
   });
 });

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from './AuthContext';
 import { notificationsApi } from '../api';
 import { getNotificationPrefs, requestDesktopPermission } from '../utils/notificationPrefs';
+import { useLiveSync } from '../hooks/useLiveSync';
 import { playNotificationSound, showDesktopNotification } from '../utils/notificationSound';
 import NotificationToast from '../components/NotificationToast';
 
@@ -172,6 +173,10 @@ export function NotificationProvider({ children }) {
       document.removeEventListener('visibilitychange', onVisibility);
     };
   }, [user, refresh, loadUnread]);
+
+  useLiveSync(() => {
+    if (user) void refresh({ fullRefresh: true });
+  });
 
   const dismissNotification = useCallback(async (n) => {
     if (!n?.id) return;

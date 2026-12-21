@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import LoadingSpinner from '../components/LoadingSpinner';
 import { SOURCE_LABELS } from '../utils/constants';
 import { ReportEmailButton } from '../components/settings/TeamNoticeCard';
+import { useLiveSync } from '../hooks/useLiveSync';
 
 export default function Reports() {
   const { isAdmin } = useAuth();
@@ -25,8 +26,8 @@ export default function Reports() {
     if (isAdmin) employeesApi.list().then((res) => setEmployees(res.data.data));
   }, [isAdmin]);
 
-  const load = async () => {
-    setLoading(true);
+  const load = async ({ soft } = {}) => {
+    if (!soft) setLoading(true);
     const params = Object.fromEntries(Object.entries(filters).filter(([, v]) => v));
     try {
       let res;
@@ -56,6 +57,8 @@ export default function Reports() {
     }));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- sync URL → tab/filters
   }, [searchParams]);
+
+  useLiveSync(() => load({ soft: true }));
 
   useEffect(() => {
     load();

@@ -9,6 +9,7 @@ import ImportEmployeesModal from '../components/ImportEmployeesModal';
 import ConfirmDialog from '../components/ConfirmDialog';
 import Avatar from '../components/Avatar';
 import { getApiErrorMessage } from '../utils/apiError';
+import { useLiveSync } from '../hooks/useLiveSync';
 import { openLeadLabel } from '../utils/pluralize';
 import { PERFORMANCE_ROLES } from '../utils/constants';
 import {
@@ -85,8 +86,8 @@ export default function Employees() {
   const [deleting, setDeleting] = useState(false);
   const [presenceBusy, setPresenceBusy] = useState(false);
 
-  const load = async () => {
-    setLoading(true);
+  const load = async ({ soft } = {}) => {
+    if (!soft) setLoading(true);
     try {
       const [empRes, teamRes] = await Promise.all([employeesApi.list(), teamsApi.list()]);
       setEmployees(empRes.data.data || []);
@@ -98,6 +99,8 @@ export default function Employees() {
       setLoading(false);
     }
   };
+
+  useLiveSync(() => load({ soft: true }));
 
   useEffect(() => {
     load();

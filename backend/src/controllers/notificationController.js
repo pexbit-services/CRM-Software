@@ -3,6 +3,8 @@ import {
   getUserNotifications,
   markAsRead,
   markAllRead,
+  deleteNotification,
+  clearNotifications,
   pollNotifications,
   resolveNotificationPath,
   broadcastTeamNotice,
@@ -67,6 +69,16 @@ export const readNotification = asyncHandler(async (req, res) => {
 export const readAllNotifications = asyncHandler(async (req, res) => {
   await markAllRead(req.user.id);
   res.json({ success: true, message: 'All marked as read' });
+});
+
+export const removeNotification = asyncHandler(async (req, res) => {
+  await deleteNotification(req.params.id, req.user.id);
+  res.json({ success: true, message: 'Notification cleared' });
+});
+
+export const clearAllNotifications = asyncHandler(async (req, res) => {
+  await clearNotifications(req.user.id);
+  res.json({ success: true, message: 'Notifications cleared' });
 });
 
 export const broadcastNotice = asyncHandler(async (req, res) => {

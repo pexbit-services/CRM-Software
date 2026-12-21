@@ -28,8 +28,24 @@ const RETRY_STATUSES = new Set([503, 429, 502, 504]);
 const RETRY_METHODS = new Set(['get', 'head', 'post', 'put', 'patch', 'delete']);
 const RETRY_SKIP_PATHS = ['/auth/login', '/auth/register'];
 
+const MUTATING_METHODS = new Set(['post', 'put', 'patch', 'delete']);
+
+function noteWorkspaceWrite(res) {
+  const method = (res.config?.method || 'get').toLowerCase();
+  const path = res.config?.url || '';
+  if (!MUTATING_METHODS.has(method)) return;
+  if (path.includes('/sync') || path.includes('/auth/login') || path.includes('/auth/register')) {
+    return;
+  }
+  if (!localStorage.getItem('token')) return;
+  void import('../utils/workspaceSync').then((mod) => mod.announceLocalWorkspaceChange());
+}
+
 client.interceptors.response.use(
-  (res) => res,
+  (res) => {
+    noteWorkspaceWrite(res);
+    return res;
+  },
   async (err) => {
     const config = err.config;
     const status = err.response?.status;

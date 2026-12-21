@@ -19,6 +19,17 @@ describe('work desk menus', () => {
     expect(rule('.app-topbar')).toContain('overflow: visible');
     expect(rule('.app-topbar__center')).toContain('overflow: visible');
     expect(rule('.app-topbar__center')).toContain('min-width: max-content');
-    expect(rule('.work-desk')).toContain('overflow: visible');
+    const deskStart = css.indexOf('.work-desk {\n  width: 100%;');
+    expect(deskStart).toBeGreaterThan(-1);
+    expect(css.slice(deskStart, css.indexOf('}', deskStart))).toContain('overflow: visible');
+  });
+
+  it('hides Create, Recent, Favorites, Today, and Pad on phones and tablets', () => {
+    const hideAt = css.indexOf('@media (max-width: 1100px), (hover: none) and (pointer: coarse)');
+    expect(hideAt).toBeGreaterThan(-1);
+    const block = css.slice(hideAt, css.indexOf('@media (max-width: 900px)', hideAt));
+    expect(block).toContain('.app-topbar__center');
+    expect(block).toContain('.work-desk');
+    expect(block).toContain('display: none !important');
   });
 });

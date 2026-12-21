@@ -33,3 +33,7 @@ export function filterInbox(items, tab, userName) {
   if (tab === 'mentions') return list.filter((item) => mentionsUser(item, userName));
   return list;
 }
+
+export function shouldDismissSwipe(dx, dy, threshold = 88) {
+  return Math.abs(dx) >= threshold && Math.abs(dx) > Math.abs(dy);
+}

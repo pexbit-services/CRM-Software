@@ -8,6 +8,7 @@ import BrandLogo from './BrandLogo';
 import Avatar from './Avatar';
 import NavItemMenu from './nav/NavItemMenu';
 import brand from '../config/brand';
+import InstallAppButton from './InstallAppButton';
 
 function HideMenuIcon() {
   return (
@@ -182,6 +183,7 @@ export default function Sidebar() {
 
         {sidebarOpen ? (
           <div className="app-sidebar__foot">
+            <InstallAppButton />
             <div className="app-sidebar__user-card">
               <Avatar
                 id={user?.id}
@@ -200,6 +202,7 @@ export default function Sidebar() {
           </div>
         ) : (
           <div className="app-sidebar__foot app-sidebar__foot--rail">
+            <InstallAppButton rail />
             <button
               type="button"
               className="app-sidebar__rail-avatar"

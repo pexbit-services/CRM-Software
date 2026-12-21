@@ -115,10 +115,16 @@ export const calendarApi = {
   remove: (id) => client.delete(`/calendar/${id}`),
 };
 
+export const syncApi = {
+  revision: () => client.get('/sync/revision'),
+};
+
 export const notificationsApi = {
   list: (params) => client.get('/notifications', { params }),
   markRead: (id) => client.patch(`/notifications/${id}/read`),
   markAllRead: () => client.patch('/notifications/read-all'),
+  remove: (id) => client.delete(`/notifications/${id}`),
+  clearAll: () => client.delete('/notifications/clear'),
   broadcast: (data) => client.post('/notifications/broadcast', data),
   shareReport: (data) => client.post('/notifications/share-report', data),
   systemStatus: () => client.get('/notifications/system-status'),

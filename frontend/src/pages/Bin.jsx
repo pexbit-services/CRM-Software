@@ -5,6 +5,7 @@ import LoadingSpinner from '../components/LoadingSpinner';
 import ConfirmDialog from '../components/ConfirmDialog';
 import Avatar from '../components/Avatar';
 import { getApiErrorMessage } from '../utils/apiError';
+import { useLiveSync } from '../hooks/useLiveSync';
 import { formatDate } from '../utils/constants';
 
 const TYPE_FILTERS = [
@@ -31,21 +32,26 @@ export default function Bin() {
   const [busy, setBusy] = useState(false);
   const [confirm, setConfirm] = useState(null);
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    try {
-      const params = {};
-      if (type && type !== 'ALL') params.type = type;
-      if (search.trim()) params.search = search.trim();
-      const res = await binApi.list(params);
-      setItems(Array.isArray(res.data.data) ? res.data.data : []);
-    } catch (err) {
-      toast.error(getApiErrorMessage(err, 'Could not load Bin'));
-      setItems([]);
-    } finally {
-      setLoading(false);
-    }
-  }, [type, search, toast]);
+  const load = useCallback(
+    async ({ soft } = {}) => {
+      if (!soft) setLoading(true);
+      try {
+        const params = {};
+        if (type && type !== 'ALL') params.type = type;
+        if (search.trim()) params.search = search.trim();
+        const res = await binApi.list(params);
+        setItems(Array.isArray(res.data.data) ? res.data.data : []);
+      } catch (err) {
+        toast.error(getApiErrorMessage(err, 'Could not load Bin'));
+        setItems([]);
+      } finally {
+        setLoading(false);
+      }
+    },
+    [type, search, toast]
+  );
+
+  useLiveSync(() => load({ soft: true }));
 
   useEffect(() => {
     load();

@@ -228,6 +228,18 @@ export async function markAllRead(userId) {
   });
 }
 
+export async function deleteNotification(id, userId) {
+  return prisma.notification.deleteMany({
+    where: { id, userId },
+  });
+}
+
+export async function clearNotifications(userId) {
+  return prisma.notification.deleteMany({
+    where: { userId },
+  });
+}
+
 export function resolveNotificationPath(notification) {
   const { type, leadId, callId } = notification;
   if (leadId) {

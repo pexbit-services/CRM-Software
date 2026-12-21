@@ -1,5 +1,6 @@
 import prisma from '../config/db.js';
 import { cacheGetOrSet, cacheKey, invalidateSettingsCache, TTL } from '../utils/cache.js';
+import { isWorkspaceSyncKey } from './workspaceSyncService.js';
 
 const DEFAULTS = {
   google_webhook_secret: '',
@@ -25,7 +26,10 @@ const DEFAULTS = {
 async function loadAllSettings(companyId) {
   const rows = await prisma.setting.findMany({ where: { companyId } });
   const map = { ...DEFAULTS };
-  for (const row of rows) map[row.key] = row.value;
+  for (const row of rows) {
+    if (isWorkspaceSyncKey(row.key)) continue;
+    map[row.key] = row.value;
+  }
   return map;
 }
 
@@ -43,6 +47,7 @@ export async function getAllSettings(companyId) {
 export async function upsertSettings(companyId, data) {
   const entries = Object.entries(data);
   for (const [key, value] of entries) {
+    if (isWorkspaceSyncKey(key)) continue;
     await prisma.setting.upsert({
       where: { companyId_key: { companyId, key } },
       update: { value: String(value) },

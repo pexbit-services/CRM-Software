@@ -7,6 +7,7 @@ import Modal from '../../components/Modal';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { getApiErrorMessage } from '../../utils/apiError';
+import { useLiveSync } from '../../hooks/useLiveSync';
 
 const EVENT_TYPES = [
   { value: 'MEETING', label: 'Meeting' },
@@ -56,8 +57,8 @@ export default function FollowUpCalendar() {
   const [form, setForm] = useState(emptyForm);
   const [saving, setSaving] = useState(false);
 
-  const load = async () => {
-    setLoading(true);
+  const load = async ({ soft } = {}) => {
+    if (!soft) setLoading(true);
     setError('');
     try {
       const jobs = [
@@ -92,6 +93,8 @@ export default function FollowUpCalendar() {
       setLoading(false);
     }
   };
+
+  useLiveSync(() => load({ soft: true }));
 
   useEffect(() => {
     load();

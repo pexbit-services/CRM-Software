@@ -4,6 +4,8 @@ import {
   poll,
   readNotification,
   readAllNotifications,
+  removeNotification,
+  clearAllNotifications,
   broadcastNotice,
   shareReport,
   systemStatus,
@@ -23,7 +25,9 @@ router.put('/daily-pref', saveDailyPref);
 router.post('/broadcast', authorize('SUPER_ADMIN'), broadcastNotice);
 router.post('/share-report', authorize('SUPER_ADMIN', 'MANAGER'), shareReport);
 router.patch('/read-all', readAllNotifications);
+router.delete('/clear', clearAllNotifications);
 router.patch('/:id/read', readNotification);
+router.delete('/:id', removeNotification);
 router.post('/:id/handled', markMissedHandled);
 
 export default router;

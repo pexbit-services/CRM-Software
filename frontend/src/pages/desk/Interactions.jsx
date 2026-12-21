@@ -7,6 +7,7 @@ import LoadingSpinner from '../../components/LoadingSpinner';
 import { getApiErrorMessage } from '../../utils/apiError';
 import { formatDate } from '../../utils/constants';
 import { userCanAccessIVR, userCanAccessLeads } from '../../utils/planAccess';
+import { useLiveSync } from '../../hooks/useLiveSync';
 
 export default function Interactions() {
   const { user } = useAuth();
@@ -16,10 +17,13 @@ export default function Interactions() {
   const [calls, setCalls] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [syncTick, setSyncTick] = useState(0);
+
+  useLiveSync(() => setSyncTick((tick) => tick + 1));
 
   useEffect(() => {
     let cancelled = false;
-    setLoading(true);
+    if (syncTick === 0) setLoading(true);
     const jobs = [];
     if (hasLeads) {
       jobs.push(
@@ -57,7 +61,7 @@ export default function Interactions() {
     return () => {
       cancelled = true;
     };
-  }, [hasLeads, hasIvr]);
+  }, [hasLeads, hasIvr, syncTick]);
 
   const timeline = useMemo(() => {
     const items = [

@@ -8,6 +8,7 @@ import { notFound, errorHandler } from './middleware/errorHandler.js';
 import { rateLimitByIp, requestTimeout } from './middleware/resilience.js';
 import { securityHeaders } from './middleware/securityHeaders.js';
 import { withDbRetry } from './utils/dbRetry.js';
+import { trackWorkspaceSync } from './middleware/workspaceSync.js';
 
 process.on('unhandledRejection', (reason) => {
   console.error('[unhandledRejection]', reason);
@@ -134,6 +135,7 @@ app.get('/api/health', async (_req, res) => {
   return res.json(payload);
 });
 
+app.use('/api', trackWorkspaceSync);
 app.use('/api', rateLimitByIp, routes);
 
 app.use(notFound);

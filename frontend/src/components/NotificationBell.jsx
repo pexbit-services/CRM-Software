@@ -6,7 +6,12 @@ import { useAuth } from '../context/AuthContext';
 import { useNotifications } from '../context/NotificationContext';
 import { useToast } from '../context/ToastContext';
 import { userCanAccessLeads } from '../utils/planAccess';
-import { INBOX_TABS, filterInbox, relativeTime } from '../utils/notificationInbox';
+import {
+  INBOX_TABS,
+  filterInbox,
+  relativeTime,
+  shouldDismissSwipe,
+} from '../utils/notificationInbox';
 
 const TYPE_LABELS = {
   LEAD_ASSIGNED: 'Lead',
@@ -26,70 +31,101 @@ const SWIPE_THRESHOLD = 88;
 const LOAD_ERROR =
   'Something went wrong. Please try again later or contact Pexbit (infopexbit@gmail.com).';
 
-function useIsMobile(breakpoint = 768) {
-  const [mobile, setMobile] = useState(() =>
-    typeof window !== 'undefined' ? window.innerWidth < breakpoint : false
-  );
+function useCompactInbox() {
+  const readCompact = () => {
+    if (typeof window === 'undefined') return false;
+    return window.innerWidth < 1024 || window.matchMedia('(pointer: coarse)').matches;
+  };
+  const [compact, setCompact] = useState(readCompact);
 
   useEffect(() => {
-    const mq = window.matchMedia(`(max-width: ${breakpoint - 1}px)`);
-    const onChange = () => setMobile(mq.matches);
+    const widthMq = window.matchMedia('(max-width: 1023px)');
+    const pointerMq = window.matchMedia('(pointer: coarse)');
+    const onChange = () => setCompact(readCompact());
     onChange();
-    mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
-  }, [breakpoint]);
+    widthMq.addEventListener('change', onChange);
+    pointerMq.addEventListener('change', onChange);
+    return () => {
+      widthMq.removeEventListener('change', onChange);
+      pointerMq.removeEventListener('change', onChange);
+    };
+  }, []);
 
-  return mobile;
+  return compact;
 }
 
 function SwipeNoticeRow({ n, typeIcons, onOpen, onDismiss, onHandled, enableSwipe }) {
+  const cardRef = useRef(null);
   const startX = useRef(0);
   const startY = useRef(0);
   const dragging = useRef(false);
+  const axis = useRef('');
+  const offsetRef = useRef(0);
   const [offset, setOffset] = useState(0);
   const [exiting, setExiting] = useState(false);
   const unread = !n.isRead;
 
+  const setSwipeOffset = (value) => {
+    offsetRef.current = value;
+    setOffset(value);
+  };
+
   const finishDismiss = useCallback(
     (dir) => {
       setExiting(true);
-      setOffset(dir * (typeof window !== 'undefined' ? window.innerWidth : 400));
+      setSwipeOffset(dir * (typeof window !== 'undefined' ? window.innerWidth : 400));
       window.setTimeout(() => onDismiss(n), 180);
     },
     [n, onDismiss]
   );
 
-  const onTouchStart = (e) => {
-    if (!enableSwipe) return;
-    const t = e.touches[0];
-    startX.current = t.clientX;
-    startY.current = t.clientY;
-    dragging.current = true;
-  };
+  useEffect(() => {
+    const el = cardRef.current;
+    if (!el || !enableSwipe) return undefined;
 
-  const onTouchMove = (e) => {
-    if (!enableSwipe || !dragging.current) return;
-    const t = e.touches[0];
-    const dx = t.clientX - startX.current;
-    const dy = t.clientY - startY.current;
-    if (Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 12) {
+    const onStart = (event) => {
+      const touch = event.touches[0];
+      startX.current = touch.clientX;
+      startY.current = touch.clientY;
+      dragging.current = true;
+      axis.current = '';
+    };
+
+    const onMove = (event) => {
+      if (!dragging.current) return;
+      const touch = event.touches[0];
+      const dx = touch.clientX - startX.current;
+      const dy = touch.clientY - startY.current;
+      if (!axis.current && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) {
+        axis.current = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+      }
+      if (axis.current !== 'x') return;
+      event.preventDefault();
+      setSwipeOffset(dx);
+    };
+
+    const onEnd = () => {
+      if (!dragging.current) return;
       dragging.current = false;
-      setOffset(0);
-      return;
-    }
-    if (Math.abs(dx) > 8) e.preventDefault();
-    setOffset(dx);
-  };
+      const dx = offsetRef.current;
+      if (axis.current === 'x' && shouldDismissSwipe(dx, 0, SWIPE_THRESHOLD)) {
+        finishDismiss(dx > 0 ? 1 : -1);
+        return;
+      }
+      setSwipeOffset(0);
+    };
 
-  const onTouchEnd = () => {
-    if (!enableSwipe) return;
-    dragging.current = false;
-    if (Math.abs(offset) >= SWIPE_THRESHOLD) {
-      finishDismiss(offset > 0 ? 1 : -1);
-      return;
-    }
-    setOffset(0);
-  };
+    el.addEventListener('touchstart', onStart, { passive: true });
+    el.addEventListener('touchmove', onMove, { passive: false });
+    el.addEventListener('touchend', onEnd);
+    el.addEventListener('touchcancel', onEnd);
+    return () => {
+      el.removeEventListener('touchstart', onStart);
+      el.removeEventListener('touchmove', onMove);
+      el.removeEventListener('touchend', onEnd);
+      el.removeEventListener('touchcancel', onEnd);
+    };
+  }, [enableSwipe, finishDismiss]);
 
   return (
     <div className="notif-swipe">
@@ -99,18 +135,19 @@ function SwipeNoticeRow({ n, typeIcons, onOpen, onDismiss, onHandled, enableSwip
       >
         Clear
       </div>
-      <button
-        type="button"
+      <div
+        ref={cardRef}
+        role="button"
+        tabIndex={0}
         onClick={() => {
           if (Math.abs(offset) > 12 || exiting) return;
           onOpen(n);
         }}
-        onTouchStart={onTouchStart}
-        onTouchMove={onTouchMove}
-        onTouchEnd={onTouchEnd}
-        onTouchCancel={() => {
-          dragging.current = false;
-          setOffset(0);
+        onKeyDown={(event) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            onOpen(n);
+          }
         }}
         className={`notif-swipe__card notif-row${unread ? ' is-unread' : ''}`}
         style={{
@@ -165,8 +202,20 @@ function SwipeNoticeRow({ n, typeIcons, onOpen, onDismiss, onHandled, enableSwip
             {TYPE_LABELS[n.type] ? ` · ${TYPE_LABELS[n.type]}` : ''}
           </span>
         </span>
-        {unread ? <span className="notif-row__dot" aria-label="Unread" /> : <span />}
-      </button>
+        <span className="notif-row__side">
+          {unread ? <span className="notif-row__dot" aria-label="Unread" /> : null}
+          <button
+            type="button"
+            className="notif-row__clear"
+            onClick={(event) => {
+              event.stopPropagation();
+              onDismiss(n);
+            }}
+          >
+            Clear
+          </button>
+        </span>
+      </div>
     </div>
   );
 }
@@ -179,6 +228,7 @@ function InboxPanel({
   loading,
   loadError,
   onMarkAllRead,
+  onClearAll,
   onItemClick,
   onDismiss,
   onHandled,
@@ -313,10 +363,17 @@ function InboxPanel({
         )}
       </div>
 
-      {unreadCount > 0 ? (
+      {notifications.length > 0 ? (
         <div className="notif-inbox__foot">
-          <button type="button" className="notif-inbox__clear" onClick={onMarkAllRead}>
-            Mark all read
+          {unreadCount > 0 ? (
+            <button type="button" className="notif-inbox__clear" onClick={onMarkAllRead}>
+              Mark all read
+            </button>
+          ) : (
+            <span />
+          )}
+          <button type="button" className="notif-inbox__clear" onClick={onClearAll}>
+            Clear all
           </button>
         </div>
       ) : null}
@@ -337,18 +394,11 @@ export default function NotificationBell() {
   const [clearing, setClearing] = useState(false);
   const btnRef = useRef(null);
   const prevUnread = useRef(0);
-  const isMobile = useIsMobile();
+  const isMobile = useCompactInbox();
   const toast = useToast();
   const { user, isAdmin } = useAuth();
-  const {
-    notifications,
-    unreadCount,
-    markAllRead,
-    dismissNotification,
-    handleNotificationClick,
-    refresh,
-    typeIcons,
-  } = useNotifications();
+  const { notifications, unreadCount, markAllRead, handleNotificationClick, refresh, typeIcons } =
+    useNotifications();
 
   useEffect(() => {
     if (!user) {
@@ -418,11 +468,17 @@ export default function NotificationBell() {
   };
 
   const onDismiss = useCallback(
-    (n) => {
-      setInbox((prev) => prev.map((item) => (item.id === n.id ? { ...item, isRead: true } : item)));
-      void dismissNotification(n);
+    async (n) => {
+      setInbox((prev) => prev.filter((item) => item.id !== n.id));
+      try {
+        await notificationsApi.remove(n.id);
+        await refresh();
+      } catch {
+        toast.error(LOAD_ERROR);
+        await loadInbox();
+      }
     },
-    [dismissNotification]
+    [loadInbox, refresh, toast]
   );
 
   const onMarkAllRead = useCallback(async () => {
@@ -433,11 +489,27 @@ export default function NotificationBell() {
       setInbox((prev) => prev.map((item) => ({ ...item, isRead: true })));
       toast.success('Notifications cleared');
     } catch {
-      toast.error('Could not clear notifications');
+      toast.error(LOAD_ERROR);
     } finally {
       setClearing(false);
     }
   }, [clearing, markAllRead, toast]);
+
+  const onClearAll = useCallback(async () => {
+    if (clearing) return;
+    setClearing(true);
+    try {
+      await notificationsApi.clearAll();
+      setInbox([]);
+      await refresh();
+      toast.success('Notifications cleared');
+    } catch {
+      toast.error(LOAD_ERROR);
+      await loadInbox();
+    } finally {
+      setClearing(false);
+    }
+  }, [clearing, loadInbox, refresh, toast]);
 
   useEffect(() => {
     if (unreadCount > prevUnread.current) {
@@ -502,6 +574,7 @@ export default function NotificationBell() {
     loading: inboxLoading && inbox.length === 0,
     loadError: inboxError,
     onMarkAllRead,
+    onClearAll,
     onItemClick,
     onDismiss,
     onHandled: async (n) => {

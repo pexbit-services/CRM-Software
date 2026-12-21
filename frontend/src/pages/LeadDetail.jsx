@@ -12,6 +12,7 @@ import { LEAD_STATUSES, SOURCE_LABELS, formatDate, formatDuration } from '../uti
 import LockedFeature from '../components/pexai/LockedFeature';
 import CallSummaryPanel from '../components/pexai/CallSummaryPanel';
 import { pushDeskRecent, useDeskShelf } from '../hooks/useDeskShelf';
+import { useLiveSync } from '../hooks/useLiveSync';
 
 export default function LeadDetail() {
   const { id } = useParams();
@@ -33,6 +34,8 @@ export default function LeadDetail() {
   const [draftBusy, setDraftBusy] = useState(false);
 
   const load = () => leadsApi.get(id).then((res) => setLead(res.data.data));
+
+  useLiveSync(() => load());
 
   useEffect(() => {
     load();

@@ -13,7 +13,10 @@ import BrandLogoOnboarding from './auth/BrandLogoOnboarding';
 import PexAiAgentSheet from './pexai/PexAiAgentSheet';
 import SubscribeModal from './billing/SubscribeModal';
 import { clearBrandLogoSetupPending, isBrandLogoSetupPending } from '../utils/brandLogoSetup';
-import { startLiveSyncBroadcast } from '../hooks/useLiveSync';
+import { startWorkspaceSync } from '../utils/workspaceSync';
+import DevicePermissionGate from './DevicePermissionGate';
+import InstallAppBanner from './InstallAppBanner';
+import { shouldShowDevicePermissions } from '../utils/installApp';
 
 function LayoutShell() {
   const { sidebarOpen, pexAiOpen } = useLayout();
@@ -43,10 +46,20 @@ function LayoutShell() {
     return () => obs.disconnect();
   }, []);
 
-  /* Soft-refresh pulse for every logged-in role — pages subscribe via useLiveSync */
+  /* Refresh this session when the same account changes data on another device */
   useEffect(() => {
     if (!user) return undefined;
-    return startLiveSyncBroadcast();
+    return startWorkspaceSync();
+  }, [user]);
+
+  const [permissionGate, setPermissionGate] = useState(false);
+
+  useEffect(() => {
+    if (!user) {
+      setPermissionGate(false);
+      return;
+    }
+    setPermissionGate(shouldShowDevicePermissions());
   }, [user]);
 
   useEffect(() => {
@@ -114,6 +127,8 @@ function LayoutShell() {
       </div>
       {aiSheet}
       <BrandLogoOnboarding open={showBrandLogoSetup} onDone={() => setShowBrandLogoSetup(false)} />
+      {user ? <InstallAppBanner /> : null}
+      <DevicePermissionGate open={permissionGate} onDone={() => setPermissionGate(false)} />
       <SubscribeModal open={subscribeOpen} onClose={() => setSubscribeOpen(false)} />
     </div>
   );
