@@ -83,8 +83,9 @@ test.describe('Pex AI entitled company', () => {
       password: creds.password,
       companyName: creds.companyB.name,
     });
-    const card = page.locator('.pex-ai-card');
+    const card = page.locator('.pex-ai-widget');
     await expect(card.getByRole('button', { name: 'Open chat' })).toBeVisible();
+    await expect(card.getByRole('button', { name: 'Move Pex AI' })).toBeVisible();
     await expect(page.getByText('Unlock Pex AI')).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Pex AI locked' })).toHaveCount(0);
     await card.getByRole('button', { name: 'Open chat' }).click();
@@ -114,8 +115,8 @@ test.describe('Pex AI entitled company', () => {
     await chat.getByRole('button', { name: 'Send' }).click();
     await expect.poll(() => page.evaluate(() => globalThis.__pexWorkingSeen === true)).toBe(true);
     await expect(
-      page.getByText('Pex AI can make mistakes. Please re-check important information.')
-    ).toHaveCount(2);
+      chat.getByText('Pex AI can make mistakes. Please re-check important information.')
+    ).toBeVisible();
     await expect(chat.getByRole('button', { name: 'Show steps' })).toBeVisible({ timeout: 20000 });
     await expect(page.getByText('Pex AI is working…')).toHaveCount(0);
   });
@@ -134,7 +135,7 @@ test.describe('Pex AI entitled company', () => {
         password: creds.password,
         companyName: creds.companyB.name,
       });
-      const card = page.locator('.pex-ai-card');
+      const card = page.locator('.pex-ai-widget');
       await expect(card.getByRole('button', { name: 'Open chat' })).toBeVisible();
       await expect(page.getByText('Unlock Pex AI')).toHaveCount(0);
       await expect(page.getByRole('button', { name: 'Pex AI locked' })).toHaveCount(0);
@@ -145,7 +146,7 @@ test.describe('Pex AI entitled company', () => {
       password: creds.password,
       companyName: creds.companyB.name,
     });
-    await page.locator('.pex-ai-card').getByRole('button', { name: 'Open chat' }).click();
+    await page.locator('.pex-ai-widget').getByRole('button', { name: 'Open chat' }).click();
     await page.getByRole('button', { name: /Pex AI\s+Medium/i }).click();
     await page.getByRole('menuitem', { name: /More models/i }).click();
     await expect(page.getByRole('menuitem', { name: /Pex AI Pro/i })).toBeDisabled();
