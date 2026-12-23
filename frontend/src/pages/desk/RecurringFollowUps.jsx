@@ -1,3 +1,4 @@
+import EmptyMotionAvatar from '../../components/dashboard/EmptyMotionAvatar';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { followUpsApi } from '../../api';
@@ -37,7 +38,11 @@ export default function RecurringFollowUps() {
       ) : (
         <div className="card overflow-x-auto">
           {!items.length ? (
-            <p className="text-sm text-muted">No upcoming follow-ups scheduled.</p>
+            <EmptyMotionAvatar
+              cat
+              label="No upcoming follow-ups scheduled."
+              hint="Scheduled follow-ups show up here"
+            />
           ) : (
             <table className="w-full text-sm">
               <thead>

@@ -1,3 +1,4 @@
+import LottieLoader from '../LottieLoader';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { reportsApi, teamsApi } from '../../api';
@@ -263,7 +264,9 @@ export default function EmployeePulseCard({ employees = [], variant = 'rail' }) 
           {error ? <p className="emp-pulse__error">{error}</p> : null}
 
           {loading && !pulse ? (
-            <p className="emp-pulse__loading">Loading pulse…</p>
+            <p className="emp-pulse__loading">
+              <LottieLoader size="sm" />
+            </p>
           ) : pulse ? (
             <div className={`emp-pulse__body${loading ? ' is-soft' : ''}`}>
               <div className="emp-pulse__status-row">

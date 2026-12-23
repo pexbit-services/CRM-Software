@@ -1,3 +1,4 @@
+import LottieLoader from '../LottieLoader';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { followUpsApi } from '../../api';
@@ -304,7 +305,9 @@ export default function TopbarWorkDesk() {
                   </Link>
                 </div>
                 {todayLoading ? (
-                  <p className="work-desk__empty">Loading…</p>
+                  <p className="work-desk__empty">
+                    <LottieLoader size="sm" />
+                  </p>
                 ) : todayRows.length === 0 ? (
                   <p className="work-desk__empty">No due follow-ups — floor is clear.</p>
                 ) : (

@@ -194,6 +194,7 @@ export default function ShiftCallStack({
 
       {stack.length === 0 ? (
         <EmptyMotionAvatar
+          cat
           label="Stack is empty"
           hint="Open customers fill this lane by buy score"
         />

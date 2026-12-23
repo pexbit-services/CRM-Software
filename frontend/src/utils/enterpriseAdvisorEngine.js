@@ -1,3 +1,6 @@
+import { CHART_COLORS } from './chartData';
+import { SOURCE_LABELS } from './constants';
+
 function formatLabel(value) {
   return value?.replace(/_/g, ' ') || 'Unknown';
 }
@@ -58,15 +61,20 @@ export function buildAdvisorState({
   const trendTotal = trend.reduce((s, d) => s + (d.count || 0), 0);
 
   // Start from live company shape, not a fixed demo baseline.
-  let healthScore = totalLeads === 0 ? 40 : 68;
-  healthScore -= Math.min(28, missedCount * 4);
-  healthScore -= conversionRate < 20 ? 16 : conversionRate < 35 ? 8 : 0;
-  healthScore -= missedCalls > answeredCalls && missedCalls > 0 ? 12 : 0;
-  healthScore -= newLeads > 20 && conversionRate < 15 ? 8 : 0;
-  healthScore += pendingCount > 0 && missedCount === 0 ? 6 : 0;
-  healthScore += conversionRate >= 35 ? 8 : 0;
-  healthScore += totalLeads > 0 && missedCount === 0 ? 4 : 0;
-  healthScore = Math.max(5, Math.min(98, Math.round(healthScore)));
+  const scoreParts = [
+    ['Starting score', totalLeads === 0 ? 40 : 68],
+    ['Missed follow-ups', -Math.min(28, missedCount * 4)],
+    ['Low conversion', conversionRate < 20 ? -16 : conversionRate < 35 ? -8 : 0],
+    ['More calls missed than answered', missedCalls > answeredCalls && missedCalls > 0 ? -12 : 0],
+    ['Many new, few converted', newLeads > 20 && conversionRate < 15 ? -8 : 0],
+    ['Upcoming follow-ups on track', pendingCount > 0 && missedCount === 0 ? 6 : 0],
+    ['Good conversion', conversionRate >= 35 ? 8 : 0],
+    ['No missed follow-ups', totalLeads > 0 && missedCount === 0 ? 4 : 0],
+  ]
+    .filter(([, points]) => points !== 0)
+    .map(([label, points]) => ({ label, points }));
+  const rawScore = scoreParts.reduce((sum, part) => sum + part.points, 0);
+  const healthScore = Math.max(5, Math.min(98, Math.round(rawScore)));
 
   const healthLabel = healthScore >= 75 ? 'Stable' : healthScore >= 50 ? 'Watch' : 'Critical';
 
@@ -83,6 +91,13 @@ export function buildAdvisorState({
       title: 'Recover overdue follow-ups',
       summary: `${missedCount} scheduled touchpoint${missedCount > 1 ? 's' : ''} slipped past due.`,
       impact: `Clearing these could lift pipeline velocity within 48h.`,
+      chart: {
+        title: 'Follow-ups: missed and upcoming',
+        rows: [
+          { label: 'Missed', value: missedCount, color: '#ef4444' },
+          { label: 'Upcoming', value: pendingCount, color: '#22c55e' },
+        ],
+      },
       steps: [
         { id: 's1', label: 'Open missed queue', action: 'navigate', to: '/follow-ups?type=missed' },
         {
@@ -114,6 +129,20 @@ export function buildAdvisorState({
       title: 'Lift conversion rate',
       summary: `Pipeline converts at ${conversionRate.toFixed(1)}% — below the 35% target.`,
       impact: `Focus on ${newLeads} new lead${newLeads !== 1 ? 's' : ''} before they age.`,
+      chart: {
+        title: 'Conversion against target',
+        max: 100,
+        unit: '%',
+        rows: [
+          {
+            label: 'Your conversion',
+            value: conversionRate,
+            text: conversionRate.toFixed(1),
+            color: '#f59e0b',
+          },
+          { label: 'Target', value: 35, color: '#22c55e' },
+        ],
+      },
       steps: [
         { id: 's1', label: 'Review hot NEW leads', action: 'navigate', to: '/leads?status=NEW' },
         {
@@ -140,6 +169,13 @@ export function buildAdvisorState({
       title: 'Rebalance call outcomes',
       summary: `Missed (${missedCalls}) exceed answered (${answeredCalls}) on recent activity.`,
       impact: 'Callback discipline usually recovers 15–20% of stalled deals.',
+      chart: {
+        title: 'Calls: answered and missed',
+        rows: [
+          { label: 'Answered', value: answeredCalls, color: '#22c55e' },
+          { label: 'Missed', value: missedCalls, color: '#ef4444' },
+        ],
+      },
       steps: [
         {
           id: 's1',
@@ -165,6 +201,15 @@ export function buildAdvisorState({
       title: `Scale ${formatLabel(topSource.source)}`,
       summary: `${formatLabel(topSource.source)} leads with ${topSource.count} intake — top channel now.`,
       impact: 'Double down on what is already working before testing new channels.',
+      chart: {
+        title: 'Customers by source',
+        rows: sourceBreakdown.slice(0, 5).map((row, i) => ({
+          id: row.source,
+          label: SOURCE_LABELS[row.source] || formatLabel(row.source),
+          value: Number(row.count) || 0,
+          color: CHART_COLORS[i % CHART_COLORS.length],
+        })),
+      },
       steps: [
         {
           id: 's1',
@@ -190,6 +235,19 @@ export function buildAdvisorState({
       title: 'Balance rep load',
       summary: `${busiest.name} carries ${busiest.leads} leads vs ${idlest.name} at ${idlest.leads}.`,
       impact: 'Even distribution reduces missed touches on high-volume reps.',
+      chart: {
+        title: 'Customers per teammate',
+        // The lightest load is always shown, even in a large team.
+        rows: [...perf]
+          .sort((a, b) => (b.leads || 0) - (a.leads || 0))
+          .filter((person, i) => i < 5 || person.id === idlest.id)
+          .map((person, i) => ({
+            id: person.id,
+            label: person.name,
+            value: person.leads || 0,
+            color: CHART_COLORS[i % CHART_COLORS.length],
+          })),
+      },
       steps: [
         {
           id: 's1',
@@ -272,6 +330,7 @@ export function buildAdvisorState({
   return {
     healthScore,
     healthLabel,
+    scoreParts,
     signals,
     missions,
     trend,

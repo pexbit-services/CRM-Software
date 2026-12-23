@@ -1,11 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
-import { followUpsApi, leadsApi, notificationsApi } from '../api';
+import { notificationsApi } from '../api';
 import { useAuth } from '../context/AuthContext';
 import { useNotifications } from '../context/NotificationContext';
 import { useToast } from '../context/ToastContext';
-import { userCanAccessLeads } from '../utils/planAccess';
 import {
   INBOX_TABS,
   filterInbox,
@@ -390,57 +389,17 @@ export default function NotificationBell() {
   const [inboxError, setInboxError] = useState('');
   const [animateBell, setAnimateBell] = useState(false);
   const [anchor, setAnchor] = useState(null);
-  const [attentionCount, setAttentionCount] = useState(0);
   const [clearing, setClearing] = useState(false);
   const btnRef = useRef(null);
   const prevUnread = useRef(0);
   const isMobile = useCompactInbox();
   const toast = useToast();
-  const { user, isAdmin } = useAuth();
+  const { user } = useAuth();
   const { notifications, unreadCount, markAllRead, handleNotificationClick, refresh, typeIcons } =
     useNotifications();
 
-  useEffect(() => {
-    if (!user) {
-      setAttentionCount(0);
-      return undefined;
-    }
-    if (!userCanAccessLeads(user)) {
-      setAttentionCount(0);
-      return undefined;
-    }
-    let cancelled = false;
-    const loadAttention = async () => {
-      try {
-        const tasks = [followUpsApi.dashboard()];
-        if (isAdmin) {
-          tasks.unshift(leadsApi.list({ assignedToId: 'unassigned', limit: 1, page: 1 }));
-        }
-        const results = await Promise.all(tasks);
-        let unassigned = 0;
-        let fuPayload;
-        if (isAdmin) {
-          unassigned = results[0]?.data?.pagination?.total ?? 0;
-          fuPayload = results[1]?.data?.data;
-        } else {
-          fuPayload = results[0]?.data?.data;
-        }
-        const due = (fuPayload?.today ?? 0) + (fuPayload?.missed ?? 0);
-        if (!cancelled) setAttentionCount(unassigned + due);
-      } catch {
-        if (!cancelled) setAttentionCount(0);
-      }
-    };
-    loadAttention();
-    const timer = window.setInterval(loadAttention, 60000);
-    return () => {
-      cancelled = true;
-      window.clearInterval(timer);
-    };
-  }, [user, isAdmin]);
-
-  /** Unread inbox first; desk attention only when inbox is empty. */
-  const badgeCount = unreadCount > 0 ? unreadCount : attentionCount;
+  /** Only real unread notifications, so the number always matches the inbox. */
+  const badgeCount = unreadCount;
 
   const loadInbox = useCallback(async () => {
     setInboxLoading(true);
@@ -631,13 +590,7 @@ export default function NotificationBell() {
         type="button"
         onClick={() => setOpen((prev) => !prev)}
         className={`topbar-tool${badgeCount > 0 ? ' is-hot' : ''}${animateBell ? ' is-ring' : ''}`}
-        aria-label={
-          unreadCount > 0
-            ? `Notifications, ${unreadCount} unread`
-            : attentionCount > 0
-              ? `Notifications, ${attentionCount} need attention`
-              : 'Notifications'
-        }
+        aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : 'Notifications'}
         aria-expanded={open}
       >
         <svg viewBox="0 0 20 20" width="16" height="16" fill="none" aria-hidden="true">

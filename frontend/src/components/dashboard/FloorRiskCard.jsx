@@ -98,6 +98,7 @@ export default function FloorRiskCard({
 
       {!hasRisk ? (
         <EmptyMotionAvatar
+          cat
           label="No risk on the floor"
           hint="Unowned, overdue, due, and cold files show up here"
         />

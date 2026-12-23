@@ -1,3 +1,4 @@
+import EmptyMotionAvatar from '../components/dashboard/EmptyMotionAvatar';
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { followUpsApi } from '../api';
@@ -143,8 +144,12 @@ export default function FollowUps() {
       ) : error ? (
         <div className="text-center py-12 text-red-600 card font-medium">{error}</div>
       ) : Array.isArray(followUps) && followUps.length === 0 ? (
-        <div className="text-center py-12 text-muted card">
-          No follow-ups found or you do not have access to this feature in your plan.
+        <div className="card">
+          <EmptyMotionAvatar
+            cat
+            label="No follow-ups found"
+            hint="Or this feature is not part of your plan"
+          />
         </div>
       ) : !Array.isArray(followUps) ? (
         <div className="text-center py-12 text-red-600 card font-medium">

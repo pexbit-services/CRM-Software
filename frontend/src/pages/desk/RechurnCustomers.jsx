@@ -1,3 +1,4 @@
+import EmptyMotionAvatar from '../../components/dashboard/EmptyMotionAvatar';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { leadsApi } from '../../api';
@@ -41,7 +42,11 @@ export default function RechurnCustomers() {
       ) : (
         <div className="card overflow-x-auto">
           {!leads.length ? (
-            <p className="text-sm text-muted">No lost or not-interested customers.</p>
+            <EmptyMotionAvatar
+              cat
+              label="No lost or not-interested customers."
+              hint="They show up here to win back"
+            />
           ) : (
             <table className="w-full text-sm">
               <thead>

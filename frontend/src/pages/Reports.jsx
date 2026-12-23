@@ -1,3 +1,4 @@
+import EmptyMotionAvatar from '../components/dashboard/EmptyMotionAvatar';
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { reportsApi, employeesApi } from '../api';
@@ -293,11 +294,20 @@ export default function Reports() {
               </tbody>
             </table>
           )}
-          {tab === 'campaigns' && Array.isArray(data) && data.length === 0 && (
-            <p className="text-muted text-sm py-6">
-              No ad campaign leads in this date range. Manual / Excel imports appear under Leads →
-              filter Manual.
-            </p>
+          {Array.isArray(data) && data.length === 0 && (
+            <EmptyMotionAvatar
+              cat
+              label={
+                tab === 'campaigns'
+                  ? 'No ad campaign leads in this date range.'
+                  : 'No data in this date range.'
+              }
+              hint={
+                tab === 'campaigns'
+                  ? 'Manual / Excel imports appear under Leads → filter Manual.'
+                  : 'Try a different date range or filter'
+              }
+            />
           )}
           {tab === 'campaigns' && Array.isArray(data) && data.length > 0 && (
             <table className="w-full text-sm">

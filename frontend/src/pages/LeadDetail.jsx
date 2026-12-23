@@ -1,3 +1,4 @@
+import EmptyMotionAvatar from '../components/dashboard/EmptyMotionAvatar';
 import { useEffect, useState } from 'react';
 import { useParams, Link, useSearchParams } from 'react-router-dom';
 import { leadsApi, employeesApi, callsApi, aiApi, pollAiJob } from '../api';
@@ -246,7 +247,11 @@ export default function LeadDetail() {
           <div className="card">
             <h2 className="font-semibold mb-4 text-main">Call History & Recordings</h2>
             {lead.callLogs?.length === 0 ? (
-              <p className="text-muted text-sm">No calls yet</p>
+              <EmptyMotionAvatar
+                cat
+                label="No calls yet"
+                hint="Calls with this customer show up here"
+              />
             ) : (
               <div className="space-y-4">
                 {lead.callLogs.map((c) => (

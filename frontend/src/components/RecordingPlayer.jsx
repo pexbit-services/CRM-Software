@@ -1,3 +1,4 @@
+import LottieLoader from './LottieLoader';
 import { useState } from 'react';
 import { callsApi } from '../api';
 import { getApiErrorMessage } from '../utils/apiError';
@@ -63,7 +64,7 @@ export default function RecordingPlayer({ callId, hasRecordingKey, legacyUrl }) 
         onClick={play}
         disabled={loading}
       >
-        {loading ? 'Loading…' : 'Play'}
+        {loading ? <LottieLoader size="xs" /> : 'Play'}
       </button>
     );
   }

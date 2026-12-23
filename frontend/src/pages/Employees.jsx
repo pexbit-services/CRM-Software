@@ -1,3 +1,4 @@
+import EmptyMotionAvatar from '../components/dashboard/EmptyMotionAvatar';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { employeesApi, teamsApi } from '../api';
@@ -307,7 +308,7 @@ export default function Employees() {
                 </button>
               </div>
               {!team.members?.length ? (
-                <p className="text-sm text-muted">No members yet.</p>
+                <EmptyMotionAvatar cat label="No members yet." hint="Add teammates to this team" />
               ) : (
                 <ul className="divide-y divide-[var(--border)]">
                   {team.members.map((m) => (

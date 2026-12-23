@@ -1,3 +1,4 @@
+import EmptyMotionAvatar from '../components/dashboard/EmptyMotionAvatar';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { binApi } from '../api';
 import { useToast } from '../context/ToastContext';
@@ -164,7 +165,13 @@ export default function Bin() {
       {loading ? (
         <LoadingSpinner />
       ) : !batches.length ? (
-        <div className="card p-8 text-center text-muted">Bin is empty.</div>
+        <div className="card">
+          <EmptyMotionAvatar
+            cat
+            label="Bin is empty."
+            hint="Deleted records stay here for 30 days"
+          />
+        </div>
       ) : (
         <div className="space-y-4">
           {batches.map((batch) => {

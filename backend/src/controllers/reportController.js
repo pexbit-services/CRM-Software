@@ -133,8 +133,38 @@ function emptyDashboardPayload(scopeId) {
     myAssignedLeads: scopeId ? 0 : undefined,
     statusBreakdown: [],
     leadsLast7Days: [],
+    chartDaily: [],
+    chartFlow: [],
     callBreakdown: [],
   };
+}
+
+const CHART_GROUP_FIELDS = ['source', 'status', 'assignedToId', 'campaignName'];
+const CHART_ROW_LIMIT = 5000;
+
+/** New customers in the charted days, tagged with the day they arrived. */
+async function loadDailyChartRows(leadWhere, dayRanges) {
+  if (!dayRanges.length) return [];
+  const rows = await prisma.lead.findMany({
+    where: {
+      ...leadWhere,
+      createdAt: { gte: dayRanges[0].d, lt: dayRanges[dayRanges.length - 1].next },
+    },
+    select: {
+      createdAt: true,
+      source: true,
+      status: true,
+      assignedToId: true,
+      campaignName: true,
+    },
+    orderBy: { createdAt: 'desc' },
+    take: CHART_ROW_LIMIT,
+  });
+  return rows.map(({ createdAt, campaignName, ...row }) => ({
+    ...row,
+    campaign: campaignName,
+    day: dayRanges.findIndex(({ d, next }) => createdAt >= d && createdAt < next),
+  }));
 }
 
 async function loadDashboardData(req) {
@@ -181,7 +211,8 @@ async function loadDashboardData(req) {
     employeePerformance,
     myPendingLeads,
     statusBreakdown,
-    leadsLast7Days,
+    leadsByDay,
+    flowGroups,
   ] = await Promise.all([
     prisma.lead.count({ where: leadWhere }),
     prisma.lead.count({ where: { ...leadWhere, status: 'NEW' } }),
@@ -291,12 +322,16 @@ async function loadDashboardData(req) {
         );
         counts.push(...part);
       }
-      return dayRanges.map(({ d }, idx) => ({
-        date: d.toISOString().slice(0, 10),
-        label: d.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric' }),
-        count: counts[idx],
-      }));
+      return {
+        series: dayRanges.map(({ d }, idx) => ({
+          date: d.toISOString().slice(0, 10),
+          label: d.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric' }),
+          count: counts[idx],
+        })),
+        daily: await loadDailyChartRows(leadWhere, dayRanges),
+      };
     })(),
+    prisma.lead.groupBy({ by: CHART_GROUP_FIELDS, where: leadWhere, _count: true }),
   ]);
 
   const conversionRate =
@@ -327,7 +362,15 @@ async function loadDashboardData(req) {
     myPendingLeads,
     myAssignedLeads: scopeId ? totalLeads : undefined,
     statusBreakdown: statusBreakdown.map((s) => ({ status: s.status, count: s._count })),
-    leadsLast7Days,
+    leadsLast7Days: leadsByDay.series,
+    chartDaily: leadsByDay.daily,
+    chartFlow: flowGroups.map((g) => ({
+      source: g.source,
+      status: g.status,
+      assignedToId: g.assignedToId,
+      campaign: g.campaignName,
+      count: g._count,
+    })),
     callBreakdown: [
       { name: 'Answered', value: answeredCalls, key: 'ANSWERED' },
       { name: 'Missed', value: missedCalls, key: 'MISSED' },

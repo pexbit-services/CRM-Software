@@ -4614,8 +4614,86 @@ header,
 }
 @media (min-width: 900px) {
   .pipe-desk__body {
-    grid-template-columns: minmax(0, 1.25fr) minmax(13.5rem, 16.5rem);
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
   }
+}
+
+.health-gauge {
+  margin: 0 auto 0.95rem;
+  max-width: 14rem;
+}
+.health-gauge svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.health-gauge__marker {
+  fill: var(--surface);
+  stroke: currentColor;
+  stroke-width: 3;
+}
+.health-gauge__score {
+  fill: currentColor;
+  font-size: 22px;
+  font-weight: 800;
+}
+.health-gauge__label {
+  fill: currentColor;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.health-gauge figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.3rem 0.7rem;
+  margin-top: 0.45rem;
+  font-size: 0.68rem;
+  color: var(--dash-muted, var(--text-muted));
+}
+.health-gauge figcaption i {
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-right: 0.25rem;
+  border-radius: 999px;
+}
+
+.pipe-bars {
+  list-style: none;
+  margin: 0 0 0.95rem;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+}
+.pipe-bars li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.15rem 0.5rem;
+}
+.pipe-bars__label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.pipe-bars__track {
+  grid-column: 1 / -1;
+  height: 0.55rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  overflow: hidden;
+}
+.pipe-bars__track i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+}
+.pipe-desk__chart-title {
+  margin: 0 0 0.4rem;
+  font-size: 0.72rem;
+  color: var(--dash-muted, var(--text-muted));
 }
 
 .ai-bay {
@@ -21152,6 +21230,76 @@ html.lenis.lenis-smooth [data-lenis-prevent] {
   }
 }
 
+/* Dashboard graph choice: Sankey, time series, stacked area */
+.graph-switch {
+  min-width: 0;
+}
+.graph-switch__tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.25rem;
+  max-width: 24rem;
+  padding: 0.2rem;
+  border: 1px solid var(--border);
+  border-radius: 0.7rem;
+  background: var(--surface-hover);
+}
+.graph-switch__tab {
+  min-height: 2rem;
+  padding: 0.25rem 0.4rem;
+  border: none;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--text);
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.graph-switch__tab[aria-pressed='true'] {
+  background: var(--primary);
+  color: #fff;
+}
+.graph-switch__note {
+  margin: 0.45rem 0;
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+.graph-switch__canvas {
+  width: 100%;
+  min-width: 0;
+}
+.graph-switch__node-label {
+  fill: var(--text);
+  font-size: 11px;
+  font-weight: 700;
+}
+.graph-switch__empty {
+  margin: 0;
+  padding: 2.5rem 0.5rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+  text-align: center;
+}
+.graph-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.graph-legend button {
+  display: inline-flex;
+  gap: 0.35rem;
+  padding: 0.3rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+
 /* Customer heat map under Shift Focus */
 .lead-heat {
   margin-top: 0.55rem;
@@ -21412,4 +21560,55 @@ html.lenis.lenis-smooth [data-lenis-prevent] {
   font-weight: 700;
   cursor: pointer;
   padding: 0.45rem;
+}
+
+/* Loading animation */
+.crm-loader {
+  display: inline-block;
+  width: 11rem;
+  max-width: 100%;
+  aspect-ratio: 428 / 160;
+  vertical-align: middle;
+}
+.crm-loader--sm {
+  width: 7rem;
+}
+.crm-loader--xs {
+  width: 2.75rem;
+}
+:where(:has(> .loader-veil)) {
+  position: relative;
+}
+.loader-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+}
+
+/* Cat shown in every other empty widget */
+.empty-cat {
+  width: 100%;
+  max-width: 15rem;
+  aspect-ratio: 1070 / 456;
+  margin-inline: auto;
+}
+
+/* Empty-state animations sit in the middle of whatever card holds them */
+:has(> .dash-empty-motion) {
+  display: flex;
+  flex-direction: column;
+}
+.dash-empty-motion {
+  flex: 1 0 auto;
+  width: 100%;
+  align-self: center;
+}
+/* The cat is drawn right of centre in its own frame, so it is nudged back */
+.empty-cat {
+  width: min(15rem, 80%);
+  transform: translateX(-13%);
 }

@@ -1,4 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
+import GraphSwitcher from './dashboard/GraphSwitcher';
+import RefreshVeil from './RefreshVeil';
+import { HealthGauge, MetricBars } from './dashboard/PipelineGraphs';
 import { Link, useNavigate } from 'react-router-dom';
 import { buildAdvisorState } from '../utils/enterpriseAdvisorEngine';
 import { useToast } from '../context/ToastContext';
@@ -6,7 +9,7 @@ import { funnelStageKeys } from '../utils/leadScore';
 import { STATUS_LABELS } from '../utils/constants';
 import EmptyMotionAvatar from './dashboard/EmptyMotionAvatar';
 
-const FUNNEL_COLORS = ['#14b8a6', '#3b82f6', '#f43f5e', '#84cc16', '#6366f1', '#a855f7'];
+const unnamedOwner = (row) => (row.assignedToId ? 'Teammate' : 'Unassigned');
 
 /**
  * Company-scoped pipeline desk — live counts from /reports/dashboard + follow-up stats.
@@ -19,6 +22,8 @@ export default function EnterpriseAIAdvisor({
   missedFollowUps = [],
   employees = [],
   statusLabels = STATUS_LABELS,
+  chartKey = 'crm-chart-type:pipeline',
+  ownerName = unnamedOwner,
 }) {
   const navigate = useNavigate();
   const toast = useToast();
@@ -40,11 +45,10 @@ export default function EnterpriseAIAdvisor({
     const byStatus = new Map(
       (data?.statusBreakdown || []).map((s) => [s.status, Number(s.count) || 0])
     );
-    const rows = funnelStageKeys().map((status, i) => ({
+    const rows = funnelStageKeys().map((status) => ({
       status,
       name: statusLabels[status] || STATUS_LABELS[status] || status.replace(/_/g, ' '),
       value: byStatus.get(status) || 0,
-      color: FUNNEL_COLORS[i % FUNNEL_COLORS.length],
     }));
     const total = rows.reduce((s, r) => s + r.value, 0);
     return { rows, total };
@@ -73,7 +77,17 @@ export default function EnterpriseAIAdvisor({
     }
   };
 
-  const maxFunnel = Math.max(...funnel.rows.map((r) => r.value), 1);
+  const chartRows = useMemo(() => {
+    const stages = new Set(funnelStageKeys());
+    return {
+      flow: (data?.chartFlow || []).filter((row) => stages.has(row.status)),
+      daily: (data?.chartDaily || []).filter((row) => stages.has(row.status)),
+    };
+  }, [data?.chartFlow, data?.chartDaily]);
+  const stageName = useCallback(
+    (row) => statusLabels[row.status] || STATUS_LABELS[row.status] || row.status,
+    [statusLabels]
+  );
 
   return (
     <div className="pipe-lane page-enter" aria-label="Pipeline desk">
@@ -116,6 +130,7 @@ export default function EnterpriseAIAdvisor({
             className="pipe-desk__funnel-card pipe-desk__rise"
             style={{ animationDelay: '120ms' }}
           >
+            <RefreshVeil />
             <div className="pipe-desk__funnel-head">
               <h3>My pipeline by stage</h3>
               <span className="pipe-desk__funnel-total">{funnel.total} open in funnel</span>
@@ -135,51 +150,58 @@ export default function EnterpriseAIAdvisor({
                 </Link>
               </div>
             ) : (
-              <ul className="pipe-desk__funnel">
-                {funnel.rows.map((row, i) => {
-                  const widthPct = Math.max(18, Math.round((row.value / maxFunnel) * 100));
-                  const fromBottom = funnel.rows.length - 1 - i;
-                  return (
-                    <li
-                      key={row.status}
-                      className="pipe-desk__funnel-row pipe-desk__rise"
-                      style={{ animationDelay: `${180 + fromBottom * 70}ms` }}
-                    >
+              <>
+                <GraphSwitcher
+                  storageKey={chartKey}
+                  title="Pipeline by stage"
+                  flow={chartRows.flow}
+                  daily={chartRows.daily}
+                  days={data?.leadsLast7Days}
+                  fromOf={ownerName}
+                  toOf={stageName}
+                  seriesOf={stageName}
+                  sankeyNote="Teammate to current stage"
+                  seriesNote="New customers per day, by current stage"
+                />
+                <ul className="graph-legend">
+                  {funnel.rows.map((row) => (
+                    <li key={row.status}>
                       <button
                         type="button"
-                        className="pipe-desk__funnel-bar"
-                        style={{
-                          width: `${widthPct}%`,
-                          background: row.color,
-                        }}
                         onClick={() => navigate(`/leads?status=${row.status}`)}
                         title={`Open ${row.name}`}
                       >
-                        <span className="pipe-desk__funnel-count">{row.value}</span>
+                        {row.name} <strong>{row.value}</strong>
                       </button>
-                      <div className="pipe-desk__funnel-meta">
-                        <span className="pipe-desk__funnel-dot" style={{ background: row.color }} />
-                        <span className="pipe-desk__funnel-name">{row.name}</span>
-                        <strong>{row.value}</strong>
-                      </div>
                     </li>
-                  );
-                })}
-              </ul>
+                  ))}
+                </ul>
+              </>
             )}
           </div>
 
           <aside className="pipe-desk__side pipe-desk__rise" style={{ animationDelay: '200ms' }}>
-            <div className="pipe-desk__health">
-              <div className="pipe-desk__health-score" data-tone={state.healthLabel.toLowerCase()}>
-                <strong>{state.healthScore}</strong>
-                <span>{state.healthLabel}</span>
-              </div>
-              <p>
-                Health from this company&apos;s follow-ups, conversion (
-                {state.conversionRate.toFixed(1)}%), and call outcomes — not a shared demo score.
-              </p>
-            </div>
+            <RefreshVeil />
+            <p className="pipe-desk__side-label">Health score</p>
+            <HealthGauge score={state.healthScore} label={state.healthLabel} />
+            <p className="pipe-desk__side-label">How this score is made</p>
+            <MetricBars
+              rows={state.scoreParts.map((part) => ({
+                label: part.label,
+                value: part.points,
+                text:
+                  part.label === 'Starting score' || part.points < 0
+                    ? part.points
+                    : `+${part.points}`,
+                color:
+                  part.label === 'Starting score'
+                    ? '#3b82f6'
+                    : part.points < 0
+                      ? '#ef4444'
+                      : '#22c55e',
+              }))}
+              max={100}
+            />
 
             {state.missions.length > 0 ? (
               <div className="pipe-desk__missions">
@@ -199,6 +221,16 @@ export default function EnterpriseAIAdvisor({
                 {activeMission ? (
                   <div className="pipe-desk__mission">
                     <p className="pipe-desk__mission-sum">{activeMission.summary}</p>
+                    {activeMission.chart ? (
+                      <>
+                        <p className="pipe-desk__chart-title">{activeMission.chart.title}</p>
+                        <MetricBars
+                          rows={activeMission.chart.rows}
+                          max={activeMission.chart.max}
+                          unit={activeMission.chart.unit}
+                        />
+                      </>
+                    ) : null}
                     <ul>
                       {activeMission.steps.slice(0, 3).map((step) => (
                         <li key={step.id}>

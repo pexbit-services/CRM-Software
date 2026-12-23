@@ -1,3 +1,4 @@
+import EmptyMotionAvatar from '../../components/dashboard/EmptyMotionAvatar';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { employeesApi, leadsApi, teamsApi } from '../../api';
@@ -171,9 +172,11 @@ export default function Allocations() {
               <span className="text-xs font-bold text-muted tabular-nums">{waiting.length}</span>
             </div>
             {!waiting.length ? (
-              <p className="text-sm text-muted py-6 text-center">
-                Nobody is waiting. New unassigned customers appear here.
-              </p>
+              <EmptyMotionAvatar
+                cat
+                label="Nobody is waiting."
+                hint="New unassigned customers appear here."
+              />
             ) : (
               <ul className="space-y-3">
                 {waiting.map((lead) => {

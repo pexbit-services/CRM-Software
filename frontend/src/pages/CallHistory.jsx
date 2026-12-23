@@ -1,4 +1,5 @@
 ﻿import { useEffect, useState } from 'react';
+import EmptyMotionAvatar from '../components/dashboard/EmptyMotionAvatar';
 import { Link, useSearchParams } from 'react-router-dom';
 import { callsApi, employeesApi } from '../api';
 import { useAuth } from '../context/AuthContext';
@@ -236,7 +237,13 @@ export default function CallHistory() {
                   ))}
                 </tbody>
               </table>
-              {calls.length === 0 && <p className="text-center py-8 text-muted">No calls found</p>}
+              {calls.length === 0 && (
+                <EmptyMotionAvatar
+                  cat
+                  label="No calls found"
+                  hint="Calls show up here after they are made"
+                />
+              )}
             </div>
           )}
         </div>

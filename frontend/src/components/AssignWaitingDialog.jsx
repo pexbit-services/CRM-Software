@@ -1,3 +1,4 @@
+import EmptyMotionAvatar from './dashboard/EmptyMotionAvatar';
 import { useEffect, useState } from 'react';
 import Modal from './Modal';
 import Avatar from './Avatar';
@@ -74,7 +75,11 @@ export default function AssignWaitingDialog({ open, onClose, onAssigned }) {
       {loading ? (
         <LoadingSpinner />
       ) : !leads.length ? (
-        <p className="text-sm text-muted py-4">No customers are waiting for an owner.</p>
+        <EmptyMotionAvatar
+          cat
+          label="No customers are waiting for an owner."
+          hint="New unassigned customers appear here"
+        />
       ) : (
         <ul className="space-y-3 max-h-[60vh] overflow-y-auto">
           {leads.map((lead) => (

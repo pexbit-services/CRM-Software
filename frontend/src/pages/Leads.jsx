@@ -1,3 +1,4 @@
+import EmptyMotionAvatar from '../components/dashboard/EmptyMotionAvatar';
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { leadsApi, employeesApi } from '../api';
@@ -507,7 +508,11 @@ export default function Leads() {
                 </tbody>
               </table>
               {leads.length === 0 && !listError && (
-                <p className="text-center py-8 text-muted">No leads found</p>
+                <EmptyMotionAvatar
+                  cat
+                  label="No leads found"
+                  hint="Add or import customers, or change the filters"
+                />
               )}
             </div>
           )}

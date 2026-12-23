@@ -1,3 +1,4 @@
+import EmptyMotionAvatar from '../components/dashboard/EmptyMotionAvatar';
 import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { reportsApi } from '../api';
@@ -158,7 +159,11 @@ export default function EmployeePerformance() {
         <div className="card">
           <h3 className="font-medium text-main mb-3">Today&apos;s leads</h3>
           {daily.leadList.length === 0 ? (
-            <p className="text-muted text-sm">No lead activity on this day</p>
+            <EmptyMotionAvatar
+              cat
+              label="No lead activity on this day"
+              hint="Pick another day to compare"
+            />
           ) : (
             <ul className="space-y-2 max-h-64 overflow-y-auto">
               {daily.leadList.map((l) => (
@@ -178,7 +183,11 @@ export default function EmployeePerformance() {
         <div className="card">
           <h3 className="font-medium text-main mb-3">Today&apos;s calls</h3>
           {daily.callList.length === 0 ? (
-            <p className="text-muted text-sm">No calls on this day</p>
+            <EmptyMotionAvatar
+              cat
+              label="No calls on this day"
+              hint="Pick another day to compare"
+            />
           ) : (
             <ul className="space-y-2 max-h-64 overflow-y-auto">
               {daily.callList.map((c) => (

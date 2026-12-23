@@ -1,3 +1,5 @@
+import LottieLoader from '../LottieLoader';
+import EmptyMotionAvatar from '../dashboard/EmptyMotionAvatar';
 import { useEffect, useState } from 'react';
 import { billingApi } from '../../api';
 import { formatInr } from '../../constants/modularPricing';
@@ -40,10 +42,14 @@ export default function InvoicesCard() {
           <p className="profile-card-sub">Plan, seats, and Pex AI payments for this workspace</p>
         </div>
       </div>
-      {loading ? <p className="text-sm text-muted">Loading invoices…</p> : null}
+      {loading ? <LottieLoader size="sm" /> : null}
       {error ? <p className="text-sm">{error}</p> : null}
       {!loading && !error && rows.length === 0 ? (
-        <p className="text-sm text-muted">No paid invoices yet.</p>
+        <EmptyMotionAvatar
+          cat
+          label="No paid invoices yet."
+          hint="Payments for this workspace show up here"
+        />
       ) : null}
       {rows.length ? (
         <div className="overflow-x-auto">

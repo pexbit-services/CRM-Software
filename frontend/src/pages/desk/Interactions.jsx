@@ -1,3 +1,4 @@
+import EmptyMotionAvatar from '../../components/dashboard/EmptyMotionAvatar';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { callsApi, followUpsApi } from '../../api';
@@ -93,7 +94,11 @@ export default function Interactions() {
       ) : (
         <div className="card">
           {timeline.length === 0 ? (
-            <p className="text-sm text-muted">No interactions yet.</p>
+            <EmptyMotionAvatar
+              cat
+              label="No interactions yet."
+              hint="Calls and follow-ups show up here"
+            />
           ) : (
             <ul className="divide-y divide-[var(--border)]">
               {timeline.map((row) => (

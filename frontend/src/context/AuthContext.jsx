@@ -8,7 +8,10 @@ export function AuthProvider({ children }) {
     const saved = localStorage.getItem('user');
     return saved ? JSON.parse(saved) : null;
   });
-  const [loading, setLoading] = useState(true);
+  // A returning user sees the menu at once; /auth/me then refreshes the saved copy.
+  const [loading, setLoading] = useState(
+    () => Boolean(localStorage.getItem('token')) && !localStorage.getItem('user')
+  );
 
   useEffect(() => {
     const token = localStorage.getItem('token');

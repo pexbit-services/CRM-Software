@@ -19,6 +19,7 @@ import EnterpriseAIAdvisor from '../components/EnterpriseAIAdvisor';
 import AssignWaitingDialog from '../components/AssignWaitingDialog';
 import Avatar from '../components/Avatar';
 import LoadingSpinner from '../components/LoadingSpinner';
+import RefreshVeil, { BusyContext } from '../components/RefreshVeil';
 import LeadScoreBadge from '../components/leads/LeadScoreBadge';
 import DashWidget from '../components/dashboard/DashWidget';
 import EmptyMotionAvatar from '../components/dashboard/EmptyMotionAvatar';
@@ -27,7 +28,7 @@ import FloorRiskCard from '../components/dashboard/FloorRiskCard';
 import ReplyQueueCard from '../components/dashboard/ReplyQueueCard';
 import PlanValidityBanner from '../components/dashboard/PlanValidityBanner';
 import ShiftCallStack from '../components/dashboard/ShiftCallStack';
-import SourcesOriginChart from '../components/dashboard/SourcesOriginChart';
+import GraphSwitcher from '../components/dashboard/GraphSwitcher';
 import {
   useDashboardLayout,
   CORE_WIDGETS,
@@ -208,7 +209,7 @@ export default function Dashboard() {
   const lastEmptyToast = useRef('');
 
   const reload = useCallback(
-    async ({ soft = false, keepLoading = false } = {}) => {
+    async ({ soft = false, keepLoading = false, quiet = false } = {}) => {
       if (user?.workspaceLocked) {
         setLoading(false);
         return;
@@ -216,7 +217,7 @@ export default function Dashboard() {
       const gen = ++reloadGen.current;
       const keepUi = soft || hasDataRef.current;
       if (keepLoading || !keepUi) setLoading(true);
-      else if (keepUi) setRefreshing(true);
+      else if (!quiet) setRefreshing(true);
       if (!keepUi) setError('');
       try {
         // Soft refresh skips the slow employees list when we already have it (keeps UI snappy).
@@ -363,7 +364,8 @@ export default function Dashboard() {
     () => refreshGuard.run(() => reloadRef.current({ soft: true })),
     [refreshGuard]
   );
-  useLiveSync(() => softRefresh());
+  // Background sync stays silent so the loader only appears when someone is waiting.
+  useLiveSync(() => refreshGuard.run(() => reloadRef.current({ soft: true, quiet: true })));
   useDashDragScroll(Boolean(draggingId));
   const showCalls = hasIvr && !user?.workspaceLocked;
   const { calls: recentCalls, reload: reloadCalls } = useRecentCalls(showCalls);
@@ -510,6 +512,45 @@ export default function Dashboard() {
     });
     return fromApi.sort((a, b) => b.value - a.value).slice(0, 8);
   }, [data]);
+
+  const chartKey = `crm-chart-type:${cacheScope}:${user?.id || 'me'}`;
+  const sourceName = useCallback((row) => SOURCE_LABELS[row.source] || row.source || 'Unknown', []);
+  const stageName = useCallback(
+    (row) => statusLabels[row.status] || STATUS_LABELS[row.status] || row.status,
+    [statusLabels]
+  );
+  const ownerName = useCallback(
+    (row) => {
+      if (!row.assignedToId) return 'Unassigned';
+      if (row.assignedToId === user?.id) return user?.name || 'Me';
+      const mate = [...(data?.employeePerformance || []), ...employees].find(
+        (person) => person.id === row.assignedToId
+      );
+      return mate?.name || 'Teammate';
+    },
+    [data?.employeePerformance, employees, user?.id, user?.name]
+  );
+  const funnelChart = useMemo(() => {
+    const stages = new Set(funnelStageKeys());
+    return {
+      flow: (data?.chartFlow || []).filter((row) => stages.has(row.status)),
+      daily: (data?.chartDaily || []).filter((row) => stages.has(row.status)),
+    };
+  }, [data?.chartFlow, data?.chartDaily]);
+  const sourceChart = useMemo(() => {
+    const picked = String(layout.sourceFilter || 'ALL').toUpperCase();
+    const matches = (row) =>
+      picked === 'ALL' ||
+      String(row.source).toUpperCase() === picked ||
+      String(row.campaign || '').toUpperCase() === picked;
+    return {
+      flow: (data?.chartFlow || []).filter(matches),
+      daily: (data?.chartDaily || []).filter(matches),
+      rows: sourceBars.filter(
+        (row) => picked === 'ALL' || String(row.key || row.name).toUpperCase() === picked
+      ),
+    };
+  }, [data?.chartFlow, data?.chartDaily, layout.sourceFilter, sourceBars]);
 
   const sourceFilterOptions = useMemo(() => {
     const opts = [{ value: 'ALL', label: 'All sources' }];
@@ -892,886 +933,931 @@ export default function Dashboard() {
   const deskFocusHint = filterCount > 0 ? filterSummary || range.label : '';
 
   return (
-    <div
-      className={`page-enter dash-v2${refreshing ? ' is-refreshing' : ''}`}
-      aria-busy={refreshing ? 'true' : undefined}
-    >
-      <PlanValidityBanner />
-      <section className="dash-v2__welcome" aria-label="Welcome">
-        <div className="dash-v2__welcome-left">
-          {org?.logoUrl ? (
-            <img
-              src={org.logoUrl}
-              alt={user?.companyName ? `${user.companyName} logo` : 'Company logo'}
-              className="dash-v2__welcome-logo"
-            />
-          ) : (
-            <Avatar
-              id={user?.id}
-              name={user?.name}
-              gender={user?.gender}
-              size="sm"
-              className="dash-v2__welcome-avatar"
-            />
-          )}
-          <div className="dash-v2__welcome-copy">
-            <p className="dash-v2__hello">Welcome {firstName}</p>
-            <h1 className="dash-v2__title">Home</h1>
-            <p className="text-xs text-muted" role="status">
-              {systemChip}
-            </p>
-          </div>
-        </div>
-        <div className="dash-v2__tools">
-          {filterCount > 0 ? (
-            rangeEmpty ? (
-              <div className="desk-range-empty" role="status">
-                <span className="desk-range-empty__dot" aria-hidden="true" />
-                <span>
-                  No data · <strong>{deskFocusHint || range.label}</strong>
-                </span>
-                <button
-                  type="button"
-                  className="desk-range-empty__clear"
-                  onClick={() => clearRange()}
-                >
-                  Clear
-                </button>
-              </div>
+    <BusyContext.Provider value={refreshing}>
+      <div
+        className={`page-enter dash-v2${refreshing ? ' is-refreshing' : ''}`}
+        aria-busy={refreshing ? 'true' : undefined}
+      >
+        <PlanValidityBanner />
+        <section className="dash-v2__welcome" aria-label="Welcome">
+          <div className="dash-v2__welcome-left">
+            {org?.logoUrl ? (
+              <img
+                src={org.logoUrl}
+                alt={user?.companyName ? `${user.companyName} logo` : 'Company logo'}
+                className="dash-v2__welcome-logo"
+              />
             ) : (
-              <div className="desk-range-active" role="status">
-                <span className="desk-range-active__dot" aria-hidden="true" />
-                <span>{deskFocusHint || range.label}</span>
-              </div>
-            )
-          ) : null}
-          <button
-            type="button"
-            className="dash-refresh"
-            onClick={() => softRefresh()}
-            disabled={refreshing || refreshGuard.busy}
-            aria-label="Refresh"
-            title="Refresh"
-          >
-            {refreshing || refreshGuard.busy ? '…' : '↻'}
-          </button>
-          {hasLeads && isAdmin ? (
-            <Link
-              to={withRange('/add-import')}
-              className="btn-primary text-sm no-underline font-bold"
-            >
-              Add customers
-            </Link>
-          ) : null}
-        </div>
-      </section>
-
-      {isAdmin && hasLeads && unassignedCount > 0 && !alertDismissed ? (
-        <div className="dash-v2__alert" role="status">
-          <div className="dash-v2__alert-main">
-            <p>
-              <strong>{unassignedCount}</strong> new lead{unassignedCount === 1 ? '' : 's'} have no
-              owner yet. Fast replies win deals.
-            </p>
+              <Avatar
+                id={user?.id}
+                name={user?.name}
+                gender={user?.gender}
+                size="sm"
+                className="dash-v2__welcome-avatar"
+              />
+            )}
+            <div className="dash-v2__welcome-copy">
+              <p className="dash-v2__hello">Welcome {firstName}</p>
+              <h1 className="dash-v2__title">Home</h1>
+              <p className="text-xs text-muted" role="status">
+                {systemChip}
+              </p>
+            </div>
+          </div>
+          <div className="dash-v2__tools">
+            {filterCount > 0 ? (
+              rangeEmpty ? (
+                <div className="desk-range-empty" role="status">
+                  <span className="desk-range-empty__dot" aria-hidden="true" />
+                  <span>
+                    No data · <strong>{deskFocusHint || range.label}</strong>
+                  </span>
+                  <button
+                    type="button"
+                    className="desk-range-empty__clear"
+                    onClick={() => clearRange()}
+                  >
+                    Clear
+                  </button>
+                </div>
+              ) : (
+                <div className="desk-range-active" role="status">
+                  <span className="desk-range-active__dot" aria-hidden="true" />
+                  <span>{deskFocusHint || range.label}</span>
+                </div>
+              )
+            ) : null}
             <button
               type="button"
-              className="btn-primary text-sm font-bold"
-              onClick={() => setAssignOpen(true)}
+              className="dash-refresh"
+              onClick={() => softRefresh()}
+              disabled={refreshing || refreshGuard.busy}
+              aria-label="Refresh"
+              title="Refresh"
             >
-              Assign now
+              {refreshing || refreshGuard.busy ? '…' : '↻'}
+            </button>
+            {hasLeads && isAdmin ? (
+              <Link
+                to={withRange('/add-import')}
+                className="btn-primary text-sm no-underline font-bold"
+              >
+                Add customers
+              </Link>
+            ) : null}
+          </div>
+        </section>
+
+        {isAdmin && hasLeads && unassignedCount > 0 && !alertDismissed ? (
+          <div className="dash-v2__alert" role="status">
+            <div className="dash-v2__alert-main">
+              <p>
+                <strong>{unassignedCount}</strong> new lead{unassignedCount === 1 ? '' : 's'} have
+                no owner yet. Fast replies win deals.
+              </p>
+              <button
+                type="button"
+                className="btn-primary text-sm font-bold"
+                onClick={() => setAssignOpen(true)}
+              >
+                Assign now
+              </button>
+            </div>
+            <button
+              type="button"
+              className="dash-v2__alert-close"
+              onClick={dismissUnassignedAlert}
+              aria-label="Dismiss alert"
+              title="Dismiss"
+            >
+              ×
             </button>
           </div>
-          <button
-            type="button"
-            className="dash-v2__alert-close"
-            onClick={dismissUnassignedAlert}
-            aria-label="Dismiss alert"
-            title="Dismiss"
+        ) : null}
+
+        <div className="dash-v2__shell">
+          <div
+            className="dash-v2__main"
+            onDragOver={(event) => {
+              if (event.dataTransfer?.types?.includes('text/pex-ai-side')) event.preventDefault();
+            }}
+            onDrop={dropPexAiSide('left')}
           >
-            ×
-          </button>
-        </div>
-      ) : null}
-
-      <div className="dash-v2__shell">
-        <div
-          className="dash-v2__main"
-          onDragOver={(event) => {
-            if (event.dataTransfer?.types?.includes('text/pex-ai-side')) event.preventDefault();
-          }}
-          onDrop={dropPexAiSide('left')}
-        >
-          {showPexAiCard && pexAiSide === 'left' ? (
-            <PexAiDashboardCard onMoveSide={movePexAiSide} />
-          ) : null}
-          <section className="dash-v2__shift" aria-label="Shift focus">
-            {orderedShift.map((panelId) => {
-              const dragging = draggingId === panelId;
-              const panelProps = {
-                className: `dash-v2__shift-panel dash-v2__shift-panel--${panelId}${
-                  dragging ? ' is-dragging' : ''
-                }`,
-                onDragOver: (e) => {
-                  onDragOver(e);
-                  if (draggingId && draggingId !== panelId) {
-                    e.currentTarget.classList.add('is-dash-drop-target');
-                  }
-                },
-                onDragLeave: (e) => {
-                  if (!e.currentTarget.contains(e.relatedTarget)) {
-                    e.currentTarget.classList.remove('is-dash-drop-target');
-                  }
-                },
-                onDrop: (e) => {
-                  e.currentTarget.classList.remove('is-dash-drop-target');
-                  onShiftDrop(e, panelId);
-                },
-                'data-shift-id': panelId,
-              };
-
-              if (panelId === 'quiet') {
-                return (
-                  <div key={panelId} {...panelProps}>
-                    <div className="dash-drag-handle-row">
-                      <DashDragHandle
-                        id={panelId}
-                        label="Quiet radar"
-                        onDragStart={onDragStart}
-                        onDragEnd={onDragEnd}
-                        findDropId={findDashDropId}
-                        onDropOn={(targetId) =>
-                          onShiftDrop(
-                            {
-                              preventDefault() {},
-                              stopPropagation() {},
-                              dataTransfer: { getData: () => panelId },
-                            },
-                            targetId
-                          )
-                        }
-                      />
-                      {dragging ? <span className="dash-drag-holding-pill">Holding</span> : null}
-                    </div>
-                    <QuietRadar leads={filteredLeads} withRangePath={withRange} />
-                  </div>
-                );
-              }
-
-              if (panelId === 'focus') {
-                return (
-                  <div key={panelId} {...panelProps}>
-                    <div className="dash-drag-handle-row">
-                      <DashDragHandle
-                        id={panelId}
-                        label="Shift focus"
-                        onDragStart={onDragStart}
-                        onDragEnd={onDragEnd}
-                        findDropId={findDashDropId}
-                        onDropOn={(targetId) =>
-                          onShiftDrop(
-                            {
-                              preventDefault() {},
-                              stopPropagation() {},
-                              dataTransfer: { getData: () => panelId },
-                            },
-                            targetId
-                          )
-                        }
-                      />
-                      {dragging ? <span className="dash-drag-holding-pill">Holding</span> : null}
-                    </div>
-                    <div className="dash-v2__shift-body">
-                      <p className="dash-v2__shift-kicker">{shift.kicker}</p>
-                      <h2 className="dash-v2__shift-title">{shift.title}</h2>
-                      <p className="dash-v2__shift-copy">{shift.copy}</p>
-                      <div className="dash-v2__shift-row">
-                        {shift.cta.onClick === 'assign' ? (
-                          <button
-                            type="button"
-                            className="btn-primary text-sm font-bold"
-                            onClick={() => setAssignOpen(true)}
-                          >
-                            {shift.cta.label}
-                          </button>
-                        ) : (
-                          <Link
-                            to={withRange(shift.cta.to)}
-                            className="btn-primary text-sm no-underline font-bold"
-                          >
-                            {shift.cta.label}
-                          </Link>
-                        )}
-                      </div>
-                      <div className="dash-v2__ticks">
-                        {shift.ticks.map((tick) => (
-                          <div key={tick.label} className="dash-v2__tick">
-                            <p className="dash-v2__tick-label">{tick.label}</p>
-                            <p className="dash-v2__tick-value">{tick.value}</p>
-                          </div>
-                        ))}
-                      </div>
-
-                      {shift.quickDesk?.length ? (
-                        <div className="dash-v2__quick-desk">
-                          <p className="dash-v2__quick-desk-label">Floor shortcuts</p>
-                          <div className="dash-v2__quick-desk-grid">
-                            {shift.quickDesk.map((item) => {
-                              const className = `dash-v2__quick-desk-item${item.hot ? ' is-hot' : ''}`;
-                              if (item.onClick === 'assign') {
-                                return (
-                                  <button
-                                    key={item.id}
-                                    type="button"
-                                    className={className}
-                                    onClick={() => setAssignOpen(true)}
-                                  >
-                                    <span className="dash-v2__quick-desk-name">{item.label}</span>
-                                    <span className="dash-v2__quick-desk-hint">{item.hint}</span>
-                                  </button>
-                                );
-                              }
-                              return (
-                                <Link
-                                  key={item.id}
-                                  to={withRange(item.to || '/')}
-                                  className={className}
-                                >
-                                  <span className="dash-v2__quick-desk-name">{item.label}</span>
-                                  <span className="dash-v2__quick-desk-hint">{item.hint}</span>
-                                </Link>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      ) : null}
-                      {hasLeads ? (
-                        <LeadHeatMap
-                          leads={filteredLeads}
-                          statusLabels={statusLabels}
-                          withRange={withRange}
-                        />
-                      ) : null}
-                    </div>
-                  </div>
-                );
-              }
-
-              return (
-                <div key={panelId} {...panelProps}>
-                  <ShiftCallStack
-                    leads={filteredLeads}
-                    calls={recentCalls}
-                    showCalls={showCalls}
-                    onRefreshCalls={reloadCalls}
-                    statusLabels={statusLabels}
-                    storageScope={cacheScope}
-                    panelId={panelId}
-                    panelDragging={dragging}
-                    onPanelDragStart={onDragStart}
-                    onPanelDragEnd={onDragEnd}
-                    onPanelDropOn={(targetId) =>
-                      onShiftDrop(
-                        {
-                          preventDefault() {},
-                          stopPropagation() {},
-                          dataTransfer: { getData: () => panelId },
-                        },
-                        targetId
-                      )
-                    }
-                  />
-                </div>
-              );
-            })}
-          </section>
-
-          {isAdmin ? (
-            <section className="dash-v2__admin-split" aria-label="Team pulse and at-risk desk">
-              <EmployeePulseCard employees={employees} variant="side" />
-              <FloorRiskCard
-                sampleLeads={filteredLeads}
-                unassignedCount={unassignedCount}
-                dueFollowUps={dueFollowUps || followUpStats?.today || 0}
-                missedFollowUps={
-                  Array.isArray(missedFollowUps)
-                    ? missedFollowUps.length
-                    : followUpStats?.missed || 0
-                }
-                isAdmin={isAdmin}
-              />
-            </section>
-          ) : null}
-
-          {orderedStats.length > 0 ? (
-            <section className="dash-v2__stats" aria-label="Key numbers">
-              {orderedStats.map((s) => (
-                <div
-                  key={s.key}
-                  className={`dash-v2__stat-wrap${draggingId === s.key ? ' is-dragging' : ''}`}
-                  data-stat-id={s.key}
-                  onDragOver={(e) => {
+            {showPexAiCard && pexAiSide === 'left' ? (
+              <PexAiDashboardCard onMoveSide={movePexAiSide} />
+            ) : null}
+            <section className="dash-v2__shift" aria-label="Shift focus">
+              <RefreshVeil />
+              {orderedShift.map((panelId) => {
+                const dragging = draggingId === panelId;
+                const panelProps = {
+                  className: `dash-v2__shift-panel dash-v2__shift-panel--${panelId}${
+                    dragging ? ' is-dragging' : ''
+                  }`,
+                  onDragOver: (e) => {
                     onDragOver(e);
-                    if (draggingId && draggingId !== s.key) {
+                    if (draggingId && draggingId !== panelId) {
                       e.currentTarget.classList.add('is-dash-drop-target');
                     }
-                  }}
-                  onDragLeave={(e) => {
+                  },
+                  onDragLeave: (e) => {
                     if (!e.currentTarget.contains(e.relatedTarget)) {
                       e.currentTarget.classList.remove('is-dash-drop-target');
                     }
-                  }}
-                  onDrop={(e) => {
+                  },
+                  onDrop: (e) => {
                     e.currentTarget.classList.remove('is-dash-drop-target');
-                    onStatDrop(e, s.key);
-                  }}
-                >
-                  <DashDragHandle
-                    id={s.key}
-                    label={s.label}
-                    className="dash-tile-handle--stat"
-                    onDragStart={onDragStart}
-                    onDragEnd={onDragEnd}
-                    findDropId={findDashDropId}
-                    onDropOn={(targetId) =>
-                      onStatDrop(
-                        {
-                          preventDefault() {},
-                          stopPropagation() {},
-                          dataTransfer: { getData: () => s.key },
-                        },
-                        targetId
-                      )
-                    }
-                  />
-                  {draggingId === s.key ? (
-                    <span className="dash-drag-holding-pill dash-drag-holding-pill--stat">
-                      Holding
-                    </span>
-                  ) : null}
-                  <Link
-                    to={withRange(s.to)}
-                    className={`dash-v2__stat ${mutedZero(s.value) ? 'is-muted' : ''} no-underline`}
-                  >
-                    <p className="dash-v2__stat-label">{s.label}</p>
-                    <p className="dash-v2__stat-value">{s.value}</p>
-                    <p className="dash-v2__stat-hint">{s.hint}</p>
-                  </Link>
-                </div>
-              ))}
-            </section>
-          ) : null}
+                    onShiftDrop(e, panelId);
+                  },
+                  'data-shift-id': panelId,
+                };
 
-          {hasLeads ? (
-            <section className="dash-v2__board" aria-label="Home widgets">
-              <div className="dash-v2__board-hint-row">
-                <p className="dash-v2__board-hint">
-                  Use ⠿ to rearrange shift, stats &amp; cards · ⋯ for more options
-                </p>
-                {layout.hidden.length > 0 ? (
-                  <div className="dash-v2__restore">
-                    {layout.hidden.map((hid) => {
-                      const meta = CORE_WIDGETS.find((w) => w.id === hid);
-                      return (
-                        <button
-                          key={hid}
-                          type="button"
-                          className="dash-link"
-                          onClick={() => {
-                            restoreWidget(hid);
-                            toast.success('Widget restored');
-                          }}
-                        >
-                          Restore {meta?.defaultTitle || hid}
-                        </button>
-                      );
-                    })}
+                if (panelId === 'quiet') {
+                  return (
+                    <div key={panelId} {...panelProps}>
+                      <div className="dash-drag-handle-row">
+                        <DashDragHandle
+                          id={panelId}
+                          label="Quiet radar"
+                          onDragStart={onDragStart}
+                          onDragEnd={onDragEnd}
+                          findDropId={findDashDropId}
+                          onDropOn={(targetId) =>
+                            onShiftDrop(
+                              {
+                                preventDefault() {},
+                                stopPropagation() {},
+                                dataTransfer: { getData: () => panelId },
+                              },
+                              targetId
+                            )
+                          }
+                        />
+                        {dragging ? <span className="dash-drag-holding-pill">Holding</span> : null}
+                      </div>
+                      <QuietRadar leads={filteredLeads} withRangePath={withRange} />
+                    </div>
+                  );
+                }
+
+                if (panelId === 'focus') {
+                  return (
+                    <div key={panelId} {...panelProps}>
+                      <div className="dash-drag-handle-row">
+                        <DashDragHandle
+                          id={panelId}
+                          label="Shift focus"
+                          onDragStart={onDragStart}
+                          onDragEnd={onDragEnd}
+                          findDropId={findDashDropId}
+                          onDropOn={(targetId) =>
+                            onShiftDrop(
+                              {
+                                preventDefault() {},
+                                stopPropagation() {},
+                                dataTransfer: { getData: () => panelId },
+                              },
+                              targetId
+                            )
+                          }
+                        />
+                        {dragging ? <span className="dash-drag-holding-pill">Holding</span> : null}
+                      </div>
+                      <div className="dash-v2__shift-body">
+                        <p className="dash-v2__shift-kicker">{shift.kicker}</p>
+                        <h2 className="dash-v2__shift-title">{shift.title}</h2>
+                        <p className="dash-v2__shift-copy">{shift.copy}</p>
+                        <div className="dash-v2__shift-row">
+                          {shift.cta.onClick === 'assign' ? (
+                            <button
+                              type="button"
+                              className="btn-primary text-sm font-bold"
+                              onClick={() => setAssignOpen(true)}
+                            >
+                              {shift.cta.label}
+                            </button>
+                          ) : (
+                            <Link
+                              to={withRange(shift.cta.to)}
+                              className="btn-primary text-sm no-underline font-bold"
+                            >
+                              {shift.cta.label}
+                            </Link>
+                          )}
+                        </div>
+                        <div className="dash-v2__ticks">
+                          {shift.ticks.map((tick) => (
+                            <div key={tick.label} className="dash-v2__tick">
+                              <p className="dash-v2__tick-label">{tick.label}</p>
+                              <p className="dash-v2__tick-value">{tick.value}</p>
+                            </div>
+                          ))}
+                        </div>
+
+                        {shift.quickDesk?.length ? (
+                          <div className="dash-v2__quick-desk">
+                            <p className="dash-v2__quick-desk-label">Floor shortcuts</p>
+                            <div className="dash-v2__quick-desk-grid">
+                              {shift.quickDesk.map((item) => {
+                                const className = `dash-v2__quick-desk-item${item.hot ? ' is-hot' : ''}`;
+                                if (item.onClick === 'assign') {
+                                  return (
+                                    <button
+                                      key={item.id}
+                                      type="button"
+                                      className={className}
+                                      onClick={() => setAssignOpen(true)}
+                                    >
+                                      <span className="dash-v2__quick-desk-name">{item.label}</span>
+                                      <span className="dash-v2__quick-desk-hint">{item.hint}</span>
+                                    </button>
+                                  );
+                                }
+                                return (
+                                  <Link
+                                    key={item.id}
+                                    to={withRange(item.to || '/')}
+                                    className={className}
+                                  >
+                                    <span className="dash-v2__quick-desk-name">{item.label}</span>
+                                    <span className="dash-v2__quick-desk-hint">{item.hint}</span>
+                                  </Link>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        ) : null}
+                        {hasLeads ? (
+                          <LeadHeatMap
+                            leads={filteredLeads}
+                            statusLabels={statusLabels}
+                            withRange={withRange}
+                          />
+                        ) : null}
+                      </div>
+                    </div>
+                  );
+                }
+
+                return (
+                  <div key={panelId} {...panelProps}>
+                    <ShiftCallStack
+                      leads={filteredLeads}
+                      calls={recentCalls}
+                      showCalls={showCalls}
+                      onRefreshCalls={reloadCalls}
+                      statusLabels={statusLabels}
+                      storageScope={cacheScope}
+                      panelId={panelId}
+                      panelDragging={dragging}
+                      onPanelDragStart={onDragStart}
+                      onPanelDragEnd={onDragEnd}
+                      onPanelDropOn={(targetId) =>
+                        onShiftDrop(
+                          {
+                            preventDefault() {},
+                            stopPropagation() {},
+                            dataTransfer: { getData: () => panelId },
+                          },
+                          targetId
+                        )
+                      }
+                    />
+                  </div>
+                );
+              })}
+            </section>
+
+            {isAdmin ? (
+              <section className="dash-v2__admin-split" aria-label="Team pulse and at-risk desk">
+                <RefreshVeil />
+                <EmployeePulseCard employees={employees} variant="side" />
+                <FloorRiskCard
+                  sampleLeads={filteredLeads}
+                  unassignedCount={unassignedCount}
+                  dueFollowUps={dueFollowUps || followUpStats?.today || 0}
+                  missedFollowUps={
+                    Array.isArray(missedFollowUps)
+                      ? missedFollowUps.length
+                      : followUpStats?.missed || 0
+                  }
+                  isAdmin={isAdmin}
+                />
+              </section>
+            ) : null}
+
+            {orderedStats.length > 0 ? (
+              <section className="dash-v2__stats" aria-label="Key numbers">
+                <RefreshVeil />
+                {orderedStats.map((s) => (
+                  <div
+                    key={s.key}
+                    className={`dash-v2__stat-wrap${draggingId === s.key ? ' is-dragging' : ''}`}
+                    data-stat-id={s.key}
+                    onDragOver={(e) => {
+                      onDragOver(e);
+                      if (draggingId && draggingId !== s.key) {
+                        e.currentTarget.classList.add('is-dash-drop-target');
+                      }
+                    }}
+                    onDragLeave={(e) => {
+                      if (!e.currentTarget.contains(e.relatedTarget)) {
+                        e.currentTarget.classList.remove('is-dash-drop-target');
+                      }
+                    }}
+                    onDrop={(e) => {
+                      e.currentTarget.classList.remove('is-dash-drop-target');
+                      onStatDrop(e, s.key);
+                    }}
+                  >
+                    <DashDragHandle
+                      id={s.key}
+                      label={s.label}
+                      className="dash-tile-handle--stat"
+                      onDragStart={onDragStart}
+                      onDragEnd={onDragEnd}
+                      findDropId={findDashDropId}
+                      onDropOn={(targetId) =>
+                        onStatDrop(
+                          {
+                            preventDefault() {},
+                            stopPropagation() {},
+                            dataTransfer: { getData: () => s.key },
+                          },
+                          targetId
+                        )
+                      }
+                    />
+                    {draggingId === s.key ? (
+                      <span className="dash-drag-holding-pill dash-drag-holding-pill--stat">
+                        Holding
+                      </span>
+                    ) : null}
+                    <Link
+                      to={withRange(s.to)}
+                      className={`dash-v2__stat ${mutedZero(s.value) ? 'is-muted' : ''} no-underline`}
+                    >
+                      <p className="dash-v2__stat-label">{s.label}</p>
+                      <p className="dash-v2__stat-value">{s.value}</p>
+                      <p className="dash-v2__stat-hint">{s.hint}</p>
+                    </Link>
+                  </div>
+                ))}
+              </section>
+            ) : null}
+
+            {hasLeads ? (
+              <section className="dash-v2__board" aria-label="Home widgets">
+                <div className="dash-v2__board-hint-row">
+                  <p className="dash-v2__board-hint">
+                    Use ⠿ to rearrange shift, stats &amp; cards · ⋯ for more options
+                  </p>
+                  {layout.hidden.length > 0 ? (
+                    <div className="dash-v2__restore">
+                      {layout.hidden.map((hid) => {
+                        const meta = CORE_WIDGETS.find((w) => w.id === hid);
+                        return (
+                          <button
+                            key={hid}
+                            type="button"
+                            className="dash-link"
+                            onClick={() => {
+                              restoreWidget(hid);
+                              toast.success('Widget restored');
+                            }}
+                          >
+                            Restore {meta?.defaultTitle || hid}
+                          </button>
+                        );
+                      })}
+                      <button type="button" className="dash-link" onClick={resetLayout}>
+                        Reset layout
+                      </button>
+                    </div>
+                  ) : (
                     <button type="button" className="dash-link" onClick={resetLayout}>
                       Reset layout
                     </button>
-                  </div>
-                ) : (
-                  <button type="button" className="dash-link" onClick={resetLayout}>
-                    Reset layout
-                  </button>
-                )}
-              </div>
-              {visibleOrder.map((widgetId) => {
-                if (String(widgetId).startsWith('pin:')) {
-                  const pin = layout.pins.find((p) => p.id === widgetId);
-                  if (!pin) return null;
-                  const pinTitle = titleFor(widgetId, pin.title);
-                  return (
-                    <DashWidget
-                      key={widgetId}
-                      id={widgetId}
-                      title={pinTitle}
-                      menuProps={menuFor(widgetId, { openPath: pin.path })}
-                      {...dragProps}
-                    >
-                      <div className="dash-pin-card">
-                        <p className="dash-pin-card__copy">
-                          Shortcut from the sidebar — open this service on Home.
-                        </p>
-                        <Link
-                          to={withRange(pin.path)}
-                          className="btn-primary text-sm no-underline inline-flex"
-                        >
-                          Open {pin.title}
-                        </Link>
-                      </div>
-                    </DashWidget>
-                  );
-                }
+                  )}
+                </div>
+                {visibleOrder.map((widgetId) => {
+                  if (String(widgetId).startsWith('pin:')) {
+                    const pin = layout.pins.find((p) => p.id === widgetId);
+                    if (!pin) return null;
+                    const pinTitle = titleFor(widgetId, pin.title);
+                    return (
+                      <DashWidget
+                        key={widgetId}
+                        id={widgetId}
+                        title={pinTitle}
+                        menuProps={menuFor(widgetId, { openPath: pin.path })}
+                        {...dragProps}
+                      >
+                        <div className="dash-pin-card">
+                          <p className="dash-pin-card__copy">
+                            Shortcut from the sidebar — open this service on Home.
+                          </p>
+                          <Link
+                            to={withRange(pin.path)}
+                            className="btn-primary text-sm no-underline inline-flex"
+                          >
+                            Open {pin.title}
+                          </Link>
+                        </div>
+                      </DashWidget>
+                    );
+                  }
 
-                if (widgetId === 'followups' && showFollowupsPanel) {
-                  return (
-                    <DashWidget
-                      key={widgetId}
-                      id={widgetId}
-                      title={titleFor(widgetId, "Today's follow-ups")}
-                      className="dash-v2__table-card"
-                      action={
-                        <Link
-                          to={withRange('/follow-ups?type=today')}
-                          className="dash-link no-underline"
-                        >
-                          See all
-                        </Link>
-                      }
-                      menuProps={menuFor(widgetId, {
-                        openPath: withRange('/follow-ups?type=today'),
-                      })}
-                      {...dragProps}
-                    >
-                      {todayFollowUps.length === 0 ? (
-                        <EmptyMotionAvatar
-                          label="No follow-ups due today"
-                          hint="Scheduled follow-ups walk in here"
-                        />
-                      ) : (
-                        <>
-                          <div className="dash-v2__mini-table" role="table">
-                            <div className="dash-v2__mini-head" role="row">
-                              <span role="columnheader">Customer</span>
-                              <span role="columnheader">Due</span>
-                              <span role="columnheader">Action</span>
-                            </div>
-                            {todayFollowUps.slice(0, 6).map((f) => (
-                              <div key={f.id} className="dash-v2__mini-row" role="row">
-                                <span role="cell" className="truncate font-medium text-main">
-                                  {f.lead?.customerName || 'Customer'}
-                                </span>
-                                <span role="cell" className="text-muted text-xs whitespace-nowrap">
-                                  {formatDate(f.scheduledAt)}
-                                </span>
-                                <span role="cell" className="dash-v2__mini-actions">
-                                  <Link
-                                    to={withRange(`/leads/${f.leadId || f.lead?.id}`)}
-                                    className="btn-secondary text-xs no-underline"
+                  if (widgetId === 'followups' && showFollowupsPanel) {
+                    return (
+                      <DashWidget
+                        key={widgetId}
+                        id={widgetId}
+                        title={titleFor(widgetId, "Today's follow-ups")}
+                        className="dash-v2__table-card"
+                        action={
+                          <Link
+                            to={withRange('/follow-ups?type=today')}
+                            className="dash-link no-underline"
+                          >
+                            See all
+                          </Link>
+                        }
+                        menuProps={menuFor(widgetId, {
+                          openPath: withRange('/follow-ups?type=today'),
+                        })}
+                        {...dragProps}
+                      >
+                        {todayFollowUps.length === 0 ? (
+                          <EmptyMotionAvatar
+                            cat
+                            label="No follow-ups due today"
+                            hint="Scheduled follow-ups walk in here"
+                          />
+                        ) : (
+                          <>
+                            <div className="dash-v2__mini-table" role="table">
+                              <div className="dash-v2__mini-head" role="row">
+                                <span role="columnheader">Customer</span>
+                                <span role="columnheader">Due</span>
+                                <span role="columnheader">Action</span>
+                              </div>
+                              {todayFollowUps.slice(0, 6).map((f) => (
+                                <div key={f.id} className="dash-v2__mini-row" role="row">
+                                  <span role="cell" className="truncate font-medium text-main">
+                                    {f.lead?.customerName || 'Customer'}
+                                  </span>
+                                  <span
+                                    role="cell"
+                                    className="text-muted text-xs whitespace-nowrap"
                                   >
-                                    Open
+                                    {formatDate(f.scheduledAt)}
+                                  </span>
+                                  <span role="cell" className="dash-v2__mini-actions">
+                                    <Link
+                                      to={withRange(`/leads/${f.leadId || f.lead?.id}`)}
+                                      className="btn-secondary text-xs no-underline"
+                                    >
+                                      Open
+                                    </Link>
+                                    <button
+                                      type="button"
+                                      className="btn-primary text-xs"
+                                      disabled={completingId === f.id}
+                                      onClick={() => markDone(f.id)}
+                                    >
+                                      Done
+                                    </button>
+                                  </span>
+                                </div>
+                              ))}
+                            </div>
+                            <p className="dash-v2__record-count">
+                              Total records {todayFollowUps.length}
+                            </p>
+                          </>
+                        )}
+                      </DashWidget>
+                    );
+                  }
+
+                  if (widgetId === 'customers' && hasLeads) {
+                    return (
+                      <DashWidget
+                        key={widgetId}
+                        id={widgetId}
+                        title={titleFor(widgetId, 'My customers')}
+                        className="dash-v2__table-card"
+                        action={
+                          <Link to={withRange('/leads')} className="dash-link no-underline">
+                            See all
+                          </Link>
+                        }
+                        menuProps={menuFor(widgetId, { openPath: withRange('/leads') })}
+                        {...dragProps}
+                      >
+                        {todayLeads.length === 0 ? (
+                          <EmptyMotionAvatar
+                            label="No customers yet"
+                            hint="Add or import leads to fill this card"
+                          />
+                        ) : (
+                          <>
+                            <div className="dash-v2__mini-table" role="table">
+                              <div className="dash-v2__mini-head" role="row">
+                                <span role="columnheader">Name</span>
+                                <span role="columnheader">Status</span>
+                                <span role="columnheader">Score</span>
+                              </div>
+                              {todayLeads.map((lead) => {
+                                const scored = computeLeadScore(lead);
+                                return (
+                                  <Link
+                                    key={lead.id}
+                                    to={withRange(`/leads/${lead.id}`)}
+                                    className="dash-v2__mini-row no-underline"
+                                    role="row"
+                                  >
+                                    <span role="cell" className="truncate font-medium text-main">
+                                      {lead.customerName}
+                                    </span>
+                                    <span role="cell" className="text-muted text-xs">
+                                      {statusLabels[lead.status] || lead.status}
+                                    </span>
+                                    <span role="cell" className="text-xs text-muted">
+                                      {scored.label}
+                                    </span>
                                   </Link>
+                                );
+                              })}
+                            </div>
+                            <p className="dash-v2__record-count">
+                              Total records {todayLeads.length}
+                            </p>
+                          </>
+                        )}
+                      </DashWidget>
+                    );
+                  }
+
+                  if (widgetId === 'funnel' && hasLeads && showWidget('pipeline')) {
+                    return (
+                      <DashWidget
+                        key={widgetId}
+                        id={widgetId}
+                        title={titleFor(widgetId, 'Sales funnel')}
+                        action={
+                          funnelTotal > 0 ? (
+                            <span className="dash-v2__badge">{funnelTotal} in funnel</span>
+                          ) : null
+                        }
+                        menuProps={menuFor(widgetId, { openPath: '/leads' })}
+                        {...dragProps}
+                      >
+                        {!hasCustomers || funnelTotal === 0 ? (
+                          <EmptyMotionAvatar
+                            label="Funnel is empty"
+                            hint="Stage counts appear with your first leads"
+                          />
+                        ) : (
+                          <>
+                            <GraphSwitcher
+                              storageKey={`${chartKey}:funnel`}
+                              title="Sales funnel"
+                              flow={funnelChart.flow}
+                              daily={funnelChart.daily}
+                              days={data?.leadsLast7Days}
+                              fromOf={sourceName}
+                              toOf={stageName}
+                              seriesOf={stageName}
+                              sankeyNote="Source to current stage"
+                              seriesNote="New customers per day, by current stage"
+                            />
+                            <ul className="graph-legend">
+                              {funnelRows.map((row) => (
+                                <li key={row.status}>
                                   <button
                                     type="button"
-                                    className="btn-primary text-xs"
-                                    disabled={completingId === f.id}
-                                    onClick={() => markDone(f.id)}
+                                    onClick={() =>
+                                      navigate(
+                                        withRange(`/leads?status=${encodeURIComponent(row.status)}`)
+                                      )
+                                    }
                                   >
-                                    Done
+                                    {row.name} <strong>{row.value}</strong>
                                   </button>
-                                </span>
-                              </div>
-                            ))}
-                          </div>
-                          <p className="dash-v2__record-count">
-                            Total records {todayFollowUps.length}
-                          </p>
-                        </>
-                      )}
-                    </DashWidget>
-                  );
-                }
+                                </li>
+                              ))}
+                            </ul>
+                          </>
+                        )}
+                      </DashWidget>
+                    );
+                  }
 
-                if (widgetId === 'customers' && hasLeads) {
-                  return (
-                    <DashWidget
-                      key={widgetId}
-                      id={widgetId}
-                      title={titleFor(widgetId, 'My customers')}
-                      className="dash-v2__table-card"
-                      action={
-                        <Link to={withRange('/leads')} className="dash-link no-underline">
-                          See all
-                        </Link>
-                      }
-                      menuProps={menuFor(widgetId, { openPath: withRange('/leads') })}
-                      {...dragProps}
-                    >
-                      {todayLeads.length === 0 ? (
-                        <EmptyMotionAvatar
-                          label="No customers yet"
-                          hint="Add or import leads to fill this card"
-                        />
-                      ) : (
-                        <>
-                          <div className="dash-v2__mini-table" role="table">
-                            <div className="dash-v2__mini-head" role="row">
-                              <span role="columnheader">Name</span>
-                              <span role="columnheader">Status</span>
-                              <span role="columnheader">Score</span>
-                            </div>
-                            {todayLeads.map((lead) => {
-                              const scored = computeLeadScore(lead);
+                  if (widgetId === 'leaderboard' && showWidget('performance') && isAdmin) {
+                    const team = data.employeePerformance || [];
+                    return (
+                      <DashWidget
+                        key={widgetId}
+                        id={widgetId}
+                        title={titleFor(widgetId, 'Team leaderboard')}
+                        menuProps={menuFor(widgetId, { openPath: '/employees' })}
+                        {...dragProps}
+                      >
+                        {team.length === 0 ? (
+                          <EmptyMotionAvatar
+                            label="No teammates yet"
+                            hint="Invite your team to see calls and conversions"
+                          />
+                        ) : (
+                          <ul className="dash-v2__list">
+                            {team.slice(0, 6).map((emp) => {
+                              const full = employees.find((e) => e.id === emp.id);
                               return (
-                                <Link
-                                  key={lead.id}
-                                  to={withRange(`/leads/${lead.id}`)}
-                                  className="dash-v2__mini-row no-underline"
-                                  role="row"
-                                >
-                                  <span role="cell" className="truncate font-medium text-main">
-                                    {lead.customerName}
-                                  </span>
-                                  <span role="cell" className="text-muted text-xs">
-                                    {statusLabels[lead.status] || lead.status}
-                                  </span>
-                                  <span role="cell" className="text-xs text-muted">
-                                    {scored.label}
-                                  </span>
-                                </Link>
+                                <li key={emp.id}>
+                                  <button
+                                    type="button"
+                                    className="dash-v2__list-hit"
+                                    onClick={() => navigate(`/employees/${emp.id}/performance`)}
+                                  >
+                                    <Avatar
+                                      id={emp.id}
+                                      name={emp.name}
+                                      gender={full?.gender}
+                                      size="sm"
+                                    />
+                                    <div className="min-w-0 flex-1 text-left">
+                                      <p className="font-medium text-main truncate">{emp.name}</p>
+                                      <p className="text-xs text-muted">
+                                        {(full?.role || '').replace(/_/g, ' ') || 'Teammate'}
+                                      </p>
+                                    </div>
+                                    <div className="text-right text-xs text-muted shrink-0">
+                                      <div>{emp.calls ?? 0} calls</div>
+                                      <div>{emp.leads ?? 0} leads</div>
+                                    </div>
+                                  </button>
+                                </li>
                               );
                             })}
-                          </div>
-                          <p className="dash-v2__record-count">Total records {todayLeads.length}</p>
-                        </>
-                      )}
-                    </DashWidget>
-                  );
-                }
+                          </ul>
+                        )}
+                      </DashWidget>
+                    );
+                  }
 
-                if (widgetId === 'funnel' && hasLeads && showWidget('pipeline')) {
-                  return (
-                    <DashWidget
-                      key={widgetId}
-                      id={widgetId}
-                      title={titleFor(widgetId, 'Sales funnel')}
-                      action={
-                        funnelTotal > 0 ? (
-                          <span className="dash-v2__badge">{funnelTotal} in funnel</span>
-                        ) : null
-                      }
-                      menuProps={menuFor(widgetId, { openPath: '/leads' })}
-                      {...dragProps}
-                    >
-                      {!hasCustomers || funnelTotal === 0 ? (
-                        <EmptyMotionAvatar
-                          label="Funnel is empty"
-                          hint="Stage counts appear with your first leads"
-                        />
-                      ) : (
-                        <ul className="dash-v2__funnel">
-                          {funnelRows.map((row) => {
-                            const pct =
-                              funnelTotal > 0 ? Math.round((row.value / funnelTotal) * 100) : 0;
-                            return (
-                              <li key={row.status}>
-                                <button
-                                  type="button"
-                                  className="dash-v2__funnel-hit"
-                                  onClick={() =>
-                                    navigate(
-                                      withRange(`/leads?status=${encodeURIComponent(row.status)}`)
-                                    )
-                                  }
-                                >
-                                  <div className="dash-v2__funnel-meta">
-                                    <span>{row.name}</span>
-                                    <strong>
-                                      {row.value}
-                                      <em>{pct}%</em>
-                                    </strong>
-                                  </div>
-                                  <div className="dash-v2__funnel-track">
-                                    <span
-                                      style={{ width: `${Math.max(pct, row.value ? 4 : 0)}%` }}
-                                    />
-                                  </div>
-                                </button>
-                              </li>
-                            );
-                          })}
-                        </ul>
-                      )}
-                    </DashWidget>
-                  );
-                }
+                  if (widgetId === 'sources' && hasLeads && showWidget('sources')) {
+                    return (
+                      <DashWidget
+                        key={widgetId}
+                        id={widgetId}
+                        title={titleFor(widgetId, 'Where customers come from')}
+                        menuProps={menuFor(widgetId, {
+                          openPath: '/leads',
+                          filters: sourceFilterOptions,
+                        })}
+                        {...dragProps}
+                      >
+                        {sourceBars.length === 0 ? (
+                          <EmptyMotionAvatar
+                            label="No sources yet"
+                            hint="Charts appear after your first customers"
+                          />
+                        ) : (
+                          <>
+                            <GraphSwitcher
+                              storageKey={`${chartKey}:sources`}
+                              title="Where customers come from"
+                              flow={sourceChart.flow}
+                              daily={sourceChart.daily}
+                              days={data?.leadsLast7Days}
+                              fromOf={sourceName}
+                              toOf={ownerName}
+                              seriesOf={sourceName}
+                              sankeyNote="Source to the person handling it"
+                              seriesNote="New customers per day, by source"
+                            />
+                            <ul className="graph-legend">
+                              {sourceChart.rows.map((row) => (
+                                <li key={row.key || row.name}>
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      navigate(
+                                        withRange(
+                                          `/leads?source=${encodeURIComponent(row.key || row.name)}`
+                                        )
+                                      )
+                                    }
+                                  >
+                                    {row.name} <strong>{row.value}</strong>
+                                  </button>
+                                </li>
+                              ))}
+                            </ul>
+                          </>
+                        )}
+                      </DashWidget>
+                    );
+                  }
 
-                if (widgetId === 'leaderboard' && showWidget('performance') && isAdmin) {
-                  const team = data.employeePerformance || [];
-                  return (
-                    <DashWidget
-                      key={widgetId}
-                      id={widgetId}
-                      title={titleFor(widgetId, 'Team leaderboard')}
-                      menuProps={menuFor(widgetId, { openPath: '/employees' })}
-                      {...dragProps}
-                    >
-                      {team.length === 0 ? (
-                        <EmptyMotionAvatar
-                          label="No teammates yet"
-                          hint="Invite your team to see calls and conversions"
-                        />
-                      ) : (
-                        <ul className="dash-v2__list">
-                          {team.slice(0, 6).map((emp) => {
-                            const full = employees.find((e) => e.id === emp.id);
-                            return (
-                              <li key={emp.id}>
-                                <button
-                                  type="button"
-                                  className="dash-v2__list-hit"
-                                  onClick={() => navigate(`/employees/${emp.id}/performance`)}
-                                >
-                                  <Avatar
-                                    id={emp.id}
-                                    name={emp.name}
-                                    gender={full?.gender}
-                                    size="sm"
-                                  />
-                                  <div className="min-w-0 flex-1 text-left">
-                                    <p className="font-medium text-main truncate">{emp.name}</p>
+                  if (widgetId === 'activity' && hasLeads) {
+                    return (
+                      <DashWidget
+                        key={widgetId}
+                        id={widgetId}
+                        title={titleFor(widgetId, 'Recent activity')}
+                        menuProps={menuFor(widgetId, { openPath: '/leads' })}
+                        {...dragProps}
+                      >
+                        {recentActivity.length === 0 ? (
+                          <EmptyMotionAvatar
+                            label="Quiet for now"
+                            hint="Activity appears as you work leads"
+                          />
+                        ) : (
+                          <ul className="dash-v2__list">
+                            {recentActivity.map((lead) => {
+                              const scored = computeLeadScore(lead);
+                              return (
+                                <li key={lead.id}>
+                                  <div className="min-w-0 flex-1">
+                                    <Link
+                                      to={withRange(`/leads/${lead.id}`)}
+                                      className="font-medium text-main truncate hover:underline"
+                                    >
+                                      {lead.customerName}
+                                    </Link>
                                     <p className="text-xs text-muted">
-                                      {(full?.role || '').replace(/_/g, ' ') || 'Teammate'}
+                                      {statusLabels[lead.status] || lead.status}
+                                      {' · '}
+                                      {formatDate(lead.updatedAt || lead.createdAt)}
                                     </p>
                                   </div>
-                                  <div className="text-right text-xs text-muted shrink-0">
-                                    <div>{emp.calls ?? 0} calls</div>
-                                    <div>{emp.leads ?? 0} leads</div>
-                                  </div>
-                                </button>
-                              </li>
-                            );
-                          })}
-                        </ul>
-                      )}
-                    </DashWidget>
-                  );
-                }
+                                  <span className="text-xs text-muted shrink-0">
+                                    {scored.label}
+                                  </span>
+                                </li>
+                              );
+                            })}
+                          </ul>
+                        )}
+                      </DashWidget>
+                    );
+                  }
 
-                if (widgetId === 'sources' && hasLeads && showWidget('sources')) {
-                  return (
-                    <DashWidget
-                      key={widgetId}
-                      id={widgetId}
-                      title={titleFor(widgetId, 'Where customers come from')}
-                      menuProps={menuFor(widgetId, {
-                        openPath: '/leads',
-                        filters: sourceFilterOptions,
-                      })}
-                      {...dragProps}
-                    >
-                      {sourceBars.length === 0 ? (
-                        <EmptyMotionAvatar
-                          label="No sources yet"
-                          hint="Charts appear after your first customers"
-                        />
-                      ) : (
-                        <SourcesOriginChart
-                          rows={sourceBars}
-                          filter={layout.sourceFilter || 'ALL'}
-                        />
-                      )}
-                    </DashWidget>
-                  );
-                }
-
-                if (widgetId === 'activity' && hasLeads) {
-                  return (
-                    <DashWidget
-                      key={widgetId}
-                      id={widgetId}
-                      title={titleFor(widgetId, 'Recent activity')}
-                      menuProps={menuFor(widgetId, { openPath: '/leads' })}
-                      {...dragProps}
-                    >
-                      {recentActivity.length === 0 ? (
-                        <EmptyMotionAvatar
-                          label="Quiet for now"
-                          hint="Activity appears as you work leads"
-                        />
-                      ) : (
-                        <ul className="dash-v2__list">
-                          {recentActivity.map((lead) => {
-                            const scored = computeLeadScore(lead);
-                            return (
-                              <li key={lead.id}>
-                                <div className="min-w-0 flex-1">
-                                  <Link
-                                    to={withRange(`/leads/${lead.id}`)}
-                                    className="font-medium text-main truncate hover:underline"
-                                  >
-                                    {lead.customerName}
-                                  </Link>
-                                  <p className="text-xs text-muted">
-                                    {statusLabels[lead.status] || lead.status}
-                                    {' · '}
-                                    {formatDate(lead.updatedAt || lead.createdAt)}
-                                  </p>
-                                </div>
-                                <span className="text-xs text-muted shrink-0">{scored.label}</span>
-                              </li>
-                            );
-                          })}
-                        </ul>
-                      )}
-                    </DashWidget>
-                  );
-                }
-
-                return null;
-              })}
-            </section>
-          ) : null}
-
-          {hasLeads && hasCustomers ? (
-            <EnterpriseAIAdvisor
-              data={data}
-              followUps={todayFollowUps}
-              followUpStats={followUpStats}
-              missedFollowUps={missedFollowUps}
-              employees={employees}
-              statusLabels={statusLabels}
-            />
-          ) : null}
-        </div>
-
-        <aside
-          className="dash-v2__aside"
-          aria-label="Workspace shortcuts"
-          onDragOver={(event) => {
-            if (event.dataTransfer?.types?.includes('text/pex-ai-side')) event.preventDefault();
-          }}
-          onDrop={dropPexAiSide('right')}
-        >
-          {showPexAiCard && pexAiSide === 'right' ? (
-            <PexAiDashboardCard onMoveSide={movePexAiSide} />
-          ) : null}
-          <LiveActivityCard
-            calls={recentCalls}
-            leads={recentActivity}
-            statusLabels={statusLabels}
-          />
-          {setupItems.length > 0 ? (
-            <div className="dash-v2__card dash-v2__setup">
-              <button
-                type="button"
-                className="dash-v2__setup-toggle"
-                aria-expanded={setupOpen}
-                onClick={() => setSetupOpen((v) => !v)}
-              >
-                <span>Set up your workspace</span>
-                <span aria-hidden="true">{setupOpen ? '▾' : '▸'}</span>
-              </button>
-              {setupOpen ? (
-                <ul className="dash-v2__setup-list">
-                  {setupItems.map((item) => (
-                    <li key={item.id}>
-                      <span>{item.label}</span>
-                      <Link to={withRange(item.action.to)} className="dash-link no-underline">
-                        {item.action.label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
-            </div>
-          ) : null}
-
-          <ReplyQueueCard leads={filteredLeads} unassignedCount={unassignedCount} />
-
-          <div className="dash-v2__card">
-            <div className="dash-v2__card-head">
-              <h2>Best next call</h2>
-            </div>
-            {!bestNext ? (
-              <EmptyMotionAvatar
-                label="No next call yet"
-                hint="Ranked customers appear when you add leads"
-              />
-            ) : (
-              <div className="dash-v2__best">
-                <LeadScoreBadge lead={bestNext} />
-                <div className="min-w-0 flex-1">
-                  <p className="font-semibold text-main truncate">{bestNext.customerName}</p>
-                  <p className="text-xs text-muted mt-0.5">
-                    {statusLabels[bestNext.status] || bestNext.status}
-                  </p>
-                </div>
-                <Link
-                  to={withRange(`/leads/${bestNext.id}`)}
-                  className="btn-primary text-xs no-underline shrink-0"
-                >
-                  Open
-                </Link>
-              </div>
-            )}
+                  return null;
+                })}
+              </section>
+            ) : null}
           </div>
 
-          {showWidget('calls') || hasIvr ? (
-            <div className="dash-v2__card">
-              <div className="dash-v2__card-head">
-                <h2>Call pulse</h2>
-                <Link to={withRange('/calls')} className="dash-link no-underline">
-                  Logs
-                </Link>
-              </div>
-              <div className="dash-v2__call-grid">
-                <div>
-                  <p className="dash-v2__stat-label">In</p>
-                  <p className={`dash-v2__stat-value ${mutedZero(answered) ? 'is-muted' : ''}`}>
-                    {answered}
-                  </p>
-                </div>
-                <div>
-                  <p className="dash-v2__stat-label">Missed</p>
-                  <p className={`dash-v2__stat-value ${mutedZero(missed) ? 'is-muted' : ''}`}>
-                    {missed}
-                  </p>
-                </div>
-                <div>
-                  <p className="dash-v2__stat-label">Total</p>
-                  <p className={`dash-v2__stat-value ${mutedZero(totalCalls) ? 'is-muted' : ''}`}>
-                    {totalCalls}
-                  </p>
-                </div>
-              </div>
-            </div>
-          ) : null}
-
-          {exploreLinks.length > 0 ? (
-            <div className="dash-v2__explore">
-              <p className="dash-v2__aside-label">Explore</p>
-              {exploreLinks.map((item) => (
-                <Link
-                  key={item.id}
-                  to={withRange(item.to)}
-                  className="dash-v2__explore-card no-underline"
+          <aside
+            className="dash-v2__aside"
+            aria-label="Workspace shortcuts"
+            onDragOver={(event) => {
+              if (event.dataTransfer?.types?.includes('text/pex-ai-side')) event.preventDefault();
+            }}
+            onDrop={dropPexAiSide('right')}
+          >
+            {showPexAiCard && pexAiSide === 'right' ? (
+              <PexAiDashboardCard onMoveSide={movePexAiSide} />
+            ) : null}
+            <LiveActivityCard
+              calls={recentCalls}
+              leads={recentActivity}
+              statusLabels={statusLabels}
+            />
+            {setupItems.length > 0 ? (
+              <div className="dash-v2__card dash-v2__setup">
+                <RefreshVeil />
+                <button
+                  type="button"
+                  className="dash-v2__setup-toggle"
+                  aria-expanded={setupOpen}
+                  onClick={() => setSetupOpen((v) => !v)}
                 >
-                  <strong>{item.title}</strong>
-                  <span>{item.copy}</span>
-                  <em>{item.cta} →</em>
-                </Link>
-              ))}
-            </div>
-          ) : null}
-        </aside>
-      </div>
+                  <span>Set up your workspace</span>
+                  <span aria-hidden="true">{setupOpen ? '▾' : '▸'}</span>
+                </button>
+                {setupOpen ? (
+                  <ul className="dash-v2__setup-list">
+                    {setupItems.map((item) => (
+                      <li key={item.id}>
+                        <span>{item.label}</span>
+                        <Link to={withRange(item.action.to)} className="dash-link no-underline">
+                          {item.action.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+              </div>
+            ) : null}
 
-      <AssignWaitingDialog
-        open={assignOpen}
-        onClose={() => setAssignOpen(false)}
-        onAssigned={() => reload({ soft: true })}
-      />
-    </div>
+            <ReplyQueueCard leads={filteredLeads} unassignedCount={unassignedCount} />
+
+            <div className="dash-v2__card">
+              <RefreshVeil />
+              <div className="dash-v2__card-head">
+                <h2>Best next call</h2>
+              </div>
+              {!bestNext ? (
+                <EmptyMotionAvatar
+                  label="No next call yet"
+                  hint="Ranked customers appear when you add leads"
+                />
+              ) : (
+                <div className="dash-v2__best">
+                  <LeadScoreBadge lead={bestNext} />
+                  <div className="min-w-0 flex-1">
+                    <p className="font-semibold text-main truncate">{bestNext.customerName}</p>
+                    <p className="text-xs text-muted mt-0.5">
+                      {statusLabels[bestNext.status] || bestNext.status}
+                    </p>
+                  </div>
+                  <Link
+                    to={withRange(`/leads/${bestNext.id}`)}
+                    className="btn-primary text-xs no-underline shrink-0"
+                  >
+                    Open
+                  </Link>
+                </div>
+              )}
+            </div>
+
+            {showWidget('calls') || hasIvr ? (
+              <div className="dash-v2__card">
+                <RefreshVeil />
+                <div className="dash-v2__card-head">
+                  <h2>Call pulse</h2>
+                  <Link to={withRange('/calls')} className="dash-link no-underline">
+                    Logs
+                  </Link>
+                </div>
+                <div className="dash-v2__call-grid">
+                  <div>
+                    <p className="dash-v2__stat-label">In</p>
+                    <p className={`dash-v2__stat-value ${mutedZero(answered) ? 'is-muted' : ''}`}>
+                      {answered}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="dash-v2__stat-label">Missed</p>
+                    <p className={`dash-v2__stat-value ${mutedZero(missed) ? 'is-muted' : ''}`}>
+                      {missed}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="dash-v2__stat-label">Total</p>
+                    <p className={`dash-v2__stat-value ${mutedZero(totalCalls) ? 'is-muted' : ''}`}>
+                      {totalCalls}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            ) : null}
+
+            {exploreLinks.length > 0 ? (
+              <div className="dash-v2__explore">
+                <p className="dash-v2__aside-label">Explore</p>
+                {exploreLinks.map((item) => (
+                  <Link
+                    key={item.id}
+                    to={withRange(item.to)}
+                    className="dash-v2__explore-card no-underline"
+                  >
+                    <strong>{item.title}</strong>
+                    <span>{item.copy}</span>
+                    <em>{item.cta} →</em>
+                  </Link>
+                ))}
+              </div>
+            ) : null}
+          </aside>
+        </div>
+
+        {/* Below both columns so it uses the full screen width. */}
+        {hasLeads && hasCustomers ? (
+          <EnterpriseAIAdvisor
+            data={data}
+            followUps={todayFollowUps}
+            followUpStats={followUpStats}
+            missedFollowUps={missedFollowUps}
+            employees={employees}
+            statusLabels={statusLabels}
+            chartKey={`${chartKey}:pipeline`}
+            ownerName={ownerName}
+          />
+        ) : null}
+
+        <AssignWaitingDialog
+          open={assignOpen}
+          onClose={() => setAssignOpen(false)}
+          onAssigned={() => reload({ soft: true })}
+        />
+      </div>
+    </BusyContext.Provider>
   );
 }

@@ -29,7 +29,11 @@ export default function ReplyQueueCard({ leads = [], unassignedCount = 0 }) {
         {unassignedCount > 0 ? ` · ${unassignedCount} unowned` : ''}.
       </p>
       {queue.length === 0 ? (
-        <EmptyMotionAvatar label="No replies waiting" hint="Customers with emails show up here" />
+        <EmptyMotionAvatar
+          cat
+          label="No replies waiting"
+          hint="Customers with emails show up here"
+        />
       ) : (
         <ul className="reply-queue__list">
           {queue.map((item) => (

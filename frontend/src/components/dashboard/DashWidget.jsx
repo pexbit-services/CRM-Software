@@ -1,5 +1,6 @@
 import DashDragHandle, { findDashDropId } from './DashDragHandle';
 import WidgetMenu from './WidgetMenu';
+import RefreshVeil from '../RefreshVeil';
 
 /**
  * Draggable dashboard card shell with three-dot options.
@@ -65,6 +66,7 @@ export default function DashWidget({
         </div>
       </div>
       {children}
+      <RefreshVeil />
     </div>
   );
 }

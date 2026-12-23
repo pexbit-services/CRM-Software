@@ -1,3 +1,4 @@
+import EmptyMotionAvatar from '../../components/dashboard/EmptyMotionAvatar';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { leadsApi } from '../../api';
@@ -46,7 +47,11 @@ export default function GmailInbox() {
       ) : (
         <div className="card overflow-x-auto">
           {!leads.length ? (
-            <p className="text-sm text-muted">No Google Ads leads yet.</p>
+            <EmptyMotionAvatar
+              cat
+              label="No Google Ads leads yet."
+              hint="New ad enquiries show up here"
+            />
           ) : (
             <table className="w-full text-sm">
               <thead>
