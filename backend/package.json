@@ -19,6 +19,7 @@
     "db:migrate-pex-ai": "node prisma/apply-pex-ai-migration.js && prisma generate",
     "db:migrate-org-settings": "node prisma/apply-organization-settings-migration.js && prisma generate && prisma db push",
     "ai:worker": "node scripts/ai-worker.js",
+    "plan:extend": "node scripts/extend-plan.mjs",
     "test:unit": "vitest run --config vitest.unit.config.js --coverage",
     "test:integration": "vitest run --config vitest.integration.config.js",
     "test:watch": "vitest --config vitest.unit.config.js"
