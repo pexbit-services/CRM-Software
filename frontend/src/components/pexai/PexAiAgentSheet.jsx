@@ -9,6 +9,7 @@ import { useLayout } from '../../context/LayoutContext';
 import { useToast } from '../../context/ToastContext';
 import ConfirmDialog from '../ConfirmDialog';
 import { detectPexLanguage, pexDisclaimer } from '../../utils/pexAiCopy';
+import { usePexVoice } from '../../hooks/usePexVoice';
 
 const GENERIC_ERROR =
   'Something went wrong. Please try again later or contact Pexbit (infopexbit@gmail.com).';
@@ -69,9 +70,27 @@ export default function PexAiAgentSheet() {
     input || messages.filter((m) => m.role === 'user').at(-1)?.content
   );
 
+  const speakNext = useRef(false);
+  const sendRef = useRef(null);
+  const voice = usePexVoice({
+    language,
+    onTranscript: setInput,
+    onHeard: (said) => {
+      speakNext.current = true;
+      sendRef.current?.(said);
+    },
+    onBlocked: () => toast.error('Allow microphone access to use voice.'),
+  });
+  const { stopListening, stopSpeaking } = voice;
+
   useEffect(() => {
     setInert(dockRef.current, !pexAiOpen);
-  }, [pexAiOpen]);
+    if (!pexAiOpen) {
+      speakNext.current = false;
+      stopListening();
+      stopSpeaking();
+    }
+  }, [pexAiOpen, stopListening, stopSpeaking]);
 
   useEffect(() => {
     if (!pexAiOpen || !entitled) return undefined;
@@ -104,6 +123,9 @@ export default function PexAiAgentSheet() {
   const send = async (preset) => {
     const question = String(preset ?? input).trim();
     if (!question || busy || !entitled) return;
+    const readAloud = speakNext.current;
+    speakNext.current = false;
+    voice.stopSpeaking();
     setInput('');
     setError('');
     setBusy(true);
@@ -184,6 +206,7 @@ export default function PexAiAgentSheet() {
         }
       }
       if (streamed) setMessages((prev) => [...prev, { role: 'assistant', content: streamed }]);
+      if (streamed && readAloud && !controller.signal.aborted) voice.speak(streamed);
     } catch (err) {
       if (err.name === 'AbortError') setStopped(true);
       else setError(GENERIC_ERROR);
@@ -192,6 +215,8 @@ export default function PexAiAgentSheet() {
       abortRef.current = null;
     }
   };
+
+  sendRef.current = send;
 
   useEffect(() => {
     if (!pickerOpen) return undefined;
@@ -239,18 +264,6 @@ export default function PexAiAgentSheet() {
     }
   };
 
-  const startMic = () => {
-    const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!Speech) return;
-    const rec = new Speech();
-    rec.lang = language === 'hi' ? 'hi-IN' : 'en-IN';
-    rec.onresult = (event) => {
-      const said = event.results?.[0]?.[0]?.transcript || '';
-      if (said) setInput(said);
-    };
-    rec.start();
-  };
-
   if (!entitled) return null;
 
   const models = catalog.models.length ? catalog.models : FALLBACK_MODELS;
@@ -259,8 +272,6 @@ export default function PexAiAgentSheet() {
     models.find((m) => m.key === modelKey) || models.find((m) => m.key === 'standard') || models[0];
   const modelLabel = selectedModel?.displayName || 'Pex AI';
   const effortLabel = efforts.find((e) => e.key === effortKey)?.label || 'Medium';
-  const speechOk =
-    typeof window !== 'undefined' && (window.SpeechRecognition || window.webkitSpeechRecognition);
 
   const closePicker = () => {
     setPickerOpen(false);
@@ -411,6 +422,15 @@ export default function PexAiAgentSheet() {
         ) : null}
       </div>
       {error ? <p className="pex-ai-dock__err">{error}</p> : null}
+      {voice.listening || voice.speaking ? (
+        <div className="pex-ai-voice" role="status">
+          <span className="live-feed__dot" aria-hidden="true" />
+          <span>{voice.listening ? 'Listening… speak now' : 'Speaking the answer'}</span>
+          <button type="button" onClick={voice.listening ? stopListening : stopSpeaking}>
+            {voice.listening ? 'Cancel' : 'Stop voice'}
+          </button>
+        </div>
+      ) : null}
       <form
         className="pex-ai-dock__form"
         onSubmit={(e) => {
@@ -426,13 +446,15 @@ export default function PexAiAgentSheet() {
           autoComplete="off"
           disabled={busy || !pexAiOpen}
         />
-        {speechOk ? (
+        {voice.supported ? (
           <button
             type="button"
-            className="pex-ai-dock__mic"
-            onClick={startMic}
+            className={`pex-ai-dock__mic${voice.listening ? ' is-listening' : ''}`}
+            onClick={voice.listening ? stopListening : voice.startListening}
+            disabled={busy || !pexAiOpen}
+            aria-pressed={voice.listening}
             aria-label="Voice input"
-            title="Voice input"
+            title="Speak your question"
           >
             <HugeiconsIcon icon={Mic01Icon} size={18} strokeWidth={1.8} />
           </button>

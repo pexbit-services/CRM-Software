@@ -65,14 +65,12 @@ export default function InstallAppBanner() {
   return (
     <>
       {open ? (
-        <div className="install-banner" role="dialog" aria-labelledby="install-banner-title">
+        <div className="install-banner" role="region" aria-labelledby="install-banner-title">
           <div className="install-banner__copy">
             <p id="install-banner-title">Install Pexbit</p>
-            <span>
-              Add the app on this phone, then sign in and allow notifications, call access, and
-              location.
+            <span className={hint ? 'install-banner__hint' : undefined}>
+              {hint || 'Faster access from your home screen.'}
             </span>
-            {hint ? <span className="install-banner__hint">{hint}</span> : null}
           </div>
           <div className="install-banner__actions">
             <button type="button" className="btn-primary install-banner__install" onClick={install}>

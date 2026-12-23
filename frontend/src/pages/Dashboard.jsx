@@ -36,6 +36,9 @@ import {
 } from '../hooks/useDashboardLayout';
 import { useRefreshGuard } from '../hooks/useRefreshGuard';
 import { useLiveSync } from '../hooks/useLiveSync';
+import { useRecentCalls } from '../hooks/useRecentCalls';
+import LiveActivityCard from '../components/dashboard/LiveActivityCard';
+import LeadHeatMap from '../components/dashboard/LeadHeatMap';
 import { useCrmRange } from '../context/CrmRangeContext';
 import DashDragHandle, { findDashDropId } from '../components/dashboard/DashDragHandle';
 import QuietRadar from '../components/dashboard/QuietRadar';
@@ -362,6 +365,8 @@ export default function Dashboard() {
   );
   useLiveSync(() => softRefresh());
   useDashDragScroll(Boolean(draggingId));
+  const showCalls = hasIvr && !user?.workspaceLocked;
+  const { calls: recentCalls, reload: reloadCalls } = useRecentCalls(showCalls);
 
   const rangeKeyRef = useRef(rangeKey);
   useEffect(() => {
@@ -1139,6 +1144,13 @@ export default function Dashboard() {
                           </div>
                         </div>
                       ) : null}
+                      {hasLeads ? (
+                        <LeadHeatMap
+                          leads={filteredLeads}
+                          statusLabels={statusLabels}
+                          withRange={withRange}
+                        />
+                      ) : null}
                     </div>
                   </div>
                 );
@@ -1148,6 +1160,9 @@ export default function Dashboard() {
                 <div key={panelId} {...panelProps}>
                   <ShiftCallStack
                     leads={filteredLeads}
+                    calls={recentCalls}
+                    showCalls={showCalls}
+                    onRefreshCalls={reloadCalls}
                     statusLabels={statusLabels}
                     storageScope={cacheScope}
                     panelId={panelId}
@@ -1641,6 +1656,11 @@ export default function Dashboard() {
           {showPexAiCard && pexAiSide === 'right' ? (
             <PexAiDashboardCard onMoveSide={movePexAiSide} />
           ) : null}
+          <LiveActivityCard
+            calls={recentCalls}
+            leads={recentActivity}
+            statusLabels={statusLabels}
+          />
           {setupItems.length > 0 ? (
             <div className="dash-v2__card dash-v2__setup">
               <button
@@ -1727,31 +1747,6 @@ export default function Dashboard() {
               </div>
             </div>
           ) : null}
-
-          <div className="dash-v2__card">
-            <div className="dash-v2__card-head">
-              <h2>Recent</h2>
-            </div>
-            {recentActivity.length === 0 ? (
-              <EmptyMotionAvatar label="No recent moves" hint="Opens and updates land here" />
-            ) : (
-              <ul className="dash-v2__list">
-                {recentActivity.slice(0, 4).map((lead) => (
-                  <li key={lead.id}>
-                    <Link
-                      to={withRange(`/leads/${lead.id}`)}
-                      className="font-medium text-main truncate hover:underline min-w-0"
-                    >
-                      {lead.customerName}
-                    </Link>
-                    <span className="text-xs text-muted shrink-0">
-                      {statusLabels[lead.status] || lead.status}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
 
           {exploreLinks.length > 0 ? (
             <div className="dash-v2__explore">

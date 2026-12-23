@@ -51,7 +51,6 @@ function LayoutShell() {
     if (!user) return undefined;
     return startWorkspaceSync();
   }, [user]);
-
   const [permissionGate, setPermissionGate] = useState(false);
 
   useEffect(() => {
@@ -119,6 +118,7 @@ function LayoutShell() {
         }`}
       >
         <Navbar />
+        {user ? <InstallAppBanner /> : null}
         <main className="flex-1 p-4 sm:p-5 lg:p-6 page-enter w-full min-w-0 overflow-x-hidden">
           <div className="w-full min-w-0">
             <Outlet />
@@ -127,7 +127,6 @@ function LayoutShell() {
       </div>
       {aiSheet}
       <BrandLogoOnboarding open={showBrandLogoSetup} onDone={() => setShowBrandLogoSetup(false)} />
-      {user ? <InstallAppBanner /> : null}
       <DevicePermissionGate open={permissionGate} onDone={() => setPermissionGate(false)} />
       <SubscribeModal open={subscribeOpen} onClose={() => setSubscribeOpen(false)} />
     </div>

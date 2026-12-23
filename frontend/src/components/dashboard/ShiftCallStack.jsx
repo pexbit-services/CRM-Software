@@ -6,6 +6,20 @@ import { useCrmRange } from '../../context/CrmRangeContext';
 import { useDashDragScroll } from '../../hooks/useDashDragScroll';
 import DashDragHandle, { findDashDropId } from './DashDragHandle';
 import EmptyMotionAvatar from './EmptyMotionAvatar';
+import {
+  callOutcomeLabel,
+  formatCallDuration,
+  formatElapsed,
+  isCallPending,
+  latestCallByLead,
+  timeAgo,
+} from '../../utils/callActivity';
+
+const PENDING_POLL_MS = 5000;
+
+function sourceLabel(source) {
+  return source ? String(source).replace(/_/g, ' ').toLowerCase() : '';
+}
 
 const MAX_SLOTS = 5;
 const STORAGE_PREFIX = 'crm-shift-call-stack:';
@@ -53,8 +67,26 @@ export default function ShiftCallStack({
   onPanelDragStart = null,
   onPanelDragEnd = null,
   onPanelDropOn = null,
+  calls = [],
+  showCalls = false,
+  onRefreshCalls = null,
 }) {
   const { withRange } = useCrmRange();
+  const [pending, setPending] = useState(null);
+  const [now, setNow] = useState(() => Date.now());
+  const [openId, setOpenId] = useState(null);
+  const lastCalls = useMemo(() => latestCallByLead(calls), [calls]);
+  const pendingLive = isCallPending(pending, lastCalls.get(pending?.id), now);
+
+  useEffect(() => {
+    if (!pendingLive) return undefined;
+    const tick = window.setInterval(() => setNow(Date.now()), 1000);
+    const poll = window.setInterval(() => onRefreshCalls?.(), PENDING_POLL_MS);
+    return () => {
+      window.clearInterval(tick);
+      window.clearInterval(poll);
+    };
+  }, [pendingLive, onRefreshCalls]);
   const ranked = useMemo(() => rankLeads(leads), [leads]);
   const [orderIds, setOrderIds] = useState(() => readOrder(storageScope));
   const [draggingId, setDraggingId] = useState(null);
@@ -172,6 +204,18 @@ export default function ShiftCallStack({
             const id = String(lead.id);
             const phone = lead.phone || lead.mobile || null;
             const status = statusLabels[lead.status] || lead.status || 'Open';
+            const lastCall = lastCalls.get(id);
+            const calling = pendingLive && pending.id === id;
+            const expanded = openId === id;
+            const contact = [phone, lead.city].filter(Boolean).join(' · ');
+            const details = [
+              ['Source', sourceLabel(lead.source)],
+              ['Need', lead.requirement],
+              ['Email', lead.email],
+              ['Owner', lead.assignedTo?.name],
+              ['Follow-up', lead.followUpDate && new Date(lead.followUpDate).toLocaleString()],
+              ['Remarks', lead.remarks],
+            ].filter(([, value]) => value);
             return (
               <li
                 key={id}
@@ -215,13 +259,39 @@ export default function ShiftCallStack({
                     <span className="shift-stack__dot">·</span>
                     <span>{status}</span>
                   </p>
+                  {contact ? <p className="shift-stack__contact">{contact}</p> : null}
+                  {calling ? (
+                    <p className="shift-stack__call is-live" role="status">
+                      <span className="live-feed__dot" aria-hidden="true" />
+                      Calling · {formatElapsed(now - pending.startedAt)}
+                    </p>
+                  ) : showCalls ? (
+                    <p className="shift-stack__call">
+                      {lastCall
+                        ? `${callOutcomeLabel(lastCall)} · ${formatCallDuration(lastCall.durationSeconds)} · ${timeAgo(lastCall.callStartTime)}`
+                        : 'No recent call'}
+                    </p>
+                  ) : null}
+                  <button
+                    type="button"
+                    className="shift-stack__more"
+                    aria-expanded={expanded}
+                    onClick={() => setOpenId(expanded ? null : id)}
+                  >
+                    {expanded ? 'Hide details' : 'Details'}
+                  </button>
                 </div>
                 <div className="shift-stack__actions">
                   {phone ? (
                     <a
                       href={`tel:${String(phone).replace(/\s+/g, '')}`}
                       className="btn-primary text-xs no-underline shrink-0"
-                      onClick={(e) => e.stopPropagation()}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        const startedAt = Date.now();
+                        setNow(startedAt);
+                        setPending({ id, startedAt });
+                      }}
                     >
                       Call
                     </a>
@@ -234,6 +304,25 @@ export default function ShiftCallStack({
                     </Link>
                   )}
                 </div>
+                {expanded ? (
+                  <div className="shift-stack__details">
+                    {details.length ? (
+                      <dl>
+                        {details.map(([term, value]) => (
+                          <div key={term}>
+                            <dt>{term}</dt>
+                            <dd>{value}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    ) : (
+                      <p>No extra details saved yet.</p>
+                    )}
+                    <Link to={withRange(`/leads/${id}`)} className="dash-link no-underline">
+                      Open customer
+                    </Link>
+                  </div>
+                ) : null}
               </li>
             );
           })}

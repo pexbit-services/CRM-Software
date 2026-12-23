@@ -7,7 +7,18 @@
   --glass-edge: rgba(15, 23, 42, 0.1);
   --glass-blur: blur(22px) saturate(1.35);
   background-color: var(--dash-surface-2);
-  background-image: none;
+  /* Soft colour behind the cards gives the blur something to pick up */
+  background-image:
+    radial-gradient(
+      52rem 34rem at 8% 0%,
+      color-mix(in srgb, var(--primary) 11%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      46rem 32rem at 100% 38%,
+      color-mix(in srgb, var(--primary) 8%, transparent),
+      transparent 70%
+    );
   background-attachment: fixed;
 }
 
@@ -19,7 +30,6 @@
   --glass-line: rgba(255, 255, 255, 0.16);
   --glass-edge: rgba(255, 255, 255, 0.12);
   background-color: var(--background);
-  background-image: none;
 }
 
 .bg-app .app-sidebar {
@@ -106,11 +116,42 @@
   background: var(--glass-fill) !important;
   border-color: var(--glass-edge);
   box-shadow:
-    0 12px 32px rgba(15, 23, 42, 0.06),
+    0 1px 2px rgba(15, 23, 42, 0.05),
+    0 14px 34px rgba(15, 23, 42, 0.09),
     inset 0 1px 0 var(--glass-line);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
   color: var(--text);
+}
+
+.dark .bg-app .card,
+.dark .bg-app .stat-card,
+.dark .bg-app .dash-v2__card,
+.dark .bg-app .dash-v2__welcome,
+.dark .bg-app .dash-v2__shift,
+.dark .bg-app .dash-v2__stat,
+.dark .bg-app .dash-widget {
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.4),
+    0 16px 36px rgba(0, 0, 0, 0.34),
+    inset 0 1px 0 var(--glass-line);
+}
+
+@media (hover: hover) {
+  .bg-app .dash-v2__card,
+  .bg-app .dash-v2__stat,
+  .bg-app .dash-v2__explore-card {
+    transition: box-shadow 0.18s ease;
+  }
+
+  .bg-app .dash-v2__card:hover,
+  .bg-app .dash-v2__stat:hover,
+  .bg-app .dash-v2__explore-card:hover {
+    box-shadow:
+      0 2px 4px rgba(15, 23, 42, 0.06),
+      0 20px 44px rgba(15, 23, 42, 0.14),
+      inset 0 1px 0 var(--glass-line);
+  }
 }
 
 .bg-app .quiet-radar,

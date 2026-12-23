@@ -8,6 +8,7 @@ import { CommandPaletteHint } from './CommandPalette';
 import Avatar from './Avatar';
 import ProfileDrawer from './ProfileDrawer';
 import TopbarWorkDesk from './topbar/TopbarWorkDesk';
+import MobileDeskDrawer from './topbar/MobileDeskDrawer';
 import PexAiTopbarHost from './pexai/PexAiTopbarHost';
 import DeskRangeFilter from './dashboard/DeskRangeFilter';
 import TopbarLiveClock from './topbar/TopbarLiveClock';
@@ -88,6 +89,7 @@ export default function Navbar() {
             <DeskRangeFilter variant="topbar" />
             <PexAiTopbarHost />
             <NotificationBell />
+            <MobileDeskDrawer />
           </div>
           <button
             type="button"
