@@ -20302,52 +20302,12 @@ html.is-dash-dragging .dash-v2::after {
   font-stretch: normal;
 }
 
-/* ---- Pexbit logo loader ---- */
-.mkt-loader--logo {
+/* ---- Same loader as the dashboard ---- */
+.mkt-loader--crm {
   display: grid;
   place-items: center;
-  gap: 1.1rem;
   background:
-    radial-gradient(520px 280px at 50% 42%, rgba(161, 0, 255, 0.12), transparent 62%), #f8f6fb;
-}
-.mkt-loader__logo-wrap {
-  position: relative;
-  display: grid;
-  place-items: center;
-  padding: 1.5rem 1.75rem;
-}
-.mkt-loader__logo-ring {
-  position: absolute;
-  inset: 8%;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(161, 0, 255, 0.22), transparent 68%);
-  pointer-events: none;
-}
-.mkt-loader__logo-img {
-  position: relative;
-  z-index: 1;
-  width: min(200px, 58vw);
-  height: auto;
-  display: block;
-  object-fit: contain;
-}
-.mkt-loader--logo .mkt-loader__sub {
-  margin: 0;
-  color: rgba(22, 11, 36, 0.62);
-  font-size: 0.92rem;
-}
-.mkt-loader--logo .mkt-loader__track {
-  width: min(200px, 56vw);
-  height: 3px;
-  border-radius: 999px;
-  background: rgba(22, 11, 36, 0.08);
-  overflow: hidden;
-}
-.mkt-loader--logo .mkt-loader__fill {
-  display: block;
-  height: 100%;
-  transform-origin: left center;
-  background: linear-gradient(90deg, #a100ff, #c44dff);
+    radial-gradient(520px 280px at 50% 42%, rgba(173, 0, 254, 0.12), transparent 62%), #f8f6fb;
 }
 
 /* ---- Pinned statement (scroll locks until sentence done) ---- */
